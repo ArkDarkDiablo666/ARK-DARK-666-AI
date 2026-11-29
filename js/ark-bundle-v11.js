@@ -1,31 +1,14 @@
-/* ARK_WEBVIEW_BUNDLE_V11 */
-(()=>{
-'use strict';
-if(window.ARKBundleV11)return;window.ARKBundleV11=true;
-const role=(navigator.userAgent.match(/ARKWebViewV(\d+)\/(admin|user)/)||[])[2];
-if(!role)return;
-const version=(navigator.userAgent.match(/ARKWebViewV(\d+)\//)||[])[1];
-const start='/ark-app-start-v'+version;
-const $=id=>document.getElementById(id);
-// Capture the site's original Google button, preserve its SVG and all styling.
-document.addEventListener('click',e=>{
- const b=e.target.closest('button,a,[role="button"]');if(!b)return;
- const t=(b.innerText||b.getAttribute('aria-label')||'').trim();
- if(b.closest('#gBtn,#gLoginBtn')||b.matches('#acct .gwrap')||/^(đăng nhập(?: bằng google)?|sign in with google)$/i.test(t)){
-   e.preventDefault();e.stopImmediatePropagation();location.assign(start);
- }
-},true);
-function setup(){
- if(role!=='admin')return;
- const menu=$('tabs');if(!menu||!menu.querySelector('button[data-v]')||menu.dataset.arkBundleMenu)return;
- menu.dataset.arkBundleMenu='1';menu.classList.add('ark-bundle-menu');
- const toggle=document.createElement('button');toggle.type='button';toggle.className='ark-bundle-toggle';
- toggle.innerHTML='<svg class="ark-nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu quản trị</span><svg class="ark-bundle-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
- toggle.setAttribute('aria-controls','tabs');menu.before(toggle);
- function setOpen(v){menu.classList.toggle('ark-bundle-open',v);toggle.setAttribute('aria-expanded',String(v));}
- setOpen(false);toggle.addEventListener('click',()=>setOpen(!menu.classList.contains('ark-bundle-open')));
- menu.addEventListener('click',e=>{if(e.target.closest('button[data-v],a,[role=tab]'))setOpen(false);});
+/* ARK_WEBVIEW_BUNDLE_V12 */
+(()=>{'use strict';if(window.ARKBundleV12)return;window.ARKBundleV12=true;
+const m=navigator.userAgent.match(/ARKWebViewV(\d+)\/(admin|user)/);if(!m)return;
+const role=m[2],start='/ark-app-start-v'+m[1],$=id=>document.getElementById(id);
+document.addEventListener('click',e=>{const b=e.target.closest('button,a,[role="button"]');if(!b)return;const t=(b.innerText||b.getAttribute('aria-label')||'').trim();if(b.closest('#gBtn,#gLoginBtn')||b.matches('#acct .gwrap')||/^(đăng nhập(?: bằng google)?|sign in with google)$/i.test(t)){e.preventDefault();e.stopImmediatePropagation();location.assign(start);}},true);
+let menu,toggle,lastKey='';
+function setOpen(v){if(!menu||!toggle)return;menu.classList.toggle('ark-bundle-open',v);toggle.setAttribute('aria-expanded',String(v));}
+function sync(){if(role!=='admin')return;const nav=$('tabs');if(!nav||!nav.querySelector('button[data-v]'))return;
+ if(menu!==nav){menu=nav;menu.classList.add('ark-bundle-menu');toggle=document.createElement('button');toggle.type='button';toggle.className='ark-bundle-toggle';toggle.setAttribute('aria-controls','tabs');menu.before(toggle);lastKey='';setOpen(false);toggle.onclick=()=>setOpen(!menu.classList.contains('ark-bundle-open'));menu.addEventListener('click',e=>{if(e.target.closest('button[data-v],a,[role=tab]')){setOpen(false);requestAnimationFrame(sync);}});}
+ const tabs=[...menu.querySelectorAll('button[data-v],a.ark-connect-tab')].filter(x=>!x.hidden&&x.getAttribute('aria-hidden')!=='true');const selected=tabs.find(x=>x.classList.contains('on')||x.getAttribute('aria-selected')==='true')||tabs[0];if(!selected)return;
+ const k=(selected.dataset.v||'')+'|'+selected.innerHTML;if(k!==lastKey){lastKey=k;const content=document.createElement('span');content.className='ark-bundle-current';for(const n of selected.childNodes)content.append(n.cloneNode(true));content.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));const label=selected.textContent.trim();toggle.replaceChildren(content);const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('class','ark-bundle-chevron');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','1.8');chevron.setAttribute('aria-hidden','true');const path=document.createElementNS(chevron.namespaceURI,'path');path.setAttribute('d','m6 9 6 6 6-6');chevron.append(path);toggle.append(chevron);toggle.setAttribute('aria-label',label+' – chọn chức năng');}
 }
-function boot(){document.documentElement.classList.add('ark-bundle-app');if(role==='admin')document.documentElement.classList.add('ark-bundle-admin');setup();new MutationObserver(setup).observe(document.body,{childList:true,subtree:true});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-})();
+function boot(){document.documentElement.classList.add('ark-bundle-app');if(role==='admin')document.documentElement.classList.add('ark-bundle-admin');sync();let queued=false;new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;sync();});}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-selected','aria-hidden']});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();})();
