@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kết nối ứng dụng · ARK AI V4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ptv_theme')||'dark'}catch(e){}</script>
+<style>
+:root{--bg:#0b0b0c;--side:#111113;--surface:#18181b;--field:#0b0b0c;--raise:#232327;--ink:#f4f1f1;--muted:#a3999a;--line:#2f2a2b;--accent:#e11d2e;--accent-hover:#ff3b4a;--on-accent:#fff;--ok:#34d399;--bad:#ff6b6b;--warn:#f59e0b;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f2f2;--side:#fbf8f8;--surface:#fff;--field:#fff;--raise:#ece4e4;--ink:#170b0c;--muted:#6e5b5d;--line:#e2d6d7;--accent:#c8102e;--accent-hover:#a50d26;--ok:#059669;--bad:#c8102e;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;padding:18px 20px 55px;background:var(--bg);color:var(--ink);font:14px/1.55 'Be Vietnam Pro',system-ui,sans-serif}[hidden]{display:none!important}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 12px}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}textarea{resize:vertical;width:100%;min-height:76px}.muted,.msg{color:var(--muted);font-size:12.5px}.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}.primary:hover{background:var(--accent-hover)}.ghost{background:transparent}.danger{color:var(--bad);background:transparent}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{justify-content:space-between}.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:20px}.brand{display:flex;align-items:center;gap:9px;font-weight:800;white-space:nowrap}.brand svg{width:25px;height:25px;color:var(--accent)}.brand small{font-weight:500;font-size:12px;color:var(--muted)}.nav{display:flex;gap:3px;flex-wrap:wrap;background:var(--raise);padding:4px;border-radius:12px}.nav a{padding:8px 16px;color:var(--muted);border-radius:9px;font-size:14px;font-weight:500}.nav a.on{background:var(--accent);color:#fff}.nav a:hover{color:var(--ink)}.tools{margin-left:auto;display:flex;align-items:center;gap:10px}.tools small{color:var(--muted);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wrap{max-width:1220px;margin:auto}h1{font-size:clamp(23px,3vw,31px);font-weight:800;margin:0 0 7px}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}.hero{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:17px}.hero p{max-width:850px}.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:15px 0}.filters input{min-width:230px;flex:1}.filters select{min-width:180px}.card{padding:16px;border:1px solid var(--line);border-top:3px solid var(--cc,transparent);border-radius:14px;background:var(--surface)}.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.platform{display:flex;flex-direction:column;gap:10px;min-height:220px}.platform .title{display:flex;align-items:center;gap:9px}.logo{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;background:var(--raise);color:var(--accent);font-size:18px;font-weight:800;flex:none}.platform .desc{color:var(--muted);font-size:12.5px;min-height:32px;flex:1}.platform .row button{padding:7px 10px;font-size:12px}.state{display:inline-block;font-size:11px;font-weight:600;color:var(--muted);padding:3px 8px;border-radius:99px;border:1px solid var(--line)}.state.good{color:var(--ok)}.state.warn{color:var(--warn)}.platform .meta{font-size:11px;color:var(--muted)}.section{margin-top:23px}.section .row{margin-bottom:10px}.pending{display:grid;gap:9px}.pending-item{padding:12px;border-radius:11px;background:var(--raise);border:1px solid var(--line)}.pending-item pre{overflow:auto;max-height:180px;padding:10px;background:var(--field);font:12px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}.empty{text-align:center;color:var(--muted);padding:25px;border:1px dashed var(--line);border-radius:12px;background:var(--raise)}
+dialog{max-width:min(780px,calc(100vw - 24px));width:780px;max-height:90vh;overflow:auto;border-radius:17px;border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--surface);color:var(--ink);padding:19px;box-shadow:0 22px 70px #0009}dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}dialog h2{margin-bottom:11px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.fld{display:flex;flex-direction:column;gap:5px;min-width:0}.fld span{font-size:11.5px;color:var(--muted);font-weight:600}.fld input,.fld select{width:100%;height:40px}.fld.full{grid-column:1/-1}.fld textarea{font:12px/1.5 'JetBrains Mono',monospace}.form-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:15px}.callout{border:1px solid var(--line);border-left:3px solid var(--warn);padding:10px;border-radius:8px;background:var(--raise);color:var(--muted);font-size:12px;margin:12px 0}.mini{font:11px/1.6 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+#toasts{position:fixed;bottom:16px;right:16px;z-index:9999;display:grid;gap:9px;width:min(390px,calc(100vw - 32px));pointer-events:none}.toast{pointer-events:auto;position:relative;padding:12px 37px 16px 14px;background:var(--surface);border:2px solid var(--accent);border-radius:15px;box-shadow:0 15px 45px #0007;animation:tin .25s ease both}.toast.ok{border-color:#22c55e}.toast.err{border-color:#ff3b30}.toast.warn{border-color:#f59e0b}.toast.run{border-color:#3b82f6}.toast strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.toast p{font-size:13px;overflow-wrap:anywhere}.toast button{position:absolute;right:7px;top:6px;border:0;background:none;padding:2px 7px;font-size:20px}.toast .progress{position:absolute;bottom:0;left:0;height:3px;width:100%;background:currentColor;transform-origin:left;color:var(--accent)}@keyframes tin{from{opacity:0;transform:translateY(15px) scale(.95)}to{opacity:1;transform:none}}@media(max-width:700px){body{padding:12px}.tools{margin-left:0}.form-grid{grid-template-columns:1fr}.fld.full{grid-column:1}.nav{width:100%}.filters input,.filters select{min-width:0;width:100%}}
+</style>
+<!-- ARK-CONNECT-EMBED-V2 -->
+
+<script>
+  if (
+    new URLSearchParams(location.search)
+      .get("embed") === "admin"
+  ) {
+    document.documentElement.classList.add(
+      "ark-admin-embedded"
+    );
+  }
+</script>
+
+<style>
+  html.ark-admin-embedded body {
+    padding: 6px 0 30px !important;
+  }
+
+  html.ark-admin-embedded header.top {
+    display: none !important;
+  }
+
+  html.ark-admin-embedded .wrap {
+    max-width: none !important;
+    margin: 0 !important;
+  }
+</style>
+
+<style>
+
+/* ARK_CONNECTIONS_UNIFIED_CHILD_V5 */
+
+html,
+body,
+dialog,
+.pending-item pre,
+#readOutput,
+#fields textarea {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--raise);
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+dialog::-webkit-scrollbar,
+.pending-item pre::-webkit-scrollbar {
+  width: 9px;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+dialog::-webkit-scrollbar-thumb,
+.pending-item pre::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 9px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+dialog::-webkit-scrollbar-track {
+  background: var(--raise);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.platform {
+  min-height: 258px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.platform .title {
+  min-height: 43px;
+  align-items: center;
+}
+
+.platform .title > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.platform .desc {
+  flex: 0 0 auto;
+  min-height: 54px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.platform .meta {
+  min-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.platform > small.msg {
+  order: 5;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.platform > .row {
+  order: 10;
+  margin-top: auto;
+  min-height: 32px;
+  align-content: flex-end;
+  gap: 7px;
+}
+
+.platform > .row button {
+  min-height: 33px;
+}
+
+.filters input,
+.filters select {
+  height: 42px;
+}
+
+html.ark-conn-embedded,
+html.ark-conn-embedded body {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+html.ark-conn-embedded body {
+  padding: 5px 2px 20px !important;
+}
+
+html.ark-conn-embedded header.top {
+  display: none !important;
+}
+
+html.ark-conn-embedded .wrap {
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+html.ark-conn-embedded dialog[open] {
+  position: absolute;
+  top: var(--ark-dialog-top, 18px);
+  bottom: auto;
+  margin-block: 0;
+  left: 0;
+  right: 0;
+}
+
+html.ark-conn-embedded #toasts {
+  display: none !important;
+}
+
+@media (max-width: 1370px) {
+  .board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .platform {
+    min-height: 232px;
+  }
+}
+
+</style>
+<!-- ARK-CONN-CONTROLS-V6-CSS-START -->
+<style>
+
+/* ==========================================
+   1. SCROLLBAR GIONG ADMIN.HTML
+   ========================================== */
+
+:where(
+  html,
+  body,
+  dialog,
+  input,
+  select,
+  textarea,
+  pre,
+  .pending-item
+) {
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    color-mix(
+      in srgb,
+      var(--accent) 65%,
+      transparent
+    )
+    transparent;
+}
+
+/* Chrome / Edge */
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-thumb {
+  background:
+    color-mix(
+      in srgb,
+      var(--accent) 60%,
+      transparent
+    );
+
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background-clip: padding-box;
+
+  min-height: 30px;
+  min-width: 30px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  border-width: 1px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: var(
+    --accent-hover,
+    var(--accent)
+  );
+
+  border-width: 1px;
+  background-clip: padding-box;
+}
+
+/* Uu tien scrollbar WebKit tren Chrome/Edge */
+
+@supports selector(::-webkit-scrollbar) {
+  :where(
+    html,
+    body,
+    dialog,
+    input,
+    select,
+    textarea,
+    pre,
+    .pending-item
+  ) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
+
+/* ==========================================
+   2. CHECKBOX 16PX MAU DO
+   ========================================== */
+
+#editor #fields input[type="checkbox"],
+dialog input[type="checkbox"] {
+  box-sizing: border-box !important;
+
+  width: 16px !important;
+  height: 16px !important;
+
+  min-width: 16px !important;
+  min-height: 16px !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  flex: 0 0 16px !important;
+
+  border-radius: 4px;
+
+  accent-color:
+    var(--accent) !important;
+
+  appearance: auto;
+  cursor: pointer;
+}
+
+/* Ten "Su dung PKCE" va checkbox
+   nam cung mot hang */
+
+#editor .fld:has(
+  > input[type="checkbox"]
+) {
+  display: flex;
+  flex-direction: row;
+
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 12px;
+  min-height: 40px;
+}
+
+#editor .fld:has(
+  > input[type="checkbox"]
+) > span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+
+/* ==========================================
+   3. DIALOG CUON DUOC
+   ========================================== */
+
+dialog[open] {
+  max-height:
+    min(82dvh, 820px) !important;
+
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+
+  overscroll-behavior: contain;
+}
+
+/* Khi Connector nam trong tab Admin
+   hoac Index: dung chieu cao man hinh cha */
+
+html.ark-conn-embedded dialog[open] {
+  position: absolute !important;
+
+  top:
+    var(
+      --ark-dialog-top,
+      18px
+    ) !important;
+
+  max-height:
+    var(
+      --ark-dialog-screen-height,
+      640px
+    ) !important;
+
+  bottom: auto !important;
+  overflow-y: auto !important;
+}
+
+
+/* ==========================================
+   4. SCROLLBAR TRONG JSON EDITOR
+   ========================================== */
+
+#editor textarea,
+#aiDialog textarea,
+#readOutput,
+.pending-item pre {
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+#editor #fields textarea {
+  max-height: 220px;
+  min-height: 68px;
+}
+
+</style>
+<!-- ARK-CONN-CONTROLS-V6-CSS-END -->
+<link rel="stylesheet" href="/css/ark-ui-unified.css" data-sync="ARK-UI-UNIFIED-CSS-V7">
+<link rel="stylesheet" href="/css/ark-connector-v11.css?v=11">
+
+<link rel="stylesheet" href="/css/ark-multi-connectors.css?v=1">
+<link rel="stylesheet" href="/css/ark-scrollbars-thin.css?v=2" data-ark-scrollbars="thin-no-arrows">
+<link rel="stylesheet" href="/css/ark-motion-v26.css?v=26">
+<link rel="stylesheet" href="/css/ark-connector-setup-wizard-v1.css?v=1" data-ark-setup-wizard="v1">
+<!-- ARK_ADMIN_DEDUP_CONNECTORS_USERS_V4_20261115 -->
+<style id="arkConnectionsAdminEmbedV4Style">
+/* Only embedded in Admin: avoid repeating the parent page title. */
+html.ark-admin-embed-v4 main.wrap > section.hero h1,
+html.ark-admin-embed-v4 main.wrap > section.hero p.muted {
+  display: none !important;
+}
+html.ark-admin-embed-v4 main.wrap > section.hero {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  padding-top: 2px !important;
+}
+</style>
+<script id="arkConnectionsAdminEmbedV4Boot">
+(() => {
+  'use strict';
+  if (new URLSearchParams(window.location.search).get('embed') === 'admin') {
+    document.documentElement.classList.add('ark-admin-embed-v4');
+  }
+})();
+</script>
+<link rel="stylesheet" href="/css/ark-unlimited-display-v21.css?v=21">
+<!-- ARK_SCROLL_TOP_V33 -->
+<link rel="stylesheet" href="/css/ark-ui-consistency-v33.css?v=33">
+<script src="/js/ark-scroll-to-top-v33.js?v=33" defer></script>
+</head><body>
+<header class="top"><a href="/" class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/></svg>ARK AI <small>Kết nối ứng dụng</small></a>
+<nav class="nav"><a href="/">Trang chính</a><a class="on" href="/connections.html">Kết nối ứng dụng</a><a id="adminNav" href="/admin.html" hidden>Quản trị</a></nav>
+<div class="tools"><small id="who"></small><button id="theme" type="button" aria-label="Đổi sáng/tối">◐</button></div></header>
+<main class="wrap">
+<section class="hero"><div><h1>Kho kết nối ứng dụng</h1><p class="muted">Admin chọn nền tảng được phép sử dụng; mỗi người dùng tự đăng nhập tài khoản riêng. Tích hợp chưa có adapter sẽ hiển thị trạng thái cần cấu hình, không tự nhận đã hoạt động.</p><p id="status" class="msg" role="status">Đang chuẩn bị…</p></div><div class="row"><button id="reload" class="ghost">Tải lại</button><button id="newPlatform" class="primary" hidden>+ Thêm nền tảng</button><button id="aiPlatform" hidden>✧ AI setup</button></div></section>
+<div class="filters"><input id="search" type="search" placeholder="Tìm nền tảng, nhóm, chức năng…" autocomplete="off"><select id="category"><option value="">Tất cả nhóm</option></select><select id="filter"><option value="">Tất cả</option><option value="enabled">Được phép sử dụng</option><option value="connected">Đã kết nối</option><option value="configured">Cấu hình sẵn</option><option value="draft">Cần hoàn thiện</option><option value="hidden">Đã ẩn (Admin)</option></select></div>
+<div class="row between" style="margin-bottom:12px"><h2>Nền tảng</h2><small id="counter" class="muted">—</small></div>
+<div id="platforms" class="board"><div class="empty">Đang tải nền tảng…</div></div>
+<section class="section card" style="--cc:#f59e0b" id="pendingPanel"><div class="row between"><h2>Thao tác chờ chính bạn duyệt</h2><small id="pendingCount" class="muted">—</small></div><p class="msg">Gửi email, sửa tài liệu hoặc bình luận chỉ chạy sau khi chủ tài khoản duyệt. Chưa cho phép AI tự thực hiện thao tác ghi.</p><div id="pending" class="pending"></div></section>
+</main>
+<dialog id="editor"><h2 id="editorTitle">Thêm nền tảng</h2><p class="msg">AI chỉ tạo bản nháp. Admin kiểm tra URL, scope, quyền truy cập và cấu hình OAuth App ở nhà cung cấp.</p><div class="form-grid" id="fields"></div><div class="callout">Để kết nối thật, thêm Client ID/Secret dưới dạng Cloudflare Secrets theo tên biến được hiển thị. Không dán secret vào trang này.</div><p id="envHint" class="mini"></p><div class="form-foot"><button id="closeEditor" class="ghost">Đóng</button><button id="saveEditor" class="primary">Lưu bản nháp</button></div></dialog>
+<dialog id="aiDialog"><h2>AI setup nền tảng</h2><p class="msg">Mô tả nền tảng và những tác vụ bạn muốn. AI sẽ đề xuất manifest nhưng KHÔNG tự thêm secrets, đăng ký OAuth App hay kích hoạt.</p><textarea id="aiPrompt" rows="5" placeholder="Ví dụ: Tạo kết nối Trello OAuth2 để đọc danh sách board và card cho người dùng ARK AI."></textarea><div class="form-foot"><button id="aiClose" class="ghost">Đóng</button><button id="aiCreate" class="primary">Tạo bản nháp</button></div></dialog>
+<dialog id="askDialog"><h2 id="askTitle">Xác nhận</h2><p id="askBody" class="msg"></p><div class="form-foot"><button id="askNo" class="ghost">Hủy</button><button id="askYes" class="danger">Xác nhận</button></div></dialog>
+<dialog id="readDialog"><h2 id="readTitle">Kiểm tra đọc dữ liệu</h2><div class="form-grid" id="readFields"></div><div class="form-foot"><button id="readClose" class="ghost">Đóng</button><button id="readRun" class="primary">Gọi API đọc</button></div><pre id="readOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto"></pre></dialog>
+<div id="toasts" aria-live="polite"></div>
+<script src="/js/connections-hub.js?v=ark-catalog-cookie-real-v4" defer></script>
+<script src="/js/figma-bridge-ui.js" defer></script>
+<script src="/js/ark-connections-enhance.js" defer></script>
+<!-- ARK-CONN-CONTROLS-V6-JS-START -->
+<script>
+(() => {
+  "use strict";
+
+  const mode = new URLSearchParams(
+    location.search
+  ).get("embed");
+
+  if (
+    mode !== "admin" &&
+    mode !== "index"
+  ) {
+    return;
+  }
+
+  function align() {
+    try {
+      const frame = window.frameElement;
+
+      if (
+        !frame ||
+        window.parent === window
+      ) {
+        return;
+      }
+
+      const rect =
+        frame.getBoundingClientRect();
+
+      const height =
+        window.parent.innerHeight;
+
+      if (
+        !Number.isFinite(height) ||
+        height < 250
+      ) {
+        return;
+      }
+
+      const maxHeight =
+        Math.max(
+          220,
+          height - 40
+        );
+
+      const top =
+        Math.max(
+          12,
+          -rect.top + 20
+        );
+
+      document.documentElement
+        .style.setProperty(
+          "--ark-dialog-top",
+          `${top}px`
+        );
+
+      document.documentElement
+        .style.setProperty(
+          "--ark-dialog-screen-height",
+          `${maxHeight}px`
+        );
+
+    } catch (error) {
+      // Giữ giá trị mặc định nếu không
+      // truy cập được viewport trang cha.
+    }
+  }
+
+  align();
+
+  window.addEventListener(
+    "load",
+    align
+  );
+
+  window.addEventListener(
+    "resize",
+    align
+  );
+
+  window.addEventListener(
+    "message",
+    event => {
+      if (
+        event.origin === location.origin &&
+        event.data?.type ===
+          "ARK_CONNECTION_VIEWPORT"
+      ) {
+        align();
+      }
+    }
+  );
+
+  try {
+    window.parent.addEventListener(
+      "scroll",
+      align,
+      { passive: true }
+    );
+
+    window.parent.addEventListener(
+      "resize",
+      align,
+      { passive: true }
+    );
+  } catch (error) {}
+
+  // Tính lại vị trí mỗi lần mở dialog.
+
+  for (
+    const dialog of
+    document.querySelectorAll("dialog")
+  ) {
+    new MutationObserver(
+      align
+    ).observe(
+      dialog,
+      {
+        attributes: true,
+        attributeFilter: ["open"]
+      }
+    );
+  }
+
+})();
+</script>
+<!-- ARK-CONN-CONTROLS-V6-JS-END -->
+<script defer src="/js/ark-ui-unified.js" data-sync="ARK-UI-UNIFIED-JS-V7"></script>
+<style>
+
+/* ARK_PLATFORM_ACTIONS_V8 */
+
+#arkUniversalActions {
+  margin-top: 18px;
+}
+
+.ark-platform-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.ark-platform-fields .fld {
+  min-width: 0;
+}
+
+.ark-platform-fields select,
+.ark-platform-fields input {
+  width: 100%;
+  min-height: 40px;
+}
+
+.ark-platform-output {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--field, #101012);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .ark-platform-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+
+
+<script defer src="/js/ark-connector-v11.js?v=11"></script>
+<script defer src="/js/figma-live-panel.js"></script>
+<script defer src="/js/ark-multi-connectors.js?v=1"></script>
+<script defer src="/js/ark-connector-visibility-v5.js?v=5"></script>
+<script defer src="/js/ark-connector-audit-v4.js?v=4" data-build="ARK_CONNECTOR_AUDIT_V4"></script>
+<script defer src="/js/ark-motion-v26.js?v=26"></script>
+<script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
+<script defer src="/js/ark-direct-connectors.js"></script>
+<script defer src="/js/ark-connector-setup-wizard-v1.js?v=1" data-ark-setup-wizard="v1"></script>
+<script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
+</body></html>

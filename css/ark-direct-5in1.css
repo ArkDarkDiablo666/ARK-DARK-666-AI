@@ -1,0 +1,88 @@
+/* ARK_DIRECT_5IN1_20261115 */
+#v-agents #agSub {
+ display:flex;
+ gap:4px;
+ background:var(--raise,#26262b);
+ padding:4px;
+ border-radius:11px;
+ max-width:900px;
+}
+#v-agents #agSub button {
+ flex:1;
+ border:0;
+ border-radius:8px;
+ min-height:36px;
+}
+#v-agents #agSub button.on {
+ background:var(--accent,#e11d2e);
+ color:white;
+}
+#v-agents .ark-agent-scroll {
+ max-height:55vh;
+ overflow:auto;
+ scrollbar-gutter:stable;
+}
+#v-agents .ark-agent-scroll table {
+ min-width:620px;
+ width:100%;
+}
+#v-agents .ark-agent-scroll th {
+ position:sticky;
+ top:0;
+ background:var(--raise,#222228);
+}
+#v-agents .ark-agent-scroll,
+#arkAccountTable,
+#arkCatalogHealth {
+ scrollbar-width:thin;
+ scrollbar-color:var(--accent,#e11d2e) #242428;
+}
+#v-agents .ark-agent-scroll::-webkit-scrollbar,
+#arkAccountTable::-webkit-scrollbar {
+ width:7px;
+ height:7px;
+}
+#v-agents .ark-agent-scroll::-webkit-scrollbar-thumb,
+#arkAccountTable::-webkit-scrollbar-thumb {
+ background:var(--accent,#e11d2e);
+ border-radius:8px;
+}
+#arkAccountPanel,#arkCatalogHealth {
+ border:1px solid var(--line,#36343b);
+ border-radius:11px;
+ background:var(--raise,#1d1d21);
+ padding:14px;
+ margin:12px 0;
+}
+#arkAccountPanel .controls {
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ align-items:end;
+ margin:11px 0;
+}
+#arkAccountPanel input {
+ min-width:180px;
+ flex:1;
+ padding:9px;
+}
+#arkAccountPanel button {
+ padding:8px 11px;
+}
+#arkAccountTable {
+ max-height:370px;
+ overflow:auto;
+}
+#arkAccountTable table {
+ width:100%;
+ min-width:590px;
+}
+#arkAccountPanel button:focus-visible {
+ outline:2px solid var(--accent,#e11d2e);
+ outline-offset:2px;
+}
+#arkCompletionV1,
+#arkClOpen,
+#arkClPanel {
+ display:none!important;
+}

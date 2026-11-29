@@ -1,0 +1,11 @@
+/* ARK_LANGUAGE_ACTIONS_V37 - all tokens inherited from Admin. */
+#v-quick-code #arkLangCapabilitiesV37 {
+ margin:0!important;padding:7px 12px!important;min-height:26px;
+ border-bottom:1px solid var(--line);background:var(--surface);
+ color:var(--muted);font:500 11px/1.5 'Be Vietnam Pro',system-ui,sans-serif;
+ overflow-wrap:anywhere;
+}
+#v-quick-code #arkNotebookV2[data-ark-lang-no-stdin="1"] .nb-foot label[for="nbStdin"],
+#v-quick-code #arkNotebookV2[data-ark-lang-no-stdin="1"] .nb-foot #nbStdin {display:none!important;}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar) {row-gap:6px!important;}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar) button {white-space:nowrap;max-width:100%;}

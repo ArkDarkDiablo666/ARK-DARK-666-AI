@@ -1,0 +1,10 @@
+#arkAppChooser{border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:16px;margin:0 0 18px;color:var(--ink)}
+#arkAppChooser h2{font-size:17px;margin:0 0 8px}#arkAppChooser p{font-size:12px;color:var(--muted);margin:0 0 12px}
+#arkAppChooser .ark-app-tools{display:flex;gap:9px;margin-bottom:12px;flex-wrap:wrap}
+#arkAppChooser input,#arkAppChooser select{background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px;min-height:40px}
+#arkAppChooser input{flex:1;min-width:160px}#arkAppChooser .ark-app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;max-height:360px;overflow:auto;scrollbar-color:var(--accent) transparent;scrollbar-width:thin}
+#arkAppChooser .ark-app{display:flex;gap:10px;align-items:center;text-align:left;background:var(--raise);color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:11px;cursor:pointer;min-width:0}
+#arkAppChooser .ark-app:hover{border-color:var(--accent)}#arkAppChooser .ark-app-logo{width:36px;height:36px;background:var(--field);color:var(--accent);border-radius:9px;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+#arkAppChooser .ark-app-name{font-weight:700;font-size:13px}#arkAppChooser .ark-app-state{display:block;font-size:11px;color:var(--muted)}#arkAppChooser .ark-app-state.connected{color:var(--ok)}
+#arkAppChooser .ark-add{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:9px;cursor:pointer}
+@media(max-width:600px){#arkAppChooser .ark-app-grid{grid-template-columns:1fr}}

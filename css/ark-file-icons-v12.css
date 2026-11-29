@@ -1,0 +1,58 @@
+/* ARK AI - Unified File Format Icons V12 */
+.ark-file-icon-v12 {
+  --ark-file-color: #b8beca;
+  --ark-file-bg: rgba(184,190,202,.10);
+  display: inline-flex !important;
+  flex: 0 0 26px !important;
+  width: 26px !important;
+  height: 29px !important;
+  min-width: 26px !important;
+  box-sizing: border-box !important;
+  padding: 3px 2px 2px !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  border: 1px solid var(--ark-file-color, #64748b) !important;
+  border: 1px solid color-mix(in srgb, var(--ark-file-color, #64748b) 28%, transparent) !important;
+  border-radius: 7px !important;
+  color: var(--ark-file-color) !important;
+  background: var(--ark-file-bg) !important;
+  font-family: system-ui, sans-serif !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  pointer-events: none !important;
+}
+.ark-file-icon-v12 svg {display:block !important;width:14px !important;height:14px !important;flex:none !important;stroke:currentColor !important;}
+.ark-file-icon-v12 .ark-file-ext-v12 {
+  display:block !important;max-width:24px !important;
+  font-size:6.6px !important;font-weight:800 !important;
+  letter-spacing:0 !important;line-height:9px !important;
+  white-space:nowrap !important;overflow:hidden !important;
+  text-overflow:clip !important;text-align:center !important;
+}
+.ark-file-icon-v12[data-group="pdf"] {--ark-file-color:#f56a74;--ark-file-bg:rgba(240,50,68,.10)}
+.ark-file-icon-v12[data-group="notebook"] {--ark-file-color:#e6a35d;--ark-file-bg:rgba(230,163,93,.10)}
+.ark-file-icon-v12[data-group="markdown"] {--ark-file-color:#b7a1f6;--ark-file-bg:rgba(164,128,255,.10)}
+.ark-file-icon-v12[data-group="document"] {--ark-file-color:#67acfa;--ark-file-bg:rgba(75,152,255,.10)}
+.ark-file-icon-v12[data-group="sheet"] {--ark-file-color:#5fd4a2;--ark-file-bg:rgba(50,204,140,.10)}
+.ark-file-icon-v12[data-group="slides"] {--ark-file-color:#ffad70;--ark-file-bg:rgba(255,147,69,.10)}
+.ark-file-icon-v12[data-group="image"] {--ark-file-color:#59d2e7;--ark-file-bg:rgba(57,198,228,.10)}
+.ark-file-icon-v12[data-group="audio"] {--ark-file-color:#c48bf6;--ark-file-bg:rgba(166,101,244,.10)}
+.ark-file-icon-v12[data-group="video"] {--ark-file-color:#fa85bc;--ark-file-bg:rgba(236,94,156,.10)}
+.ark-file-icon-v12[data-group="archive"] {--ark-file-color:#efbe70;--ark-file-bg:rgba(232,171,82,.10)}
+.ark-file-icon-v12[data-group="python"] {--ark-file-color:#63c6e2;--ark-file-bg:rgba(74,175,229,.10)}
+.ark-file-icon-v12[data-group="web"] {--ark-file-color:#e3cf69;--ark-file-bg:rgba(224,201,73,.10)}
+.ark-file-icon-v12[data-group="code"] {--ark-file-color:#76b5fd;--ark-file-bg:rgba(74,143,247,.10)}
+.ark-file-icon-v12[data-group="config"] {--ark-file-color:#b6c0d2;--ark-file-bg:rgba(177,188,205,.10)}
+.ark-file-icon-v12[data-group="database"] {--ark-file-color:#6dceb0;--ark-file-bg:rgba(87,187,159,.10)}
+.ark-file-icon-v12[data-group="ai"] {--ark-file-color:#c58bff;--ark-file-bg:rgba(182,121,243,.10)}
+.ark-file-icon-v12[data-group="design"] {--ark-file-color:#ff9c8f;--ark-file-bg:rgba(247,130,113,.10)}
+.ark-file-icon-v12[data-group="app"] {--ark-file-color:#a5b3ea;--ark-file-bg:rgba(130,151,228,.10)}
+.ark-file-icon-v12[data-group="ebook"] {--ark-file-color:#c1a0f4;--ark-file-bg:rgba(160,123,228,.10)}
+.ark-file-name-v12 {display:inline-flex !important;align-items:center !important;gap:7px !important;min-width:0 !important;vertical-align:middle !important;}
+#arkApFilesV6 .ap-name.ark-file-name-v12,
+#arkGeneratedCodeFilesV1 button.ark-file-name-v12 {display:inline-flex !important;align-items:center !important;gap:7px !important;text-align:left !important;min-width:0 !important;}
+#attList .ark-att-file > span.ark-file-name-v12 {display:inline-flex !important;align-items:center !important;min-width:0 !important;gap:7px !important;}
+#libList .ark-file-name-v12 {display:inline-flex !important;align-items:center !important;gap:7px !important;}
+#attList .chip.ark-file-name-v12 {display:inline-flex !important;align-items:center !important;gap:7px !important;}

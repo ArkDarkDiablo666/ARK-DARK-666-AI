@@ -1,0 +1,14 @@
+/* ARK_LAYOUT_GUARD_V4 — prevent outer document from scrolling past the app.
+   Chat / Image / Code have their own independent scroll areas.
+   This rule applies ONLY while #shell is shown. */
+html.ark-layout-guard-v4,
+html.ark-layout-guard-v4 > body {
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: none;
+}
+/* The previous V3 scrollbar measures the whole document, which should not
+   be scrollable while the application shell is shown. Hide its visual track. */
+html.ark-layout-guard-v4 #arkRootScrollTrackV3 {
+  display: none !important;
+}

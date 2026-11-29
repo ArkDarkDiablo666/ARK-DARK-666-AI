@@ -1,0 +1,28 @@
+/* ARK Compiler Studio V7 */
+#arkNotebookV2{--v7red:var(--accent,#e11d2e);--v7edge:var(--line,#38323a);min-width:0;width:100%}
+#v-quick-code,#v-quick-code #arkUsRunner{width:100%;max-width:none;min-width:0}
+#arkNotebookV2 .nb-main{display:grid;grid-template-columns:clamp(230px,24vw,430px) minmax(0,1fr);height:min(85vh,1100px);min-height:680px;max-height:none;overflow:hidden}
+#arkNotebookV2 .nb-explorer{min-width:190px;min-height:0;overflow:auto}
+#arkNotebookV2 .nb-workbench{min-width:0;min-height:0;display:flex;flex-direction:column}
+#arkNotebookV2 .nb-editor-host{height:60%;min-height:300px;flex:1 1 60%;resize:vertical;overflow:auto;border-bottom:2px solid var(--v7red)}
+#arkNotebookV2 .nb-results{flex:1 1 40%;min-height:180px;max-height:none;overflow:auto;background:#141419}
+#arkNotebookV2 #nbPreview{display:block;width:100%;min-height:300px;height:100%;border:0;background:white}
+#arkNotebookV2 #nbPreview[hidden],#arkNotebookV2 #nbV7Media[hidden]{display:none}
+#arkNotebookV2 .nb-toolbar,#arkNotebookV2 .nb-docbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#arkNotebookV2 #nbV7Tree{display:flex;flex-direction:column;min-height:140px;overflow:auto;padding:4px;cursor:pointer}
+#arkNotebookV2 .nb-v7-item{width:100%;min-height:29px;color:inherit;background:transparent;border:0;border-radius:6px;text-align:left;cursor:pointer;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#arkNotebookV2 .nb-v7-item:hover{background:var(--raise,#30282b)}
+#arkNotebookV2 .nb-v7-item.on{background:color-mix(in srgb,var(--v7red) 22%,transparent)}
+#nbV7Context{position:fixed;z-index:100000;display:flex;flex-direction:column;min-width:200px;padding:6px;border-radius:10px;background:#1b1b21;border:1px solid #49404a;box-shadow:0 10px 45px #0009}
+#nbV7Context[hidden]{display:none}
+#nbV7Context button{background:transparent;border:0;border-radius:6px;color:white;padding:10px;text-align:left;cursor:pointer;font:12px system-ui}
+#nbV7Context button:hover{background:#51232e}
+#arkNotebookV2 #nbV7Media{padding:12px;background:#111116;overflow:auto}
+#arkNotebookV2 #nbV7Full,#arkNotebookV2 #nbV7Diag{color:inherit;background:var(--raise,#25252a);border:1px solid var(--v7edge);padding:7px 10px;border-radius:7px;cursor:pointer;font:12px system-ui}
+#arkNotebookV2.nb-v7-full{position:fixed!important;inset:6px!important;z-index:10000!important;background:var(--panel,#17171b);overflow:auto;border:2px solid var(--v7red);border-radius:10px}
+#arkNotebookV2.nb-v7-full .nb-main{height:calc(100vh - 200px);max-height:none}
+#arkNotebookV2 *{scrollbar-width:thin;scrollbar-color:var(--v7red) transparent}
+#arkNotebookV2 *::-webkit-scrollbar{height:7px;width:7px}
+#arkNotebookV2 *::-webkit-scrollbar-thumb{background:var(--v7red);border-radius:10px}
+@media(max-width:850px){#arkNotebookV2 .nb-main{grid-template-columns:30% minmax(0,1fr)}}
+@media(max-width:600px){#arkNotebookV2 .nb-main{display:flex;flex-direction:column;height:auto}#arkNotebookV2 .nb-explorer{height:180px;flex:none}#arkNotebookV2 .nb-editor-host{height:360px;flex:none}}

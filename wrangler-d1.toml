@@ -1,0 +1,7 @@
+﻿name = "ark-ai-d1-migration"
+compatibility_date = "2026-11-06"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ark-ai"
+database_id = "f50d9962-c415-44d1-85fd-6e6062c977fc"

@@ -1,0 +1,21 @@
+  /* ---------- Màu chủ đạo theo từng tab ---------- */
+  :root[data-mode="chat"]  { --accent: #3b82f6; --accent-hover: #60a5fa; }
+  :root[data-mode="image"] { --accent: #a855f7; --accent-hover: #c084fc; }
+  :root[data-mode="video"] { --accent: #10b981; --accent-hover: #34d399; }
+  :root[data-mode="code"]  { --accent: #e11d2e; --accent-hover: #ff3b4a; }
+  :root[data-mode="film"]  { --accent: #f59e0b; --accent-hover: #fbbf24; --on-accent: #1a1000; }
+  :root[data-theme="light"][data-mode="chat"]  { --accent: #1d4ed8; --accent-hover: #1e40af; }
+  :root[data-theme="light"][data-mode="image"] { --accent: #7e22ce; --accent-hover: #6b21a8; }
+  :root[data-theme="light"][data-mode="video"] { --accent: #047857; --accent-hover: #065f46; }
+  :root[data-theme="light"][data-mode="code"]  { --accent: #c8102e; --accent-hover: #a50d26; }
+  :root[data-theme="light"][data-mode="film"]  { --accent: #b45309; --accent-hover: #92400e; --on-accent: #ffffff; }
+  .mode.active { background: var(--accent); color: var(--on-accent, #fff); }
+  .top { border-bottom-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .side { border-right-color: color-mix(in srgb, var(--accent) 25%, var(--line)); }
+  .mark { color: var(--accent); }
+  body { background-image: radial-gradient(900px 320px at 50% -120px, color-mix(in srgb, var(--accent) 14%, transparent), transparent); background-repeat: no-repeat; }
+  .brand span { transition: color 0.2s; }
+  .mode, .primary, .chip, .seg, .ftab, .cbtn { transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .chip:hover { border-color: var(--accent); color: var(--ink); }
+  .ghost:hover:not(:disabled) { border-color: var(--accent); }
+  .fpanel h2 { color: var(--accent); }

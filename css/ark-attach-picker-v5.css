@@ -1,0 +1,38 @@
+
+/* ARK_CHAT_ATTACH_PICKER_V5: độc lập bố cục, không sửa chiều cao shell */
+#arkAttachSources[hidden] {display:none!important}
+#arkAttachSources {
+  position:fixed; z-index:2147483600; width:min(385px,calc(100vw - 24px));
+  max-height:calc(100vh - 24px);max-height:min(565px,calc(100dvh - 24px)); overflow-y:auto; overscroll-behavior:contain;
+  border:1px solid var(--line,#3a3435); border-radius:17px;
+  background:var(--surface,#18181b); color:var(--ink,#f4f1f1);
+  box-shadow:0 20px 70px #000b; padding:11px;
+  font:13px/1.55 'Be Vietnam Pro',system-ui,sans-serif;
+  scrollbar-width:thin;scrollbar-color:var(--accent,#e11d2e) transparent;
+}
+#arkAttachSources::-webkit-scrollbar {width:8px}
+#arkAttachSources::-webkit-scrollbar-thumb {background:var(--accent,#e11d2e);border-radius:99px}
+#arkAttachSources .ark-ap-head {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 5px 9px}
+#arkAttachSources .ark-ap-head strong {font-weight:800;font-size:14px}
+#arkAttachSources .ark-ap-close {border:0;background:transparent;color:var(--muted,#999);cursor:pointer;font-size:20px;padding:0 8px}
+#arkAttachSources .ark-ap-group {padding:12px 9px 5px;font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#a3999a)}
+#arkAttachSources .ark-ap-row {box-sizing:border-box;display:flex;width:100%;align-items:center;gap:10px;
+  padding:9px 10px;text-align:left;color:var(--ink,#f4f1f1);background:transparent;
+  border:1px solid transparent;border-radius:11px;cursor:pointer;min-height:55px;font:inherit}
+#arkAttachSources .ark-ap-row:hover,#arkAttachSources .ark-ap-row:focus-visible {background:var(--raise,#232327);border-color:var(--line,#3a3435);outline:none}
+#arkAttachSources .ark-ap-icon {display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;border-radius:10px;background:var(--raise,#232327);color:var(--accent,#e11d2e)}
+#arkAttachSources .ark-ap-icon svg {width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#arkAttachSources .ark-ap-text {display:flex;flex-direction:column;min-width:0;gap:1px}
+#arkAttachSources .ark-ap-text b {font-weight:650;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+#arkAttachSources .ark-ap-text small {font-size:11px;font-weight:400;color:var(--muted,#a3999a);overflow-wrap:anywhere}
+#arkAttachSources .ark-ap-foot {padding:8px 9px 3px;color:var(--muted,#a3999a);font-size:11px}
+#arkAttachSources .ark-ap-link {display:flex;gap:6px;padding:4px 6px 9px;flex-wrap:wrap}
+#arkAttachSources .ark-ap-link[hidden] {display:none!important}
+#arkAttachSources .ark-ap-link input {flex:1;min-width:170px;border:1px solid var(--line,#3a3435);border-radius:9px;background:var(--field,#0b0b0c);color:var(--ink,#f4f1f1);padding:8px 9px;font:inherit}
+#arkAttachSources .ark-ap-link button {border:0;border-radius:9px;background:var(--accent,#e11d2e);color:white;padding:7px 12px;cursor:pointer;font:inherit}
+#arkAttachSources .ark-ap-status {color:var(--muted,#a3999a);padding:5px 10px;font-size:11px}
+#arkAttachSources .ark-ap-status:empty {display:none}
+#attBtn[aria-expanded="true"] {border-color:var(--accent,#e11d2e)!important}
+
+#arkAttachSources button:focus-visible,#arkAttachSources input:focus-visible {outline:2px solid var(--accent,#e11d2e);outline-offset:2px;}
+#arkAttachSources .ark-ap-close:focus-visible { outline:2px solid var(--accent,#e11d2e); outline-offset:2px; }

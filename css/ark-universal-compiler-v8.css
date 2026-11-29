@@ -1,0 +1,10 @@
+/* ARK UNIVERSAL COMPILER V8 - no separate toast system. */
+#arkUniversalPanel {display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--panel,#17171b);border:1px solid var(--line,#353239);border-radius:9px;padding:10px;margin:9px 0;color:var(--ink,#efedf0);font:12px system-ui,sans-serif;}
+#arkUniversalPanel label {display:inline-flex;align-items:center;gap:6px;color:var(--ink,#efedf0);font-size:12px;}
+#arkUniversalPanel select {min-width:160px;max-width:230px;border:1px solid var(--line,#393039);border-radius:7px;padding:8px;background:var(--raise,#1a1a20);color:inherit;}
+#arkUniversalPanel button {font:600 12px system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line,#393039);border-radius:7px;background:var(--raise,#25232b);color:inherit;cursor:pointer;}
+#arkUniversalPanel button:nth-of-type(1) {border-color:var(--accent,#e11d2e);background:var(--accent,#e11d2e);color:white;}
+#arkUniversalPanel button:focus-visible,#arkUniversalPanel select:focus-visible {outline:2px solid var(--accent,#e11d2e);outline-offset:2px;}
+#arkUcStatus {font:11px system-ui,sans-serif;opacity:.8;min-width:170px;flex:1;overflow-wrap:anywhere;}
+#arkUcStatus[data-error="1"] {color:#ff8080;}
+@media(max-width:700px){#arkUniversalPanel select{max-width:100%;flex:1;}}

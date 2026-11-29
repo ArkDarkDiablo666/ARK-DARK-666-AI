@@ -1,0 +1,51 @@
+/* ARK_ACTIVITY_KIND_COLORS_V22: Scoped to Admin Activity V3/V20/V21. */
+#v-activity .ark-ac22-chip {
+  --ark-kind-hue: 195;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  vertical-align: middle;
+  border: 1px solid hsl(var(--ark-kind-hue) 82% 62% / .40);
+  border-radius: 999px;
+  background: hsl(var(--ark-kind-hue) 72% 50% / .14);
+  color: hsl(var(--ark-kind-hue) 95% 76%);
+  padding: 4px 9px;
+  line-height: 1.35;
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#v-activity .ark-ac22-chip::before {
+  content: "";
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: hsl(var(--ark-kind-hue) 90% 66%);
+  box-shadow: 0 0 0 2px hsl(var(--ark-kind-hue) 90% 66% / .14);
+}
+#v-activity .ark-ac22-source {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  background: hsl(var(--ark-kind-hue) 55% 48% / .09);
+  border-color: hsl(var(--ark-kind-hue) 70% 57% / .24);
+}
+#v-activity .ark-ac22-status {font-size:10px;padding:3px 7px}
+#v-activity .ark-av3-table-wrap td[data-status] {color:inherit}
+#v-activity .ark-av3-table-wrap td:nth-child(4) {min-width:130px}
+html[data-theme="light"] #v-activity .ark-ac22-chip,
+html.light #v-activity .ark-ac22-chip {
+  color: hsl(var(--ark-kind-hue) 76% 30%);
+  background: hsl(var(--ark-kind-hue) 83% 50% / .11);
+  border-color: hsl(var(--ark-kind-hue) 69% 44% / .37);
+}
+html[data-theme="light"] #v-activity .ark-ac22-chip::before,
+html.light #v-activity .ark-ac22-chip::before {
+  background: hsl(var(--ark-kind-hue) 75% 40%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #v-activity .ark-ac22-chip {transition:background-color .16s,border-color .16s}
+}

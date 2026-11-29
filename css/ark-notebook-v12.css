@@ -1,0 +1,23 @@
+/* ARK Notebook V12 - inspector, action row, flexible workspace. */
+#arkNotebookV2.ark-v12{--ark-side-width:340px;}
+#arkNotebookV2.ark-v12 .nb-main{display:flex!important;align-items:stretch!important;gap:0!important;min-height:780px!important;}
+#arkNotebookV2.ark-v12 .nb-explorer{box-sizing:border-box;flex:0 0 var(--ark-side-width)!important;width:var(--ark-side-width)!important;min-width:230px!important;max-width:720px!important;overflow:auto!important;}
+#arkNotebookV2.ark-v12 .nb-workbench{flex:1 1 auto!important;min-width:0!important;}
+#arkNotebookV2.ark-v12 .nb-editor-host{min-height:490px!important;}
+#arkNotebookV2.ark-v12 #nbCode{min-height:490px!important;resize:vertical!important;}
+#arkNotebookV2.ark-v12 .nb-results{min-height:260px!important;}
+#arkNotebookV2.ark-v12 #nbOutput,#arkNotebookV2.ark-v12 #nbPreview{min-height:240px!important;}
+#arkNbSelectedActionsV12{display:flex;align-items:center;gap:6px;min-height:40px;padding:5px 6px;max-width:100%;}
+#arkNbSelectedActionsV12 .ark-nb-v12-selection{flex:1 1 auto;min-width:50px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted,#aab0c0);font:500 11px/1.2 system-ui,sans-serif;}
+#arkNbSelectedActionsV12 button,#arkNbFullV12{flex:0 0 auto;padding:6px 8px;border:1px solid #444451;border-radius:7px;color:#ececf1;background:#20212a;cursor:pointer;font:600 11px system-ui,sans-serif;}
+#arkNbSelectedActionsV12 button:hover:not(:disabled),#arkNbFullV12:hover{background:#313442;}
+#arkNbSelectedActionsV12 button:disabled{opacity:.4;cursor:not-allowed;}
+#arkNbDeleteV12{color:#ff9aa1!important;}
+#arkNbSplitterV12{width:11px;flex:0 0 11px;cursor:col-resize;touch-action:none;position:relative;background:transparent;}
+#arkNbSplitterV12:after{content:'';position:absolute;top:5%;bottom:5%;left:4px;width:3px;border-radius:4px;background:#3a3b45;}
+#arkNbSplitterV12:hover:after{background:#e11d2e;}
+#arkAuditStatusV12{font:500 11px/1.3 system-ui,sans-serif;color:var(--muted,#acaebc);padding:5px 9px;display:inline-block;}
+#arkNotebookV2.ark-nb-v12-full{position:fixed!important;inset:0!important;z-index:9990!important;margin:0!important;padding:10px!important;overflow:auto!important;background:#101015!important;}
+#arkNotebookV2.ark-nb-v12-full .nb-main{min-height:calc(100vh - 170px)!important;}
+#arkNotebookV2.ark-nb-v12-full .nb-editor-host,#arkNotebookV2.ark-nb-v12-full #nbCode{min-height:60vh!important;}
+@media(max-width:900px){#arkNotebookV2.ark-v12 .nb-main{flex-direction:column!important;}#arkNotebookV2.ark-v12 .nb-explorer{width:100%!important;max-width:none!important;flex:0 0 auto!important;}#arkNbSplitterV12{display:none!important;}}

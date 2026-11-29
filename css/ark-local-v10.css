@@ -1,0 +1,37 @@
+/* ARK LOCAL COMPILER + unified file-tools nav V10. */
+#arkLocalCompilerBtn {white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}
+#arkLocalCompilerStatus {font:500 11px/1.35 system-ui,sans-serif;color:var(--sub,#a6a6ae);overflow-wrap:anywhere;max-width:260px;}
+#arkUniversalPanel {display:none!important;}
+#nbV7Diag {display:none!important;}
+header .ark-filetools-nav-v10,
+nav .ark-filetools-nav-v10 {
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  vertical-align:middle!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:max-content!important;
+  height:var(--ark-filetools-height,36px)!important;
+  min-height:var(--ark-filetools-height,36px)!important;
+  max-height:var(--ark-filetools-height,36px)!important;
+  padding:0 10px!important;
+  margin:0!important;
+  gap:6px!important;
+  border-radius:8px!important;
+  font:600 12px/1.15 system-ui,sans-serif!important;
+  white-space:nowrap!important;
+  text-transform:none!important;
+  letter-spacing:normal!important;
+}
+header .ark-filetools-nav-v10 svg,
+nav .ark-filetools-nav-v10 svg,
+header .ark-filetools-nav-v10 .ark-filetools-icon-v10,
+nav .ark-filetools-nav-v10 .ark-filetools-icon-v10 {
+  box-sizing:border-box!important;
+  width:14px!important;height:14px!important;
+  min-width:14px!important;flex:0 0 14px!important;
+  vertical-align:middle!important;
+}
+@media(max-width:1050px){body > header.top #tabs.pill .ark-filetools-nav-v10{padding-inline:9px!important;font-size:11.5px!important;}}

@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="vi" data-mode="chat" data-ark-mobile-safe>
+<head>
+<script id="ark-v3-scoped-fetch">(()=>{const native=window.fetch.bind(window);const allowed=new Set(['/api/ark-memory','/api/quiz-v2','/api/admin/quiz-v2']);Object.defineProperty(window,'ARKV3Request',{value:(url,init={})=>{const u=new URL(url,location.href);if(u.origin!==location.origin||!allowed.has(u.pathname))throw Error('Invalid ARK request');return native(u.href,{...init,credentials:'same-origin',cache:'no-store'});},configurable:false,writable:false});})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARK AI: chat, ảnh, video, code</title>
+<meta name="description" content="ARK AI: trò chuyện, tạo ảnh, dựng video, viết code và làm phim ngắn bằng AI ngay trên trình duyệt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23e11d2e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("ptv_theme");document.documentElement.dataset.theme=t||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="css/base.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="css/misc.css">
+<link rel="stylesheet" href="css/mode.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/dialog.css">
+<link rel="stylesheet" href="css/toast.css">
+<link rel="stylesheet" href="css/scroll.css">
+<link rel="stylesheet" href="css/format.css">
+<link rel="stylesheet" href="css/code-log.css">
+<link rel="stylesheet" href="css/mobile-menu.css">
+<link rel="stylesheet" href="css/smooth-ui.css">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/features.css">
+<style>
+  #arkConnectionsLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--raise);
+    color: var(--ink);
+    font: 600 13px/1.3 "Be Vietnam Pro", system-ui, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+
+  #arkConnectionsLink:hover,
+  #arkConnectionsLink:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  #arkConnectionsLink svg {
+    flex: none;
+  }
+
+  @media (max-width: 760px) {
+    #arkConnectionsLink {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+  }
+
+/* ARK_FONT_SYNC_START */
+/* Nut ket noi tach rieng nhung dung chung class .mode */
+#arkConnectionsBox {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Font chung cho Chat, Anh, Code va Ket noi */
+#modesBox > .mode,
+#arkConnectionsBox > .mode {
+    font-family:
+        "Be Vietnam Pro", system-ui, sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.5 !important;
+    letter-spacing: normal !important;
+    white-space: nowrap;
+}
+
+#arkConnectionsBox > #arkConnectionsLink {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+}
+
+/*
+  #acct, #modesBox va #arkConnectionsBox
+  cung cap trong .nav-group.
+
+  Khoang cach giua cac nhom dung chung
+  gap cua .nav-group.
+*/
+/* ARK_FONT_SYNC_END */
+</style>
+<style>
+
+/* ARK_CONNECTIONS_UNIFIED_HOST_V5 */
+
+#arkIndexConnectionsPanel {
+  padding: 16px 20px 35px;
+  width: 100%;
+  min-height: 65vh;
+  background: var(--bg, #0b0b0c);
+}
+
+#arkIndexConnectionsPanel[hidden],
+#shell[hidden] {
+  display: none !important;
+}
+
+#arkConnectionsFrame,
+#arkIndexConnectionsFrame {
+  display: block;
+  width: 100%;
+  height: 720px;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  overflow: hidden;
+}
+
+#mConnections {
+  font: inherit;
+  white-space: nowrap;
+}
+
+#arkHostToasts {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  width: min(390px, calc(100vw - 32px));
+  display: grid;
+  gap: 9px;
+  z-index: 2147483640;
+  pointer-events: none;
+}
+
+.ark-host-toast {
+  pointer-events: auto;
+  position: relative;
+  border: 2px solid var(--accent, #e11d2e);
+  border-radius: 14px;
+  background: var(--surface, #18181b);
+  color: var(--ink, #f4f1f1);
+  padding: 12px 35px 13px 14px;
+  box-shadow: 0 14px 42px #0007;
+  font: 13px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+  animation: arkToastIn .18s ease-out;
+}
+
+.ark-host-toast strong {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.ark-host-toast p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ark-host-toast button {
+  position: absolute;
+  right: 7px;
+  top: 6px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 5px;
+}
+
+.ark-host-toast.ark-ok {
+  border-color: #34d399;
+}
+
+.ark-host-toast.ark-err {
+  border-color: #ff5555;
+}
+
+.ark-host-toast.ark-warn {
+  border-color: #f59e0b;
+}
+
+.ark-host-toast.ark-run {
+  border-color: #3b82f6;
+}
+
+@keyframes arkToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color:
+    var(--accent, #e11d2e)
+    var(--raise, #232327);
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--raise, #232327);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--accent, #e11d2e);
+  border: 2px solid var(--raise, #232327);
+  border-radius: 99px;
+}
+
+@media (max-width: 760px) {
+  #arkIndexConnectionsPanel {
+    padding: 8px 10px 22px;
+  }
+}
+
+</style>
+<link rel="stylesheet" href="/css/ark-ui-unified.css" data-sync="ARK-UI-UNIFIED-CSS-V7">
+
+
+<style id="arkGoogleFigmaAlign">
+
+/* ARK_GOOGLE_FIGMA_ROUTING_V1_CSS */
+
+header.top .nav-group {
+  display: flex;
+  align-items: center;
+}
+
+header.top .nav-group > #acct,
+header.top .nav-group > #modesBox {
+  box-sizing: border-box !important;
+
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+
+  margin-block: 0 !important;
+  align-self: center !important;
+}
+
+header.top #acct {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+header.top #acct > :is(.chip, .gwrap) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px;
+
+  box-sizing: border-box !important;
+
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+
+  margin: 0 !important;
+  padding: 4px 8px !important;
+
+  line-height: 1.2;
+}
+
+header.top #acct .av {
+  box-sizing: border-box !important;
+
+  flex: 0 0 28px;
+
+  width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+
+  display: inline-grid;
+  place-items: center;
+}
+
+header.top #acct .who {
+  min-width: 0;
+  max-width: 180px;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+header.top #acct button.out {
+  min-height: 28px !important;
+  height: 28px !important;
+
+  margin: 0 !important;
+  padding-block: 0 !important;
+
+  white-space: nowrap;
+}
+
+header.top #modesBox {
+  display: inline-flex;
+  align-items: center;
+
+  box-sizing: border-box !important;
+  padding-block: 4px !important;
+}
+
+header.top #modesBox > .mode {
+  box-sizing: border-box !important;
+
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+
+  margin-block: 0 !important;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  header.top #acct .who {
+    max-width: 100px;
+  }
+}
+
+</style>
+
+
+<link rel="stylesheet" href="/css/ark-connector-v11.css?v=11">
+<link rel="stylesheet" href="/css/ark-ui-v12.css?v=12">
+
+
+<style id="ark-connection-scroll-final-v3">
+/* ARK_CONNECTION_SCROLL_FINAL_V3: chỉ bật khi đang ở tab Kết nối */
+html.ark-connections-active,
+html.ark-connections-active body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--accent, #e11d2e) transparent !important;
+}
+html.ark-connections-active::-webkit-scrollbar,
+html.ark-connections-active body::-webkit-scrollbar { width: 9px; }
+html.ark-connections-active::-webkit-scrollbar-thumb,
+html.ark-connections-active body::-webkit-scrollbar-thumb {
+  background: var(--accent, #e11d2e);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 99px;
+}
+html.ark-connections-active #arkIndexConnectionsPanel:not([hidden]) {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html.ark-connections-active #arkIndexConnectionsFrame {
+  display: block !important;
+  width: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+}
+</style>
+
+<link rel="stylesheet" href="/css/ark-attach-picker-v6.css?v=24">
+<link rel="stylesheet" href="/css/ark-scrollbars-thin.css?v=2" data-ark-scrollbars="thin-no-arrows">
+  <link rel="stylesheet" href="/css/ark-file-icons-v12.css?v=12">
+<link rel="stylesheet" href="/css/ark-layout-root-v5.css?v=5" data-ark-layout-root-v5="css">
+<link rel="stylesheet" href="/css/ark-motion-v26.css?v=26">
+<style id="arkNavBalancedV2">
+/* ARK_NAV_COMPACT_20261115_V2 — Index: compact balanced controls that do not stretch too wide. */
+@media (min-width: 861px) {
+  body > header.top {
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: clamp(12px, 1.6vw, 24px);
+    min-height: 72px;
+    padding: 11px clamp(16px, 2.2vw, 32px) !important;
+  }
+  body > header.top > .brand { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+  body > header.top > .nav-group {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 126px);
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    margin-left: auto;
+    gap: clamp(6px, .8vw, 12px);
+  }
+  body > header.top > .nav-group > #acct { order: 0; flex: 0 1 auto; min-width: 0; max-width: min(26vw, 325px); }
+  body > header.top > .nav-group > #modesBox {
+    order: 1;
+    display: flex !important;
+    flex: 0 1 auto;
+    width: fit-content;
+    min-width: 0;
+    max-width: min(100%, 720px);
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    margin: 0 !important;
+    padding: 4px 5px !important;
+    box-sizing: border-box;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    border-radius: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent, #e11d2e) transparent;
+    overscroll-behavior-x: contain;
+  }
+  body > header.top #modesBox > .mode {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    border-radius: 9px;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  body > header.top > .nav-group > .hdr-tools { order: 2; flex: 0 0 auto; margin: 0; }
+  body > header.top > .nav-group .icon-btn { width: 40px; height: 40px; border-radius: 11px; }
+  body > header.top #modesBox::-webkit-scrollbar { height: 4px; }
+  body > header.top #modesBox::-webkit-scrollbar-thumb { background: var(--accent, #e11d2e); border-radius: 6px; }
+  body > header.top #modesBox::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
+}
+@media (min-width: 861px) and (max-width: 1240px) {
+  body > header.top > .nav-group > #acct { max-width: 210px; }
+  body > header.top #modesBox { max-width: min(100%, 580px); }
+  body > header.top #modesBox > .mode { padding-inline: 10px !important; font-size: 12px; }
+}
+@media (max-width: 860px) {
+  body > header.top { gap: 8px; }
+  body > header.top #modesBox > .mode { border-radius: 9px; }
+}
+body > header.top :is(button, a):focus-visible { outline: 2px solid var(--accent, #e11d2e); outline-offset: 2px; }
+</style>
+<!-- ARK_REMOVE_MANUAL_AGENT_LOOP_UI_V1_20261115 -->
+<style id="ark-no-manual-loop">
+#arkCompletionV1,#arkClOpen,#arkClPanel,.ark-cl-fab{
+    display:none!important;
+}
+</style>
+<script id="ark-no-manual-loop-init">
+(()=>{
+  window.ARKCompletionV1 =
+    window.ARKCompletionV1 ||
+    Object.freeze({disabled:true,manualUI:false});
+
+  const clean=()=>document.querySelectorAll(
+    '#arkCompletionV1,#arkClOpen,#arkClPanel'
+  ).forEach(e=>e.remove());
+
+  if(document.readyState==='loading')
+    document.addEventListener('DOMContentLoaded',clean,{once:true});
+  else clean();
+})();
+</script>
+<!-- ARK_USER_TABS_6_POLICY_V1_20261115 -->
+<style id="arkUserTabsHiddenV2">
+/* ARK_TABS_SILENT_HIDE_ADMIN_RIGHT_V2_20261115
+   Hide disabled tabs BEFORE any JS loads. Never show blank inactive slots. */
+html:not([data-ark-chat-on="1"]) #mChat,
+html:not([data-ark-image-on="1"]) #mImage,
+html:not([data-ark-video-on="1"]) #mVideo,
+html:not([data-ark-code-on="1"]) #mCode,
+html:not([data-ark-film-on="1"]) #mFilm,
+html:not([data-ark-connections-on="1"]) #mConnections,
+html:not([data-ark-connections-on="1"]) #arkConnectionsBox,
+html:not([data-ark-connections-on="1"]) #arkConnectionsLink,
+html:not([data-ark-connections-on="1"]) #arkIndexConnectionsPanel,
+[hidden] { display: none !important; }
+</style>
+<style id="ARK_INDEX_MODE_ICONS_V1">
+.mode .ark-index-mode-icon{width:16px;height:16px;display:inline-block;vertical-align:-3px;flex:none;margin-right:5px}
+body > header.top .brand span{font-size:21px;font-weight:800}
+body > header.top .brand svg{width:34px;height:34px}
+html.ark-index-admin-embed header.top{display:none!important}
+html.ark-index-admin-embed body{padding-top:0!important}
+html.ark-index-admin-embed .shell{min-height:100vh!important;height:100vh!important}
+@media(max-width:720px){.mode .ark-index-mode-icon{width:14px;height:14px}}
+</style>
+<link rel="stylesheet" href="/css/ark-file-tools-v1.css?v=48">
+<!-- ARK_FILE_TOOLS_V1_20261117 -->
+<link rel="stylesheet" href="/css/ark-local-v10.css?v=10">
+<link rel="stylesheet" href="/css/ark-compiler-studio-v11.css?v=11">
+<link rel="stylesheet" href="/css/ark-unlimited-display-v21.css?v=21">
+<!-- ARK_SCROLL_TOP_V33 -->
+<link rel="stylesheet" href="/css/ark-ui-consistency-v33.css?v=33">
+<script src="/js/ark-scroll-to-top-v33.js?v=33" defer></script>
+
+<style id="ark-file-tools-sizing-v49">
+
+html body header.top .hdr-tools #arkFileToolsOpen {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 128px !important;
+
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+
+    margin: 0 !important;
+    padding: 0 15px !important;
+    gap: 8px !important;
+
+    border: 1px solid var(--line, #353035) !important;
+    border-radius: 11px !important;
+
+    background: var(--raise, #232327) !important;
+    color: var(--ink, #f4f1f1) !important;
+
+    font-family:
+        'Be Vietnam Pro',
+        system-ui,
+        sans-serif !important;
+
+    font-size: 14px !important;
+    font-weight: 650 !important;
+    line-height: 1.2 !important;
+
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+
+    cursor: pointer;
+}
+
+html body header.top .hdr-tools
+#arkFileToolsOpen > svg {
+    box-sizing: content-box !important;
+    flex: 0 0 18px !important;
+
+    width: 18px !important;
+    height: 18px !important;
+}
+
+html body header.top .hdr-tools
+#arkFileToolsOpen > span {
+    font: inherit !important;
+    white-space: nowrap !important;
+}
+
+html body header.top .hdr-tools
+#arkFileToolsOpen:hover:not(:disabled) {
+    border-color:
+        var(--accent, #e11d2e) !important;
+
+    background:
+        var(--surface, #18181b) !important;
+}
+
+html body #arkFileToolsV1
+.aft-titlebar #aftClose {
+    box-sizing: border-box !important;
+
+    display: inline-grid !important;
+    place-items: center !important;
+
+    flex: 0 0 40px !important;
+
+    width: 40px !important;
+    height: 40px !important;
+
+    min-width: 40px !important;
+    min-height: 40px !important;
+
+    max-width: 40px !important;
+    max-height: 40px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border: 1px solid
+        var(--line, #353035) !important;
+
+    border-radius: 11px !important;
+
+    background:
+        var(--raise, #232327) !important;
+
+    color:
+        var(--ink, #f4f1f1) !important;
+
+    font-family:
+        'Be Vietnam Pro',
+        system-ui,
+        sans-serif !important;
+
+    font-size: 19px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+
+    cursor: pointer;
+}
+
+html body #arkFileToolsV1
+.aft-titlebar #aftClose:hover {
+    border-color:
+        var(--accent, #e11d2e) !important;
+}
+
+html body :is(
+    #arkFileToolsOpen,
+    #aftClose
+):focus-visible {
+    outline: 2px solid
+        var(--accent, #e11d2e) !important;
+
+    outline-offset: 2px !important;
+}
+
+@media (max-width: 600px) {
+    html body header.top .hdr-tools
+    #arkFileToolsOpen {
+        min-width: 0 !important;
+        padding: 0 12px !important;
+        font-size: 13px !important;
+    }
+}
+
+</style>
+
+<!-- ARK_QUIZ_XLA_HEAD_V1 -->
+<link rel="stylesheet" href="css/ark-quiz.css?v=8-math-review">
+<link rel="stylesheet" href="css/ark-mobile-safe.css?v=6-mobile">
+<!-- /ARK_QUIZ_XLA_HEAD_V1 -->
+<style id="ark-mobile-v5-desktop-tool">@media(min-width:901px){html body header.top .hdr-tools #arkFileToolsOpen{height:40px !important;min-height:40px !important;max-height:40px !important;min-width:128px !important;padding:0 15px !important;font-size:14px !important;line-height:1.2 !important;box-sizing:border-box !important;}}</style>
+
+<link rel="stylesheet" href="/css/ark-bundle-v11.css?v=11">
+<script defer src="/js/ark-bundle-v11.js?v=11"></script>
+<script defer src="/js/ark-cleanup-v11.js?v=11"></script>
+</head>
+<body>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<div id="loginOv" class="login-ov" hidden>
+  <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="lg-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/></svg></div>
+    <h2 id="loginTitle">Đăng nhập để tiếp tục</h2>
+    <p id="loginOvMsg"></p>
+    <div class="lg-btn" id="gLoginBtn"></div>
+    <button class="lg-later" id="loginLater" type="button">Để sau</button>
+  </div>
+</div>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="ARK AI">
+    <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
+    <span>ARK AI</span>
+  </a>
+  <div class="nav-group">
+  <div id="acct" class="acct"></div>
+  <div class="modes" id="modesBox" role="group" aria-label="Chế độ">
+    <button id="mChat" class="mode" type="button">Chat</button>
+    <button id="mImage" class="mode" type="button">Ảnh</button>
+    <button id="mVideo" class="mode" type="button">Video</button>
+    <button id="mCode" class="mode" type="button">Code</button>
+    <button id="mFilm" class="mode" type="button">Phim</button>
+    
+  
+    <button id="mConnections" class="mode" type="button" aria-selected="false">Kết nối ứng dụng</button>
+  </div>
+<div class="hdr-tools">
+  <button type="button" id="arkFileToolsOpen" aria-label="Mở công cụ nén và chuyển đổi tệp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 4h8v3M7 12h10M7 16h7"/></svg> <span>Công cụ tệp</span></button>
+<button id="theme" class="icon-btn" type="button" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng/tối">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+  </button></div>
+  </div>
+  <button id="modeMenu" class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="modesBox">
+    <svg class="ico burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="b1" d="M4 7h16"/><path class="b2" d="M4 12h16"/><path class="b3" d="M4 17h16"/></svg>
+    <span id="modeLabel">Chat</span>
+    <svg class="ico chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</header>
+
+<div class="shell" id="shell">
+  <aside class="side">
+    <h1 id="heading">Bạn muốn dựng video gì?</h1>
+    <p class="lead" id="lead">Mô tả ý tưởng, AI dựng thành video. Chọn model, hoặc dựng chuyển động ngay trong trình duyệt.</p>
+
+    <div class="form">
+      <div>
+        <label for="prompt" id="promptLabel">Mô tả video</label>
+        <textarea id="prompt" placeholder="Ví dụ: Video giới thiệu quán cà phê Mộc ở Cần Thơ, không khí ấm cúng, nhấn mạnh món cà phê muối và giờ mở cửa 7h–22h."></textarea>
+        <div class="chips"><button type="button" id="mic" class="chip" aria-pressed="false">🎤 Nói để nhập</button><span class="hint" id="micSt" style="margin:0"></span></div>
+        <div class="chips" id="chipsVideo">
+          <button type="button" class="chip" data-text="Video giới thiệu quán cà phê Mộc ở Cần Thơ, không khí ấm cúng, nhấn mạnh món cà phê muối và giờ mở cửa 7h–22h.">Giới thiệu quán cà phê</button>
+          <button type="button" class="chip" data-text="Video quảng cáo khuyến mãi cuối tuần: mua 1 tặng 1 trà sữa từ thứ Sáu đến Chủ nhật, màu sắc tươi vui, kêu gọi đặt món qua app.">Khuyến mãi cuối tuần</button>
+          <button type="button" class="chip" data-text="Video ra mắt món mới: bún bò fusion, giới thiệu nguyên liệu, giá 59.000đ, tông màu đỏ cam nóng hổi.">Ra mắt món mới</button>
+        </div>
+        <div class="chips" id="chipsCode" hidden>
+          <button type="button" class="chip" data-text="API FastAPI quản lý danh sách món ăn: lưu vào SQLite bằng SQLAlchemy, có endpoint thêm, sửa, xoá, tìm kiếm và Dockerfile.">API FastAPI quản lý món</button>
+          <button type="button" class="chip" data-text="Trang landing page một file HTML/CSS/JS cho quán cà phê, responsive, có menu, giờ mở cửa và form đặt bàn.">Trang landing HTML</button>
+          <button type="button" class="chip" data-text="Script PowerShell đổi tên hàng loạt ảnh trong thư mục theo ngày chụp, có chế độ chạy thử không thay đổi file.">Script PowerShell</button>
+          <button type="button" class="chip" data-text="Smart contract Solidity token ERC-20 dùng OpenZeppelin v5: tên, ký hiệu, mint chỉ chủ sở hữu, burn, tạm dừng chuyển token, giới hạn tổng cung. Kèm dự án Hardhat (cấu hình, script deploy, test).">Smart contract ERC-20</button>
+          <button type="button" class="chip" data-text="Ứng dụng React KHÔNG dùng Vite, chạy ngay không cần build: quản lý công việc (thêm, sửa, xoá, lọc, đánh dấu xong), lưu localStorage, chia thành nhiều component.">React không Vite</button>
+        </div>
+      </div>
+
+      <div class="attach">
+        <label for="attFile">Đính kèm file (ảnh, PDF, code, văn bản, CSV…)</label>
+        <button id="attBtn" class="ghost" type="button">⬆ Chọn file đính kèm</button>
+        <input id="attFile" hidden type="file" multiple accept="image/*,.pdf,text/*,.json,.csv,.md,.py,.js,.ts,.tsx,.jsx,.java,.cs,.go,.rs,.php,.sql,.sol,.yml,.yaml,.xml,.html,.css,.log">
+        <div class="chips" id="attList"></div>
+        <p class="hint">Kéo thả hoặc dán (Ctrl + V) ảnh chụp màn hình. Tối đa 20 file mỗi lần chọn.</p>
+        <div id="libBox">
+          <label>Danh sách file</label>
+          <div class="chips" id="libList"></div>
+          <p class="hint" id="libEmpty">Chưa có file nào. File bạn tải lên sẽ tự lưu lại ở đây để xem hoặc dùng lại.</p>
+        </div>
+      </div>
+      <div id="chatOpts" hidden>
+        <label>Danh sách cuộc trò chuyện</label>
+        <div id="convList" class="convlist"></div>
+        <div class="chips convacts" style="margin:0">
+          <button id="convNew" class="chip" type="button">＋ Cuộc trò chuyện mới</button>
+          <button id="convRen" class="chip" type="button">Đổi tên</button>
+          <button id="chatClear" class="chip" type="button">Xoá cuộc này</button>
+          <button id="convExpJson" class="chip" type="button">Xuất .json</button>
+          <button id="convExpMd" class="chip" type="button">Xuất .md</button>
+          <button id="convImp" class="chip" type="button">Nhập .json</button>
+        </div>
+        <input id="convFile" type="file" accept=".json,application/json" hidden>
+        <label for="memKeep" style="margin-top:6px">Số ngữ cảnh tin nhắn model nhớ cùng một lúc</label>
+        <input id="memKeep" type="number" min="4" max="200" step="2" value="40">
+        <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="autoSum" type="checkbox" checked style="width:auto"> Tóm tắt hội thoại</label>
+        <p class="hint" id="memInfo" style="margin:0"></p>
+        <label for="persona">Vai trò / giọng điệu</label>
+        <input id="persona" list="personaList" type="text" placeholder="Chọn hoặc tự nhập…">
+        <datalist id="personaList"><option value="Trợ lý chung"><option value="Giảng viên kiên nhẫn"><option value="Reviewer code nghiêm khắc"><option value="Biên tập viên viết lách"><option value="Chuyên gia phân tích dữ liệu"></datalist>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:14px 0 0"><input id="webOn" type="checkbox" style="width:auto" checked> Cho phép đọc link &amp; tìm web</label><p class="hint">Link trong tin nhắn được đọc. Câu hỏi cần thông tin mới (tin tức, giá, thời tiết...) tự tìm web nếu server đã cấu hình khoá tìm kiếm.</p>
+        <label for="model2" style="margin-top:14px">So sánh với model thứ 2 (tuỳ chọn)</label>
+        <select id="model2" aria-label="Model thứ 2 để so sánh"><option value="">Không so sánh</option></select>
+        <p class="hint">Hỏi cả hai model cùng lúc và xem hai câu trả lời cạnh nhau. Chi phí tăng gấp đôi.</p>
+      </div>
+      <div id="imageOpts" hidden class="row">
+        <div><label for="imgKind">Loại</label><select id="imgKind"><option value="img">Ảnh / minh hoạ</option><option value="ui">Giao diện Figma</option></select></div>
+        <div id="uiOpts" hidden>
+          <div><label for="uiPlat">Nguồn thiết kế</label><select id="uiPlat"><option value="multi">Thiết kế mới, nhiều thiết bị cùng lúc</option><option value="ref">Bám ảnh đính kèm (giống y hệt)</option></select></div>
+          <div id="uiDevsBox"><label>Thiết bị (chọn nhiều)</label><div class="devs"><label class="dev"><input type="checkbox" class="uiDev" value="web" checked> Desktop 1440</label><label class="dev"><input type="checkbox" class="uiDev" value="tablet"> Tablet 820</label><label class="dev"><input type="checkbox" class="uiDev" value="mobile" checked> Mobile 390</label></div></div>
+          <div id="uiTypeBox"><label for="uiType">Loại</label><select id="uiType"><option value="multisite" selected>Website nhiều trang (chọn trang, màu, SEO) — mặc định, KHÔNG gộp</option><option value="site">Website: cả trang cuộn dài (gộp mọi phần vào 1 trang, ít dùng)</option><option value="app">App: từng màn hình</option></select></div>
+          <div><label for="uiN">Số trang / màn hình (mỗi thiết bị)</label><input id="uiN" type="number" min="1" max="8" value="1"></div>
+          <div id="uiBoardBox"><label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:0"><input id="uiBoard" type="checkbox" style="width:auto" checked> Gộp thành 1 bảng Figma (dán một lần)</label></div>
+          <p class="hint" style="margin:0">Chọn nhiều thiết bị: AI thiết kế thiết bị đầu trước, các thiết bị còn lại chạy song song với cùng bảng màu và nội dung. Bấm “Chép sang Figma” ở bảng gộp, mở Figma, bấm vào canvas rồi Ctrl + V để có đủ mọi thiết bị trên một canvas.</p>
+          <div id="uiPaletteWrap" style="margin-top:14px">
+            <label style="margin-bottom:6px">Bảng màu (tuỳ chọn)</label>
+            <div class="palettes" id="uiPalettes"></div>
+            <div class="palCustom" id="uiPalCustom">
+              <label>Nền <input id="palBg" type="color" value="#0b0b0c"></label>
+              <label>Chữ <input id="palText" type="color" value="#f4f1f1"></label>
+              <label>Điểm nhấn <input id="palAccent" type="color" value="#e11d2e"></label>
+              <label>Phụ <input id="palSecond" type="color" value="#2f2a2b"></label>
+            </div>
+            <p class="hint" style="margin:6px 0 0">Không chọn gì thì để AI tự quyết. Chọn một bảng gợi ý hoặc “Tự chọn màu” để ép đúng các mã màu này khi thiết kế.</p>
+            <label class="chk"><input id="uiResearch" type="checkbox" checked> Tham khảo web cùng chủ đề trước khi thiết kế</label>
+            <div class="hint" id="uiResearchNote" style="margin:4px 0 0">AI tìm vài site cùng ngành, rút xu hướng bố cục, màu và chữ rồi mới thiết kế (không sao chép). Cần cấu hình khoá tìm web ở server.</div>
+          </div>
+        </div>
+        <div><label for="istyle">Phong cách</label>
+        <input id="istyle" list="istyleList" type="text" placeholder="Chọn hoặc tự nhập…">
+        <datalist id="istyleList"><option value="2D phẳng (flat)"><option value="3D bóng bẩy"><option value="Isometric 3D"><option value="Hoạt hình"><option value="Tối giản"><option value="Màu nước"><option value="Pixel art"><option value="Logo"><option value="Poster"></datalist></div>
+        <div id="isizeBox"><label for="isize">Tỉ lệ ảnh</label><input id="isize" type="text" list="aspList" value="1:1" placeholder="Ví dụ: 1:1, 16:9, 1080x1350" autocomplete="off"></div>
+        <div id="iresBox"><label for="ires">Độ phân giải ảnh</label><select id="ires"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">2160p</option></select></div>
+        <div id="imgSvgBox"><label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:0"><input id="imgSvg" type="checkbox" style="width:auto"> Gồm cả model chat (vẽ ảnh SVG)</label></div>
+      </div>
+      <div id="vstyleBox">
+        <label for="vstyle">Loại / phong cách video</label>
+        <input id="vstyle" list="vstyleList" type="text" value="2D motion graphics">
+        <datalist id="vstyleList"><option value="2D motion graphics"><option value="3D (vật thể Three.js quay, bay)"><option value="2D + 3D kết hợp"><option value="Slide chuyển động"><option value="Quảng cáo ngắn"><option value="Tutorial từng bước"><option value="Infographic"></datalist>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:0"><input id="vidChat" type="checkbox" style="width:auto"> Gồm cả model chat (dựng bằng canvas / 3D)</label>
+        <p class="hint" style="margin:0">Mặc định chỉ hiện model tạo video thật (Veo...).</p>
+        <label for="vres">Độ phân giải video</label><select id="vres"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">2160p</option></select>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 0"><input id="vChain" type="checkbox" checked style="width:auto"> Liên kết video</label>
+        <label style="margin:10px 0 0">Chèn chữ / ảnh vào video</label>
+        <div id="vOvBox"></div>
+        <p class="hint" style="margin:0">Chữ và ảnh được in vào video khi bạn bấm “Ghép / chèn chữ-ảnh và tải” sau khi tạo xong.</p>
+      </div>
+      <div class="row" id="videoOpts">
+        <div>
+          <label for="duration">Thời lượng</label>
+          <div class="durbox">
+            <input id="duration" type="number" min="1" step="any" value="20" inputmode="decimal">
+            <select id="dunit" aria-label="Đơn vị thời gian"><option value="1" selected>giây</option><option value="60">phút</option><option value="3600">giờ</option></select>
+          </div>
+        </div>
+        <div>
+          <label for="aspect">Tỉ lệ khung hình (chọn hoặc tự nhập)</label>
+          <input id="aspect" type="text" list="aspList" value="16:9" placeholder="Chọn hoặc nhập: 16:9, 4:5, 1920x1080…" autocomplete="off">
+          <datalist id="aspList">
+            <option value="16:9" label="Ngang: TV, laptop, YouTube">
+            <option value="9:16" label="Dọc: điện thoại, TikTok, Reels, Shorts">
+            <option value="1:1" label="Vuông: Instagram, Facebook">
+            <option value="4:5" label="Dọc nhẹ: bài đăng Instagram/Facebook">
+            <option value="3:4" label="Dọc: máy tính bảng dọc">
+            <option value="4:3" label="Ngang: máy tính bảng, slide cũ">
+            <option value="3:2" label="Ngang: ảnh máy ảnh">
+            <option value="2:3" label="Dọc: poster, Pinterest">
+            <option value="21:9" label="Siêu rộng: màn ultrawide, banner">
+            <option value="9:21" label="Siêu dọc: điện thoại dài, story cao">
+          </datalist>
+        </div>
+      </div>
+
+      <div id="codeOpts" hidden>
+        <label for="stack">Ngôn ngữ / công nghệ</label>
+        <input id="stack" list="stackList" type="text" placeholder="Ví dụ: Python FastAPI, React, C# .NET…">
+        <datalist id="stackList"><option value="Thiết kế Figma (cả website)"><option value="Python"><option value="Python FastAPI"><option value="JavaScript / Node.js"><option value="TypeScript / React"><option value="React (không Vite, chạy ngay)"><option value="React + Vite"><option value="Solidity (Hardhat)"><option value="Solidity (Foundry)"><option value="Solidity + React dApp"><option value="HTML/CSS/JS"><option value="C# .NET"><option value="Java Spring Boot"><option value="Go"><option value="Rust"><option value="PHP Laravel"><option value="SQL"><option value="PowerShell"><option value="Bash"><option value="Kotlin"><option value="Swift"><option value="Dart Flutter"></datalist>
+        <p class="hint">Chọn hoặc tự nhập. Để trống nếu muốn AI tự chọn.</p>
+      </div>
+        <label class="chk"><input id="autoReview" type="checkbox" checked> Tự động review và cải thiện câu trả lời.</label>
+
+
+      <div id="modelBox">
+        <label for="modelFilter">Model AI</label>
+        <div class="combo" id="combo">
+          <input id="modelFilter" type="text" role="combobox" aria-expanded="false" aria-controls="comboList" autocomplete="off" spellcheck="false" placeholder="Chọn model…" aria-label="Chọn model AI">
+          <div id="comboList" class="combolist" role="listbox"></div>
+        </div>
+        <select id="model" hidden aria-label="Model AI"><option value="">Mặc định của máy chủ</option></select>
+        <p class="hint" id="modelHint">Đang tải danh sách model…</p>
+      </div>
+
+      <div id="agentBox">
+        <label for="agentSel">Agent (tuỳ chọn)</label>
+        <select id="agentSel" aria-label="Chọn agent"><option value="">Không dùng agent riêng</option></select>
+        <p class="hint" id="agentHint"></p>
+      </div>
+
+      <div>
+        <div class="genrow"><button id="gen" class="primary big" type="button">Tạo kịch bản</button><button id="regenBtn" class="regen-btn big" type="button" title="Tạo lại kết quả gần nhất với cùng yêu cầu">↻ Tạo lại</button><button id="pauseBtn" class="pause-btn big" type="button" hidden>⏸ Tạm dừng</button></div>
+        <p class="hint">Enter để gửi, Shift + Enter để xuống dòng.</p>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="work" id="workspace">
+    <div class="progress" aria-hidden="true"></div>
+
+<div id="stPane">
+  <h2 class="stTitle">Studio: tách khối từ ảnh mẫu và dựng trang</h2>
+  <section class="stSec">
+    <h3>1. Ảnh thiết kế mẫu</h3>
+    <div id="stDrop" class="stDrop">Kéo ảnh vào đây, hoặc <span class="stLink" id="stPick">chọn file</span>
+      <input id="stFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <img id="stPreview" alt="Ảnh thiết kế mẫu" hidden>
+    <div class="stRow"><button id="stAnalyze" class="stBtn primary" type="button" disabled>Phân tích và tách khối</button><span id="stStatus" class="stStatus"></span></div>
+  </section>
+
+  <div class="stGrid">
+    <section class="stSec">
+      <h3>2. Phong cách <small>DESIGN.md</small></h3>
+      <textarea id="stDesign" rows="8" aria-label="DESIGN.md"></textarea>
+      <div id="stTokens" class="stTokens"></div>
+      <div class="stRow"><select id="stFontH" aria-label="Font tiêu đề"></select><select id="stFontB" aria-label="Font nội dung"></select></div>
+    </section>
+
+    <section class="stSec">
+      <h3>3. Chọn khối giữ lại <small id="stCount"></small></h3>
+      <div class="stRow"><button id="stSelAll" class="stBtn sm" type="button" disabled>Chọn hết</button><button id="stSelNone" class="stBtn sm" type="button" disabled>Bỏ chọn hết</button></div>
+      <div id="stComps"><p class="stMuted">Tải ảnh mẫu và bấm phân tích để tách khối.</p></div>
+    </section>
+  </div>
+
+  <section class="stSec">
+    <h3>4. Trang cần tạo</h3>
+    <div id="stPages"></div>
+    <div class="stRow"><input id="stNewPage" type="text" placeholder="Tên trang mới, ví dụ: Bảng giá" aria-label="Tên trang mới"><button id="stAddPage" class="stBtn" type="button" disabled>Thêm</button></div>
+    <div id="stPresets" class="stChips"></div>
+    <div class="stRow"><button id="stBuild" class="stBtn primary" type="button" disabled>Tạo các trang đã chọn</button><span id="stBuildStatus" class="stStatus"></span></div>
+  </section>
+
+  <section class="stSec" id="stOutSec" hidden>
+    <h3>5. Kết quả <small>cấu trúc như Stitch</small></h3>
+    <div id="stOuts"></div>
+    <div class="stRow"><button id="stZip" class="stBtn primary" type="button">Tải cả dự án (.zip)</button></div>
+    <iframe id="stViewer" class="stViewer" title="Xem trước trang" hidden></iframe>
+  </section>
+  <section class="stSec">
+    <details id="stLogBox">
+      <summary>Nhật ký Studio <span id="stLogCount"></span></summary>
+      <div class="stRow"><button id="stLogExport" class="stBtn sm" type="button">Xuất .txt</button><button id="stLogClear" class="stBtn sm" type="button">Xoá nhật ký</button></div>
+      <div id="stLogList" class="stLog"></div>
+    </details>
+  </section>
+</div>
+    <div id="videoPane">
+      <div class="stage" id="stage">
+        <i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
+        <div class="rec-badge" aria-hidden="true"><i></i>Đang ghi</div>
+        <div class="empty" id="empty">
+          <strong>Khung hình đang trống</strong>
+          Mô tả ý tưởng rồi bấm Tạo kịch bản.
+        </div>
+        <canvas id="cv" hidden></canvas>
+      </div>
+
+      <div class="timeline" id="timeline" hidden>
+        <div class="playhead" id="playhead"></div>
+      </div>
+
+      <div class="toolbar" id="toolbar" hidden>
+        <button id="expJson" class="ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg>
+          Tải kịch bản
+        </button>
+        <button id="impJson" class="ghost" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 20h14"/></svg>
+          Mở kịch bản
+        </button>
+        <button id="rec" class="record" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
+          Xuất video .webm
+        </button>
+        <button id="play" class="primary" type="button">Phát</button>
+        <span class="time push" id="time">0:00 / 0:00</span>
+        <input id="impFile" type="file" accept=".json,application/json" hidden>
+      </div>
+
+      <details id="jsonBox" hidden>
+        <summary>Xem kịch bản JSON</summary>
+        <pre id="jsonView"></pre>
+      </details>
+    </div>
+
+    <div id="filmPane" hidden>
+      <div class="filmgrid">
+        <section class="fpanel">
+          <h2>1 · Ảnh</h2>
+          <label for="fPicIdea">Mô tả ảnh (nhân vật, bối cảnh, phong cách)</label>
+          <textarea id="fPicIdea" rows="4" placeholder="Ví dụ: Chú robot pha cà phê màu đỏ đen trong quán cà phê nhỏ ở Cần Thơ, ánh đèn vàng ấm, phong cách điện ảnh."></textarea>
+          <div class="frow">
+            <div><label for="fNPic">Số ảnh</label><input id="fNPic" type="number" min="1" max="12" value="4"></div>
+            <div><label for="fAsp">Tỉ lệ khung hình</label><input id="fAsp" type="text" list="aspList" value="16:9" placeholder="Chọn hoặc nhập: 16:9, 4:5, 1920x1080…" autocomplete="off"></div>
+          </div>
+          <label for="fResImg">Độ phân giải ảnh</label><select id="fResImg"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">2160p</option></select>
+          <p class="hint">Ảnh tạo đúng tỉ lệ này. Model video chỉ hỗ trợ khung ngang hoặc dọc: tỉ lệ ngang và vuông dựng khung 16:9, tỉ lệ dọc dựng khung 9:16.</p>
+          <label for="fMImg">Model tạo ảnh</label>
+          <input id="fImgFind" type="text" placeholder="Tìm model…" autocomplete="off" style="margin-bottom:8px">
+          <select id="fMImg"></select>
+          <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 0"><input id="fImgSvg" type="checkbox" style="width:auto"> Gồm cả model chat (vẽ ảnh SVG)</label>
+          <div class="toolbar"><button id="fPicUp" class="ghost" type="button">⬆ Tải ảnh của bạn lên (tối đa 12)</button><button id="fImgAll" class="primary" type="button">Tạo ảnh</button><span class="time push" id="fPicInfo"></span></div>
+          <input id="fPicFile" type="file" accept="image/*" multiple hidden>
+          <p class="hint">Ảnh tải lên là khung hình của từng cảnh theo thứ tự. AI đọc ảnh để viết kịch bản khớp với ảnh, và có thể dùng ảnh làm khung hình đầu khi tạo video.</p>
+          <div id="fPics"></div>
+        </section>
+        <section class="fpanel">
+          <h2>2 · Kịch bản</h2>
+          <label for="fIdea">Ý tưởng / cốt truyện</label>
+          <textarea id="fIdea" rows="4" placeholder="Kể tóm tắt câu chuyện. AI sẽ xem các ảnh ở khung 1 và viết mỗi cảnh khớp với một ảnh."></textarea>
+          <label for="fScriptText">Kịch bản có sẵn của bạn (tuỳ chọn)</label>
+          <textarea id="fScriptText" rows="6" placeholder="Dán kịch bản vào đây hoặc tải file .txt / .md / .pdf. Có kịch bản thì AI bám sát và chia thành các cảnh; để trống thì AI tự viết từ ý tưởng."></textarea>
+          <input id="fScriptFile" type="file" accept=".txt,.md,.pdf,text/*" hidden>
+          <div class="frow" style="margin-top:8px"><button id="fScriptUp" class="ghost" type="button">⬆ Tải file kịch bản</button><button id="fScriptName" class="chip" type="button" hidden></button></div>
+          <label for="fDur">Thời lượng phim</label>
+          <div class="frow"><input id="fDur" type="number" min="1" step="any" value="32" inputmode="decimal"><select id="fUnit" aria-label="Đơn vị thời gian"><option value="1" selected>giây</option><option value="60">phút</option><option value="3600">giờ</option></select></div>
+          <div id="fPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+          <label for="fMText">Model viết kịch bản</label><select id="fMText"></select>
+          <label for="fAgent">Agent (tuỳ chọn)</label><select id="fAgent"></select>
+          <div class="toolbar"><button id="fScriptBtn" class="primary" type="button">Viết kịch bản</button><span class="time push" id="fScriptInfo"></span></div>
+          <div id="fScriptOut"></div>
+        </section>
+        <section class="fpanel">
+          <h2>3 · Phim</h2>
+          <label for="fMVid">Model tạo video</label><select id="fMVid"></select>
+          <label for="fResVid">Độ phân giải video</label><select id="fResVid"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">2160p</option></select>
+          <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:12px 0 0"><input id="fUseImg" type="checkbox" checked style="width:auto"> Dùng ảnh ở khung 1 làm khung hình đầu của cảnh</label>
+          <label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 0"><input id="fChain" type="checkbox" checked style="width:auto"> Kết nối video</label>
+          <div class="toolbar"><button id="fCards" class="ghost" type="button">+ Thẻ mở đầu</button><button id="fCardEnd" class="ghost" type="button">+ Thẻ kết</button><button id="fCaps" class="ghost" type="button">Dùng lời dẫn làm phụ đề cho mọi cảnh</button><button id="fDl" class="ghost" type="button">Tải các cảnh</button><button id="fPlay" class="ghost" type="button">Phát cả phim</button><button id="fMerge" class="ghost" type="button">Ghép thành 1 phim kèm chữ/ảnh (tải về)</button><button id="fFilmAll" class="primary" type="button">Tạo phim (các cảnh chưa có)</button><span class="time push" id="fFilmInfo"></span></div>
+          <p class="hint">Mỗi cảnh có mục “Chèn chữ / ảnh” (phụ đề, logo, hình). “Thẻ” là màn hình tĩnh gồm ảnh và/hoặc chữ (tiêu đề, lời kết). Phát cả phim và ghép đều hiển thị phần đã chèn.</p>
+          <canvas id="fCanvas" hidden style="width:100%;margin-top:12px;border-radius:12px;background:#000"></canvas>
+          <video id="fPlayer" controls playsinline hidden style="width:100%;margin-top:12px;border-radius:12px"></video>
+          <div id="fClips"></div>
+        </section>
+      </div>
+      <div id="fStatus" class="status"></div>
+    </div>
+
+    <div id="chatPane" hidden>
+      <div class="empty plain" id="chatEmpty"><strong>Chưa có tin nhắn</strong>Nhập câu hỏi, có thể kèm file hoặc ảnh chụp màn hình.</div>
+      <div id="chatLog"></div>
+    </div>
+    <div id="imagePane" hidden>
+      <div class="empty plain" id="imgEmpty"><strong>Chưa có ảnh</strong>Mô tả ảnh rồi bấm Tạo ảnh. Mô tả nhiều ảnh thì AI tạo đủ cả bộ.</div>
+      <div id="imgGrid"></div>
+      <div class="toolbar" id="imgBtns" hidden><button id="dlAll" class="primary" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg><span class="lbl">Tải tất cả (ZIP, SVG)</span></button><span class="time push" id="imgCount"></span></div>
+    </div>
+    <div id="codePane" hidden>
+      <div class="projbar" id="projBar" hidden></div>
+      <div class="empty plain" id="codeEmpty">
+        <div>
+          <strong>Chưa có code</strong>
+          Nhập yêu cầu rồi bấm Tạo code.
+        </div>
+      </div>
+      <div id="codeView" hidden>
+        <p class="notes" id="codeNotes"></p>
+        <div class="editor">
+          <div class="ftabs" id="fileTabs"></div>
+          <pre class="code" id="codeText"></pre>
+        </div>
+        <details id="codeReview" class="review" hidden>
+          <summary id="codeReviewSum">Nhận xét &amp; gợi ý cải tiến</summary>
+          <div id="codeReviewBody"></div>
+        </details>
+        <div class="toolbar">
+          <button id="copyCode" class="ghost" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+            <span class="lbl">Sao chép</span>
+          </button>
+          <button id="reviewBtn" class="ghost" type="button" title="Nhờ AI review code đang xem và gợi ý cải tiến">
+            <span class="lbl">Review code</span>
+          </button>
+          <button id="dlFile" class="ghost" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg>
+            <span class="lbl">Tải file này</span>
+          </button>
+          <button id="dlZip" class="primary" type="button">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg>
+            <span class="lbl">Tải tất cả .zip</span>
+          </button>
+          <button id="dlFigma" class="ghost" type="button" hidden title="Plugin Figma + hướng dẫn nhập design.json">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg>
+            <span class="lbl">Plugin Figma</span>
+          </button>
+          <button id="demoCode" class="primary" type="button" hidden>▶ Xem demo</button>
+          <span class="time push" id="codeInfo"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ARK_CONNECTIONS_INDEX_PANEL_V5 -->
+
+<section
+  id="arkIndexConnectionsPanel"
+  hidden
+  aria-label="Kết nối ứng dụng">
+
+  <iframe
+    id="arkIndexConnectionsFrame"
+    title="Kết nối ứng dụng ARK AI"
+    data-src="/connections.html?embed=index"
+    referrerpolicy="same-origin">
+  </iframe>
+
+</section>
+
+
+<script src="js/core.js"></script>
+<script src="js/notify.js?v=11"></script>
+<script src="js/api.js"></script>
+<script src="js/canvas-video.js"></script>
+<script src="js/figma-plugin.js"></script>
+<script src="js/video-script.js"></script>
+<script src="js/code-mode.js?v=admin-mode-v3-20261117"></script>
+<script src="js/code-review.js?v=11"></script>
+<script src="js/theme.js?v=11"></script>
+<script src="js/attachments.js?v=arkcomplete1"></script>
+<script src="js/chat-format.js"></script>
+<script src="/js/ark-memory-identity-v13.js?v=13"></script>
+<script src="js/chat-memory.js"></script>
+<script src="js/chat-stream.js"></script>
+<script src="js/image-mode.js"></script>
+<script src="js/video-3d.js"></script>
+<script src="js/video-ai.js"></script>
+<script src="js/model-picker.js"></script>
+<script src="js/agent-picker.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/film.js"></script>
+<script src="js/auth-ui.js?v=ark-bundle-v11"></script>
+<script src="js/history.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/figma-ui.js"></script>
+<script src="js/figma-edit.js"></script>
+<script src="js/figma-palette.js"></script>
+<script src="js/site-builder.js"></script>
+<script src="js/mode-menu.js"></script>
+<script src="js/motion.js"></script>
+<script src="/js/ark-connection-tabs.js" defer></script>
+<script defer src="/js/ark-ui-unified.js" data-sync="ARK-UI-UNIFIED-JS-V7"></script>
+
+
+<script defer src="/js/ark-connector-v11.js?v=11"></script>
+<script defer src="/js/ark-ui-v12.js?v=12"></script>
+<script defer src="/js/ark-memory-client-v13.js?v=15"></script>
+<script defer src="/js/ark-memory-panel-v13.js?v=14"></script>
+
+<script defer src="/js/ark-attach-picker-v6.js?v=25"></script>
+<script defer src="/js/ark-activity-telemetry-v1.js?v=1" data-build="ARK_ACTIVITY_V1_TELEMETRY"></script>
+  <script defer src="/js/ark-file-icons-v12.js?v=12"></script>
+<script defer src="/js/ark-layout-root-v5.js?v=6-mobile" data-ark-layout-root-v5="js"></script>
+<script defer src="/js/ark-motion-v26.js?v=26"></script>
+<script defer src="/js/ark-code-to-studio-v28.js?v=29"></script>
+<script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
+<script defer src="/js/ark-user-tabs-policy-v2.js?v=ark-user-policy-v15"></script>
+<script src="/js/ark-index-mode-icons-v1.js?v=admin-mode-v3-20261117" defer></script>
+<script defer src="/js/ark-toast-coverage-v1.js?v=20261116-1"></script>
+<script defer src="/js/ark-file-tools-v1.js?v=20261117-v1"></script>
+<script defer src="/js/ark-nav-normalize-v10.js?v=10"></script>
+<script defer src="/js/ark-audit-v12.js?v=12"></script>
+<script defer src="/js/ark-toast-guard-v12.js?v=12"></script>
+<script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
+<script id="ark-font-sync-v50">
+(() => {
+  'use strict';
+
+  const button = document.getElementById(
+    'arkFileToolsOpen'
+  );
+
+  const reference = document.querySelector(
+    '#mCode, #tabs.pill > button[data-v="quick-code"]'
+  );
+
+  if (!button || !reference) return;
+
+  function syncFont() {
+    const style = getComputedStyle(reference);
+
+    const props = [
+      'font-family',
+      'font-size',
+      'font-weight',
+      'font-style',
+      'line-height',
+      'letter-spacing',
+      'color',
+      'text-transform'
+    ];
+
+    for (const prop of props) {
+      button.style.setProperty(
+        prop,
+        style.getPropertyValue(prop),
+        'important'
+      );
+    }
+
+    const label = button.querySelector('span');
+
+    if (label) {
+      label.style.setProperty(
+        'font',
+        'inherit',
+        'important'
+      );
+
+      label.style.setProperty(
+        'color',
+        'inherit',
+        'important'
+      );
+    }
+  }
+
+  syncFont();
+
+  window.addEventListener(
+    'resize',
+    syncFont,
+    { passive: true }
+  );
+
+  const observer = new MutationObserver(syncFont);
+
+  observer.observe(reference, {
+    attributes: true,
+    attributeFilter: [
+      'class',
+      'style',
+      'aria-selected',
+      'aria-pressed'
+    ]
+  });
+
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: [
+      'data-theme',
+      'class'
+    ]
+  });
+})();
+</script>
+<!-- ARK_QUIZ_XLA_BODY_V1 -->
+<script src="js/ark-quiz.js?v=8-math-review"></script>
+<!-- /ARK_QUIZ_XLA_BODY_V1 -->
+<script defer src="/js/ark-mobile-nav-v6.js?v=6"></script>
+</body>
+</html>

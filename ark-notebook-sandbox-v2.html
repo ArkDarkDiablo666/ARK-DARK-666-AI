@@ -1,0 +1,59 @@
+
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ARK Notebook isolated runtime</title><link rel="stylesheet" href="/css/ark-unlimited-display-v21.css?v=21">
+</head><body><script>
+'use strict';
+const PY_URL='https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+const workerSource=String.raw`
+'use strict';
+let py=null;
+let shared={};
+const send=(id,step,text,error=false)=>postMessage({id,step,text,error});
+const safePath=p=>typeof p==='string'&&p.length>0&&!p.startsWith('/')&&!p.includes('\\')&&p.split('/').every(x=>x&&x!=='.'&&x!=='..');
+function dump(v){try{return typeof v==='string'?v:JSON.stringify(v)}catch{return String(v)}}
+async function preparePy(id,files){
+ if(!py){send(id,'loading','Đang tải Python WebAssembly…');importScripts('${PY_URL}pyodide.js');py=await loadPyodide({indexURL:'${PY_URL}'});py.FS.mkdirTree('/home/ark-project');py.runPython('import sys,os;sys.path.insert(0,"/home/ark-project");os.chdir("/home/ark-project")');}
+ for(const f of files){if(!safePath(f.path)||!(f.bytes instanceof ArrayBuffer))continue;
+  const p='/home/ark-project/'+f.path;py.FS.mkdirTree(p.slice(0,p.lastIndexOf('/')));
+  py.FS.writeFile(p,new Uint8Array(f.bytes));}
+}
+self.onmessage=async e=>{
+ const {id,language,code,check,files=[],stdin=''}=e.data||{};
+ const output=[];let outputLength=0;
+ const capture=(...v)=>{const line=v.map(dump).join(' ');if(outputLength<2000000){output.push(line);outputLength+=line.length;}};
+ try{
+  if(language==='python'){
+   await preparePy(id,files);
+   py.setStdout({batched: x=>{if(outputLength<2000000){output.push(x);outputLength+=x.length;}}});py.setStderr({batched:x=>{if(outputLength<2000000){output.push(x);outputLength+=x.length;}}});
+   const lines=String(stdin).split('\n');let i=0;
+   py.setStdin({stdin:()=>i<lines.length?lines[i++]:null});
+   if(check){py.globals.set('__ark_check_src',code);await py.runPythonAsync('import ast;ast.parse(__ark_check_src)');}
+   else {await py.loadPackagesFromImports(code);await py.runPythonAsync(code);}
+  }else if(language==='javascript'){
+   if(check){new Function(code);}
+   else{
+    const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+    const fn=new AsyncFunction('console','stdin','shared',code);
+    await fn({log:capture,info:capture,warn:capture,error:capture,debug:capture},stdin,shared);
+   }
+  }else throw Error('Runtime local không hỗ trợ '+language);
+  send(id,'done',output.join('\n')||(check?'Cú pháp hợp lệ.':'(Không có đầu ra)'),false);
+ }catch(err){send(id,'done',output.join('\n')+'\n'+String(err?.stack||err?.message||err),true);}
+};`;
+let worker=null;
+function workerNow(){if(worker)return worker;const blob=new Blob([workerSource],{type:'text/javascript'});const url=URL.createObjectURL(blob);worker=new Worker(url);URL.revokeObjectURL(url);return worker;}
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.type!=='ARK_NOTEBOOK_RUN_V2')return;
+ const {id,language,code,files}=e.data;
+ if(typeof code!=='string'||!['python','javascript'].includes(language)||!Array.isArray(files))return;
+ try{
+  const w=workerNow();const timeout=setTimeout(()=>{w.terminate();worker=null;parent.postMessage({type:'ARK_NOTEBOOK_RESULT_V2',id,step:'done',text:'Chương trình vượt thời gian chạy của sandbox.',error:true},'*');},language==='python'?120000:30000);
+  w.onmessage=ev=>{if(ev.data?.id!==id)return;parent.postMessage({type:'ARK_NOTEBOOK_RESULT_V2',...ev.data},'*');if(ev.data.step==='done')clearTimeout(timeout);};
+  w.onerror=err=>{clearTimeout(timeout);w.terminate();worker=null;parent.postMessage({type:'ARK_NOTEBOOK_RESULT_V2',id,step:'done',text:String(err.message||err),error:true},'*');};
+  w.postMessage(e.data);
+ }catch(err){parent.postMessage({type:'ARK_NOTEBOOK_RESULT_V2',id,step:'done',text:String(err),error:true},'*');}
+});
+</script><script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
+</body></html>
+

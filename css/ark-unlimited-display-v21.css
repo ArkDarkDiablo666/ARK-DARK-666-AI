@@ -1,0 +1,72 @@
+/* ARK_DISPLAY_V21_20261118 — full content inside independent scrolling panes.
+   A viewport-sized panel is NOT a line/character limit: inner content remains scrollable. */
+html.ark-display-v21, html.ark-display-v21 body { min-width:0; }
+html.ark-display-v21 :is(textarea,pre,[contenteditable="true"],[role="textbox"]) {
+  overflow-y:auto; overscroll-behavior:contain;
+}
+/* Do not ellipsize code, output, Markdown bodies, logs or file previews. */
+html.ark-display-v21 :is(
+  #nbCode,#nbOutput,#codeText,#codeEditor,#arkCodeEditor,
+  .nb-code,.nb-code-content,.nb-output,.code-output,.code-preview,
+  .ark-output,.ark-code-output,.ark-report-content,.ark-full-content,
+  .markdown-body pre,.prose pre,.chat-msg pre,
+  .ark-av3-empty,.ark-av3-detail pre
+) {
+  -webkit-line-clamp:unset!important;line-clamp:unset!important;
+  text-overflow:clip!important;overflow-wrap:anywhere!important;
+}
+html.ark-display-v21 :is(#nbCode,#codeEditor,#arkCodeEditor,.nb-code) {
+  white-space:pre!important;overflow:auto!important;
+  max-width:100%!important;box-sizing:border-box;
+}
+html.ark-display-v21 :is(#nbOutput,#codeText,.nb-output,.code-output,.ark-output,
+  .ark-code-output,.ark-report-content,.markdown-body pre,.prose pre) {
+  white-space:pre-wrap!important;overflow:auto!important;max-width:100%!important;
+  word-break:normal;box-sizing:border-box;
+}
+/* Notebook V20: compact viewport-sized layout; no max line count or text truncation. */
+html.ark-display-v21 #arkNotebookV2 .nb-workbench,
+html.ark-display-v21 #arkNotebookV2 .ark20-panes,
+html.ark-display-v21 #arkNotebookV2 .nb-editor-host,
+html.ark-display-v21 #arkNotebookV2 .nb-results { min-height:0;min-width:0; }
+html.ark-display-v21 #arkNotebookV2 #nbCode { resize:none;overflow:auto!important; }
+html.ark-display-v21 #arkNotebookV2 #nbOutput { overflow:auto!important; }
+html.ark-display-v21 #arkNotebookV2 #nbPreview:not([hidden]) {
+  max-width:100%!important;box-sizing:border-box;overflow:auto!important;
+}
+/* Textual records may be long. Keep full content accessible via scroll rather than clipping. */
+html.ark-display-v21 :is(.ark-message-body,.message-body,.chat-message-content,
+  .ark-log-detail,.ark-av3-detail,.ark-report-content,[data-ark-full-content]) {
+  -webkit-line-clamp:unset!important;line-clamp:unset!important;
+  text-overflow:clip!important;overflow-wrap:anywhere!important;
+}
+html.ark-display-v21 :is(.ark-log-detail,.ark-av3-detail pre,.ark-report-content) {
+  overflow:auto!important;max-height:min(75dvh,1000px);
+}
+/* Accessibility: do not force long details to break the entire page width. */
+html.ark-display-v21 :is(.markdown-body,.prose,.nb-workbench,.ark-output) {min-width:0;}
+/* Full text inspector is local-only, independent from admin theme and dialog internals. */
+.ark21-full-trigger {
+  display:inline-flex;gap:5px;align-items:center;justify-content:center;
+  font:600 11px/1.25 system-ui,sans-serif;border-radius:7px;
+  border:1px solid #414650;color:#e8eaf0;background:#262932;
+  min-height:28px;padding:4px 9px;cursor:pointer;margin:0 0 0 8px;white-space:nowrap;
+}
+.ark21-full-trigger:hover {background:#363b46;}
+#ark21FullOverlay {position:fixed;inset:0;z-index:2147483000;
+ display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.76);padding:16px;box-sizing:border-box;}
+#ark21FullOverlay[hidden] {display:none!important;}
+#ark21FullDialog {display:flex;flex-direction:column;min-width:0;width:min(1400px,98vw);
+ height:min(92dvh,1200px);box-sizing:border-box;background:#17191f;color:#f3f4f7;
+ border:1px solid #474c5a;border-radius:12px;box-shadow:0 20px 65px #0009;overflow:hidden;}
+#ark21FullHeader {display:flex;flex:0 0 auto;gap:10px;align-items:center;
+ justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #454954;}
+#ark21FullHeader h3 {font:700 14px/1.3 system-ui,sans-serif;margin:0;min-width:0;}
+#ark21FullActions {display:flex;gap:8px;align-items:center;}
+#ark21FullActions button {background:#262a33;color:#f3f3f6;
+ border:1px solid #4a4e5a;border-radius:7px;padding:7px 12px;cursor:pointer;}
+#ark21FullText {display:block;flex:1 1 auto;min-height:0;min-width:0;
+ box-sizing:border-box;padding:14px 18px;margin:0;overflow:auto;
+ font:500 12.5px/1.6 ui-monospace,Consolas,Monaco,monospace;
+ white-space:pre;tab-size:2;user-select:text;color:#f3f3f6;}
+@media(max-width:750px){#ark21FullDialog{width:100%;height:92dvh;}}

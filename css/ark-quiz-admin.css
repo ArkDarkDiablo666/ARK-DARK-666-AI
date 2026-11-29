@@ -1,0 +1,50 @@
+/* ARK_QUIZ_UI_SYNC_V7 — scope only to Quiz. No root scroll changes. */
+#v-ark-quiz-admin[hidden],#v-ark-quiz-admin [hidden],#arkQuizAdminTab[hidden]{display:none!important}
+#v-ark-quiz-admin{font-family:inherit;font-size:14px;line-height:1.5;color:var(--ink);width:100%;min-width:0;max-width:100%;padding:0 0 24px;overflow-wrap:anywhere}
+#v-ark-quiz-admin *{box-sizing:border-box}
+#v-ark-quiz-admin :is(h1,h2,h3,p){font-family:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none}
+#v-ark-quiz-admin h2{font-size:16px;font-weight:600;line-height:1.4}
+#v-ark-quiz-admin>.aqa-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 20px;min-height:88px;padding:0 0 13px;margin:0 0 16px;border-bottom:1px solid var(--line);width:100%}
+#v-ark-quiz-admin>.aqa-heading h2{font-size:20px;font-weight:800;line-height:1.35;letter-spacing:-.02em}
+#v-ark-quiz-admin>.aqa-heading p{font-size:12px;line-height:1.6;color:var(--muted)}
+#v-ark-quiz-admin .aqa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin:0 0 14px}
+#v-ark-quiz-admin .aqa-kpi{--kc:var(--accent);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:14px;min-width:0;padding:14px 16px}
+#v-ark-quiz-admin .aqa-kpi b{display:block;font-size:22px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+#v-ark-quiz-admin .aqa-kpi span{color:var(--muted);font-size:12px}
+#v-ark-quiz-admin :is(.aqa-card,.aqa-dialog){min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink)}
+#v-ark-quiz-admin .aqa-tools{margin-bottom:14px}
+#v-ark-quiz-admin .aqa-tools-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#v-ark-quiz-admin .aqa-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+#v-ark-quiz-admin .aqa-stack{display:grid;gap:10px;min-width:0}
+#v-ark-quiz-admin .aqa-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+#v-ark-quiz-admin .aqa-grid.aqa-editing{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#v-ark-quiz-admin .aqa-list{display:grid;gap:12px}
+#v-ark-quiz-admin .aqa-filters{display:grid;grid-template-columns:minmax(140px,1fr) auto minmax(130px,190px);gap:8px}
+#v-ark-quiz-admin .aqa-items{gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field,var(--bg))}
+#v-ark-quiz-admin .aqa-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:12px;border-bottom:1px solid var(--line);background:transparent}
+#v-ark-quiz-admin .aqa-item:last-child{border-bottom:0}
+#v-ark-quiz-admin .aqa-item:hover{background:var(--raise)}
+#v-ark-quiz-admin .aqa-item.aqa-selected{background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:inset 3px 0 var(--accent)}
+#v-ark-quiz-admin .aqa-item .aqa-stack{gap:4px}
+#v-ark-quiz-admin .aqa-question{font-size:14px;line-height:1.6;font-weight:500;white-space:pre-wrap}
+#v-ark-quiz-admin .aqa-muted{color:var(--muted);opacity:1;font-size:12px;line-height:1.5}
+#v-ark-quiz-admin .aqa-empty{padding:16px;color:var(--muted);text-align:center}
+#v-ark-quiz-admin .aqa-pagination{justify-content:flex-end}
+#v-ark-quiz-admin .aqa-field{display:grid;gap:6px;min-width:0;flex:1 1 110px;font-size:13px;font-weight:600}
+#v-ark-quiz-admin :is(input,textarea,select,button){font:inherit;line-height:1.4;color:var(--ink);max-width:100%;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--field,var(--bg));box-shadow:none}
+#v-ark-quiz-admin :is(input,textarea,select){width:100%}
+#v-ark-quiz-admin textarea{resize:vertical;min-height:86px;white-space:pre-wrap}
+#v-ark-quiz-admin button{width:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;white-space:normal;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s}
+#v-ark-quiz-admin button:hover:not(:disabled){background:var(--raise);border-color:var(--accent)}
+#v-ark-quiz-admin button:disabled{opacity:.45;cursor:not-allowed}
+#v-ark-quiz-admin button.aqa-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:600}
+#v-ark-quiz-admin button.aqa-primary:hover:not(:disabled){background:var(--accent-hover,var(--accent))}
+#v-ark-quiz-admin :is(button,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#v-ark-quiz-admin .aqa-editor{scroll-margin-top:16px}
+#v-ark-quiz-admin .aqa-image{max-width:100%;max-height:300px;object-fit:contain}
+#v-ark-quiz-admin dialog{position:fixed;inset:0;margin:auto;width:min(480px,calc(100vw - 24px));max-height:90dvh;overflow:auto}
+#v-ark-quiz-admin dialog::backdrop{background:#0009}
+.aqa-toast{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:12px;max-width:min(380px,calc(100vw - 24px));z-index:2147483000;background:var(--surface,#222);color:var(--ink,#fff);border:1px solid var(--accent,#e11d2e);border-radius:12px;padding:12px 16px;font:inherit;pointer-events:none}
+#arkQuizAdminTab .ark-nav-icon{flex:none;width:14px;height:14px}
+@media(max-width:900px){#v-ark-quiz-admin .aqa-grid.aqa-editing{grid-template-columns:minmax(0,1fr)}#v-ark-quiz-admin .aqa-editor{grid-row:1}#v-ark-quiz-admin .aqa-heading{min-height:0;margin-bottom:13px}#v-ark-quiz-admin :is(input,textarea,select){font-size:16px}#v-ark-quiz-admin :is(button,input,select){min-height:44px}}
+@media(max-width:520px){#v-ark-quiz-admin .aqa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#v-ark-quiz-admin .aqa-kpi{padding:10px}#v-ark-quiz-admin .aqa-kpi b{font-size:18px}#v-ark-quiz-admin .aqa-card{padding:12px}#v-ark-quiz-admin .aqa-filters{grid-template-columns:minmax(0,1fr) auto}#v-ark-quiz-admin .aqa-filters select{grid-column:1/-1}#v-ark-quiz-admin .aqa-item{grid-template-columns:minmax(0,1fr);gap:8px}#v-ark-quiz-admin .aqa-item button{justify-self:end}#v-ark-quiz-admin .aqa-actions button{flex:1 1 125px}#v-ark-quiz-admin .aqa-heading h2{font-size:18px}}

@@ -1,0 +1,83 @@
+/* ARK_SINGLE_WORKSPACE_V39: one editor. Results, terminal and advanced tools FOLLOW the editor. */
+#v-quick-code{height:auto!important;max-height:none!important;overflow:visible!important;min-width:0;}
+#v-quick-code #arkNotebookV2.ark20-ide{display:flex!important;flex-direction:column!important;height:auto!important;max-height:none!important;overflow:visible!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-main{
+ display:flex!important;flex-direction:row!important;align-items:stretch!important;
+ height:auto!important;max-height:none!important;min-height:0!important;
+ overflow:visible!important;flex:none!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-explorer{
+ box-sizing:border-box!important;flex:0 0 clamp(210px,17vw,300px)!important;
+ width:clamp(210px,17vw,300px)!important;min-width:0!important;
+ height:auto!important;max-height:none!important;min-height:0!important;
+ overflow:visible!important;align-self:stretch!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-workbench{
+ flex:1 1 auto!important;display:flex!important;flex-direction:column!important;
+ box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+ height:auto!important;max-height:none!important;overflow:visible!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes,
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes{
+ box-sizing:border-box!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:var(--ark39-editor-px,clamp(570px,calc(100dvh - 170px),1050px)) 9px var(--ark39-result-px,300px)!important;
+ flex:none!important;min-width:0!important;min-height:0!important;
+ height:auto!important;max-height:none!important;overflow:visible!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes>.nb-editor-host,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-editor-host,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes>.nb-editor-host,
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes>.nb-editor-host{
+ display:flex!important;grid-column:1!important;grid-row:1!important;
+ box-sizing:border-box!important;min-height:0!important;height:100%!important;max-height:none!important;
+ min-width:0!important;overflow:hidden!important;border-right:0!important;border-bottom:1px solid var(--line)!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes>.ark35-splitter,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.ark35-splitter,
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes>.ark35-splitter{
+ display:block!important;grid-column:1!important;grid-row:2!important;
+ min-height:9px!important;min-width:0!important;cursor:row-resize!important;
+ border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark35-splitter::after{height:2px!important;width:40px!important;top:3px!important;left:calc(50% - 20px)!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes>.nb-results,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-results,
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes>.nb-results,
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes>.nb-results{
+ display:flex!important;grid-column:1!important;grid-row:3!important;
+ min-height:0!important;min-width:0!important;height:100%!important;max-height:none!important;
+ overflow:hidden!important;border:0!important;background:var(--field)!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-editor-host:has(>.CodeMirror)>#nbCode{
+ display:none!important;height:0!important;width:0!important;padding:0!important;margin:0!important;visibility:hidden!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-editor-host>.CodeMirror{width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-foot{height:auto!important;max-height:none!important;overflow:visible!important;flex-wrap:wrap;}
+#v-quick-code #arkNotebookV2.ark20-ide #arkInlineHostV14,
+#v-quick-code #arkNotebookV2.ark20-ide #arkInlineFrameV14{display:none!important;visibility:hidden!important;}
+#v-quick-code #arkNotebookV2.ark20-ide #ark20Modes button[data-layout="split"],
+#v-quick-code #arkNotebookV2.ark20-ide #ark20Modes button[data-layout="preview"],
+#v-quick-code #arkNotebookV2.ark20-ide #ark38OutputOnly{display:none!important;}
+#v-quick-code #arkNotebookV2 #ark39Advanced{
+ margin:0;padding:9px 12px 13px;background:var(--surface);
+ color:var(--ink);border-top:1px solid var(--line);font:12px/1.5 'Be Vietnam Pro',system-ui,sans-serif;
+}
+#v-quick-code #arkNotebookV2 #ark39Advanced>summary{cursor:pointer;font-weight:600;color:var(--muted);padding:6px 0;}
+#v-quick-code #arkNotebookV2 #ark39Advanced .ark39-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;}
+#v-quick-code #arkNotebookV2 #ark39Advanced #arkLangCapabilitiesV37{width:100%;padding:6px 0!important;border:0!important;background:transparent!important;}
+#v-quick-code #arkNotebookV2 #arkLocalCompilerBtn{font-weight:650;}
+#v-quick-code #arkNotebookV2 #ark39Advanced #arkLocalCompilerStatus{font-size:11px;color:var(--muted);}
+@media(max-width:800px){
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-main{flex-direction:column!important;}
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-explorer{
+  flex:none!important;max-width:none!important;width:100%!important;
+  max-height:260px!important;overflow:auto!important;border-right:0;border-bottom:1px solid var(--line);
+ }
+ #v-quick-code #arkNotebookV2.ark20-ide .ark20-panes,
+ #v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes{
+  grid-template-rows:var(--ark39-editor-px,clamp(450px,65dvh,850px)) 9px var(--ark39-result-px,260px)!important;
+ }
+}

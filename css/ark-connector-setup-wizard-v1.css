@@ -1,0 +1,42 @@
+/* ARK CONNECTOR SETUP WIZARD V1 */
+#arkCswOpen{white-space:nowrap}
+#arkCswDialog{width:min(1160px,96vw);height:min(86dvh,850px);max-height:92vh;max-width:96vw;border:1px solid var(--line,#363639);border-radius:14px;background:var(--raise,#19191e);color:var(--ink,#f8f8fa);padding:0;box-shadow:0 22px 95px #000b}
+#arkCswDialog::backdrop{background:rgba(0,0,0,.72)}
+#arkCswDialog *{box-sizing:border-box}
+#arkCswDialog button,#arkCswDialog input{font:inherit;color:inherit}
+#arkCswDialog button{cursor:pointer}
+#arkCswDialog button:disabled{opacity:.48;cursor:not-allowed}
+#arkCswDialog button:focus-visible,#arkCswDialog input:focus-visible,#arkCswDialog a:focus-visible{outline:2px solid var(--accent,#e11d2e);outline-offset:2px}
+#arkCswDialog .csw-top{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--line,#333);background:var(--raise,#1c1c22)}
+#arkCswDialog .csw-title{font-size:16px;font-weight:750;margin:0}
+#arkCswDialog .csw-subtitle{font-size:11px;color:var(--muted,#a1a1aa);margin:3px 0 0}
+#arkCswDialog .csw-btn{border:1px solid var(--line,#42424a);border-radius:8px;background:#101014;padding:7px 10px;font-size:12px}
+#arkCswDialog .csw-btn.primary{background:var(--accent,#e11d2e);color:white;border-color:transparent}
+#arkCswDialog .csw-layout{display:grid;grid-template-columns:minmax(215px,265px) minmax(0,1fr);height:calc(100% - 66px);min-height:0}
+#arkCswDialog .csw-aside{min-height:0;border-right:1px solid var(--line,#333);display:flex;flex-direction:column}
+#arkCswDialog .csw-search{padding:12px;border:0;border-bottom:1px solid var(--line,#333);border-radius:0;background:transparent;font-size:12px;outline:none}
+#arkCswDialog .csw-list{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:var(--accent,#e11d2e) transparent}
+#arkCswDialog .csw-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff10;padding:10px 13px;font-size:12px}
+#arkCswDialog .csw-item[aria-selected=true]{background:rgba(239,35,55,.12);border-left:3px solid var(--accent,#e11d2e);padding-left:10px}
+#arkCswDialog .csw-item small{font-size:10px;color:var(--muted,#b4b4c2);display:block;margin-top:4px}
+#arkCswDialog .csw-main{min-width:0;min-height:0;display:flex;flex-direction:column}
+#arkCswDialog .csw-steps{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line,#333);padding:10px 14px}
+#arkCswDialog .csw-step{border:1px solid var(--line,#404047);border-radius:7px;background:transparent;padding:7px 10px;font-size:11px;white-space:nowrap}
+#arkCswDialog .csw-step[aria-current=true]{background:var(--accent,#e11d2e);color:white;border-color:transparent}
+#arkCswDialog .csw-body{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:var(--accent,#e11d2e) transparent;padding:20px 22px}
+#arkCswDialog .csw-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#arkCswDialog .csw-tile{border:1px solid var(--line,#3c3c45);border-radius:10px;padding:11px;min-width:0;background:#0c0c0f}
+#arkCswDialog .csw-tile strong{display:block;font-size:12px;margin-top:6px;overflow-wrap:anywhere}
+#arkCswDialog .csw-tile small{font-size:10px;color:var(--muted,#b4b4c2)}
+#arkCswDialog .csw-dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:#888;margin-right:5px}
+#arkCswDialog .csw-dot.good{background:#22c55e}#arkCswDialog .csw-dot.warn{background:#f59e0b}#arkCswDialog .csw-dot.missing{background:#ef4444}
+#arkCswDialog .csw-line{font-size:12px;line-height:1.65;margin:10px 0;overflow-wrap:anywhere}
+#arkCswDialog .csw-label{font-size:11px;color:var(--muted,#b0b0b9);margin:15px 0 6px}
+#arkCswDialog .csw-value{display:block;padding:10px 11px;border:1px solid var(--line,#3c3c45);border-radius:8px;background:#08080a;overflow-wrap:anywhere;white-space:pre-wrap;font-size:11px;line-height:1.55}
+#arkCswDialog .csw-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#arkCswDialog .csw-footer{border-top:1px solid var(--line,#3c3c45);padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#arkCswDialog .csw-msg{color:var(--muted,#b0b0b9);font-size:11px}
+#arkCswDialog a{color:#7ab2ff;text-decoration:underline}
+@media(max-width:680px){#arkCswDialog .csw-layout{grid-template-columns:minmax(115px,34%) 1fr}#arkCswDialog .csw-body{padding:12px}#arkCswDialog .csw-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#arkCswDialog .csw-steps{gap:3px}#arkCswDialog .csw-step{padding:6px}}
+/* In embedded Admin, match the viewport bridge without making the whole page scroll. */
+html.ark-conn-embedded #arkCswDialog[open]{position:absolute!important;top:var(--ark-dialog-top,18px)!important;bottom:auto!important;height:min(760px,var(--ark-dialog-screen-height,760px))!important;max-height:var(--ark-dialog-screen-height,760px)!important;overflow:hidden!important}

@@ -1,0 +1,113 @@
+
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>ARK AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: dark;
+    font-family: "Be Vietnam Pro",
+                 system-ui, sans-serif;
+    background: #111114;
+    color: #f4f1f1;
+}
+
+body {
+    min-height: 100dvh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+}
+
+main {
+    width: min(100%, 420px);
+    padding: 28px;
+    border: 1px solid #353035;
+    border-radius: 20px;
+    background: #18181b;
+    text-align: center;
+}
+
+.logo {
+    color: #e11d2e;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+h1 {
+    font-size: 23px;
+}
+
+p {
+    line-height: 1.65;
+    color: #aaa;
+    overflow-wrap: anywhere;
+}
+
+a {
+    display: block;
+    margin-top: 14px;
+    padding: 13px;
+    background: #e11d2e;
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+a.secondary {
+    background: #232327;
+}
+
+.loader {
+    width: 32px;
+    height: 32px;
+    margin: 22px auto;
+    border: 3px solid #353035;
+    border-top-color: #e11d2e;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+<main>
+    <div class="logo">ARK AI</div>
+    <h1>Đang xác thực tài khoản</h1>
+
+    <div class="loader" id="loader"></div>
+
+    <p id="status">
+        Đang khôi phục phiên đăng nhập...
+    </p>
+
+    <div id="actions" hidden>
+        <a href="/ark-app-start-v6">
+            Đăng nhập lại
+        </a>
+
+        <a class="secondary" id="home" href="/">
+            Về trang chủ
+        </a>
+    </div>
+</main>
+
+<script src="/js/ark-app-session-v6.js"></script>
+</body>
+</html>

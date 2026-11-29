@@ -1,0 +1,39 @@
+/* ARK_V45_ADMIN_HEALTH */
+#arkV45HealthPanel {
+  margin:12px 0 18px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  padding:14px;
+  color:var(--ink);
+}
+
+#arkV45HealthPanel h3 {
+  font-size:15px;
+  margin:0 0 8px;
+}
+
+#arkV45HealthPanel button {
+  cursor:pointer;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 12px;
+  background:var(--field);
+  color:var(--ink);
+  transition:background .15s,opacity .15s;
+}
+
+#arkV45HealthPanel button:disabled {
+  opacity:.5;
+  cursor:wait;
+}
+
+#arkV45HealthOutput {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--muted);
+  font:13px/1.6 inherit;
+  max-height:180px;
+  overflow:auto;
+  margin:10px 0 0;
+}

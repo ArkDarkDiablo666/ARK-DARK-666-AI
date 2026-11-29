@@ -1,0 +1,55 @@
+/* ARK INDEX ROOT SCROLL V3. Do not change other scroll containers. */
+/* The native root scrollbar in some Edge builds keeps arrow buttons.
+   Hide only the OUTER page's native bar, not its scrolling behavior. */
+html.ark-root-scroll-v3,
+html.ark-root-scroll-v3 > body {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html.ark-root-scroll-v3::-webkit-scrollbar,
+html.ark-root-scroll-v3 > body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+#arkRootScrollTrackV3 {
+  position: fixed;
+  z-index: 2147482000;
+  top: 4px;
+  bottom: 4px;
+  right: 0;
+  width: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  box-sizing: border-box;
+}
+#arkRootScrollTrackV3[hidden] { display: none !important; }
+#arkRootScrollTrackV3 .ark-root-thumb {
+  display: block;
+  position: absolute;
+  right: 2px;
+  top: 0;
+  width: 6px;
+  min-height: 28px;
+  border-radius: 999px;
+  background: var(--accent, #e11d2e);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.12);
+  pointer-events: none;
+}
+#arkRootScrollTrackV3:hover .ark-root-thumb {
+  background: var(--accent-hover, var(--accent, #e11d2e));
+}
+#arkRootScrollTrackV3:focus-visible {
+  outline: 2px solid var(--accent, #e11d2e);
+  outline-offset: -1px;
+  border-radius: 5px;
+}
+@media (forced-colors: active) {
+  #arkRootScrollTrackV3 .ark-root-thumb { background: Highlight; box-shadow: none; }
+}

@@ -1,0 +1,107 @@
+
+/* ARK_ECC_STUDIO_V1_20261115 */
+
+#v-studio .arkst-box {
+  max-height: min(80vh, 900px);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+#v-studio #arkStDetail {
+  max-height: min(43vh, 470px) !important;
+  min-height: 170px;
+  overflow: auto !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#v-studio .ark-ecc-files {
+  margin-top: 14px;
+  border: 1px solid var(--line, #37343b);
+  border-radius: 10px;
+  padding: 11px;
+  background: var(--surface, #18181c);
+}
+
+#v-studio .ark-ecc-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+#v-studio .ark-ecc-toolbar input {
+  flex: 1;
+  min-width: 170px;
+  padding: 8px 10px !important;
+}
+
+#v-studio .ark-ecc-count {
+  color: var(--muted, #aaa);
+  font-size: 11px;
+  margin: 7px 0;
+}
+
+#v-studio .ark-ecc-list {
+  max-height: min(37vh, 380px);
+  min-height: 60px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line, #37343b);
+  border-radius: 8px;
+  padding: 6px;
+  background: var(--field, #0c0c0f);
+}
+
+#v-studio .ark-ecc-row {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line, #302d34);
+  font: 12px/1.5 ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+#v-studio .ark-ecc-row:last-child {
+  border: 0;
+}
+
+#v-studio .arkst-box,
+#v-studio #arkStDetail,
+#v-studio .ark-ecc-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent, #e11d2e) #242428;
+}
+
+#v-studio .arkst-box::-webkit-scrollbar,
+#v-studio #arkStDetail::-webkit-scrollbar,
+#v-studio .ark-ecc-list::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+#v-studio .arkst-box::-webkit-scrollbar-thumb,
+#v-studio #arkStDetail::-webkit-scrollbar-thumb,
+#v-studio .ark-ecc-list::-webkit-scrollbar-thumb {
+  background: var(--accent, #e11d2e);
+  border-radius: 8px;
+}
+
+#v-studio .arkst-box::-webkit-scrollbar-button,
+#v-studio #arkStDetail::-webkit-scrollbar-button,
+#v-studio .ark-ecc-list::-webkit-scrollbar-button {
+  display: none;
+}
+
+#v-studio button:focus-visible,
+#v-studio .ark-ecc-toolbar input:focus-visible {
+  outline: 2px solid var(--accent, #e11d2e);
+  outline-offset: 2px;
+}
+
+@media (max-width: 920px) {
+  #v-studio .arkst-box {
+    max-height: 75vh;
+  }
+}

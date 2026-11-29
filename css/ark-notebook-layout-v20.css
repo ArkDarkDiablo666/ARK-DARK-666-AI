@@ -1,0 +1,118 @@
+/* ARK_NOTEBOOK_LAYOUT_V20_20261118: bounded two-pane IDE; no huge blank preview. */
+#arkNotebookV2.ark20-ide{
+ --ark20-editor-min:180px;
+ --ark20-workspace-height:clamp(520px,calc(100dvh - 315px),860px);
+ --ark20-border:var(--line,#343541);
+}
+#arkNotebookV2.ark20-ide .nb-main{
+ box-sizing:border-box!important;display:flex!important;align-items:stretch!important;
+ min-height:0!important;height:var(--ark20-workspace-height)!important;
+ max-height:var(--ark20-workspace-height)!important;overflow:hidden!important;
+}
+#arkNotebookV2.ark20-ide .nb-explorer{
+ min-height:0!important;height:100%!important;max-height:100%!important;
+ overflow:auto!important;overscroll-behavior:contain;
+}
+#arkNotebookV2.ark20-ide .nb-workbench{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ min-width:0!important;min-height:0!important;height:100%!important;
+ max-height:100%!important;overflow:hidden!important;flex:1 1 auto!important;
+}
+#ark20Modes{display:flex;gap:5px;align-items:center;flex-wrap:wrap;flex:0 0 auto;
+ border-bottom:1px solid var(--ark20-border);padding:6px 10px;background:#17191f;color:#dde0e9;}
+#ark20Modes button{border:1px solid #414451;border-radius:7px;color:#e6e8ef;background:#282a33;
+ font:600 12px/1.3 system-ui,sans-serif;padding:6px 10px;cursor:pointer;white-space:nowrap;}
+#ark20Modes button:hover{background:#323643;}
+#ark20Modes button.active{background:#aa1f32;border-color:#e12e42;color:white;}
+#ark20RefreshPreview{margin-left:auto;}
+#arkNotebookV2.ark20-ide .ark20-panes{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:minmax(var(--ark20-editor-min), 1.5fr) minmax(145px,.8fr)!important;
+ gap:0!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;
+ max-height:100%!important;overflow:hidden!important;background:#0d0e11;
+}
+#arkNotebookV2.ark20-ide .ark20-panes>.nb-editor-host,
+#arkNotebookV2.ark20-ide .ark20-panes>.nb-results{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ height:100%!important;max-height:100%!important;overflow:hidden!important;
+}
+#arkNotebookV2.ark20-ide .ark20-panes>.nb-editor-host{border-bottom:1px solid #b41e31;position:relative;}
+#arkNotebookV2.ark20-ide .nb-editor-host #nbCode{
+ display:block!important;box-sizing:border-box!important;width:100%!important;
+ height:100%!important;max-height:100%!important;min-height:0!important;
+ overflow:auto!important;resize:none!important;white-space:pre!important;
+ overscroll-behavior:contain;scrollbar-width:thin;line-height:1.45!important;
+}
+#arkNotebookV2.ark20-ide .ark20-panes>.nb-results{
+ border:0!important;position:relative!important;flex:1 1 auto!important;
+}
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbOutput:not([hidden]),
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbPreview:not([hidden]),
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbV11Media:not([hidden]){
+ box-sizing:border-box!important;display:block!important;flex:1 1 auto!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ width:100%!important;overflow:auto!important;resize:none!important;
+ overscroll-behavior:contain;scrollbar-width:thin;
+}
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbPreview:not([hidden]){background:#eef1f5;border:0;}
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbOutput[hidden],
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbPreview[hidden],
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbV11Media[hidden]{display:none!important;}
+#arkNotebookV2.ark20-ide .ark20-panes .nb-results #arkPreviewControlsV13{flex:0 0 auto!important;
+ min-height:32px!important;padding:4px 8px!important;}
+/* Height is now determined by the viewport. The old 650–1100px slider is deliberately hidden. */
+#arkNotebookV2.ark20-ide #arkPreviewControlsV13 input[type=range],
+#arkNotebookV2.ark20-ide #arkPreviewControlsV13 .ark-v13-result-size{display:none!important;}
+#arkNotebookV2.ark20-ide .nb-foot{flex:0 0 auto!important;min-height:38px!important;
+ max-height:98px!important;overflow:auto!important;}
+#arkNotebookV2.ark20-ide #nbStdin{max-height:78px!important;min-height:28px!important;}
+#arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+}
+#arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-editor-host{border-right:1px solid #b41e31;border-bottom:0;}
+#arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes{
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;}
+#arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes>.nb-editor-host{display:none!important;}
+/* V13 fullscreen is optional; it never stretches the normal layout. */
+#arkNotebookV2.ark20-ide .nb-results.ark-v13-result-max{
+ position:fixed!important;inset:14px!important;z-index:9900!important;
+ width:calc(100vw - 28px)!important;height:calc(100dvh - 28px)!important;
+ max-height:calc(100dvh - 28px)!important;padding:0!important;
+ background:#111319!important;box-shadow:0 24px 90px #000b!important;
+}
+#arkNotebookV2.ark20-ide .nb-results.ark-v13-result-max #nbPreview:not([hidden]),
+#arkNotebookV2.ark20-ide .nb-results.ark-v13-result-max #nbOutput:not([hidden]){
+ flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:auto!important;
+}
+/* Common dialog design for Admin's ask-toast and Notebook's built-in modal. */
+body:has(#arkNotebookV2.ark20-ide) #toasts .toast.ask,
+body:has(#arkNotebookV2.ark20-ide) .ark-v14-modal,
+body:has(#arkNotebookV2.ark20-ide) .ark-v13-dialog,
+body:has(#arkNotebookV2.ark20-ide) .nb-modal,
+.ark20-dialog{
+ box-sizing:border-box!important;background:#202128!important;color:#f6f7f9!important;
+ border:1px solid #464957!important;border-radius:12px!important;
+ box-shadow:0 22px 60px rgba(0,0,0,.55)!important;
+}
+body:has(#arkNotebookV2.ark20-ide) #toasts .toast.ask{border-color:#464957!important;outline:0!important;}
+body:has(#arkNotebookV2.ark20-ide) #toasts .toast.ask .ti{color:#e2e6ee!important;}
+body:has(#arkNotebookV2.ark20-ide) :is(.ark-v14-modal,.ark-v13-dialog,.nb-modal) :is(input[type=text],input:not([type])) ,
+.ark20-dialog input{background:#101116!important;color:#fff!important;border:1px solid #717586!important;
+ border-radius:8px!important;min-height:40px;box-sizing:border-box;outline-offset:2px;}
+body:has(#arkNotebookV2.ark20-ide) :is(.ark-v14-modal,.ark-v13-dialog,.nb-modal) button,
+.ark20-dialog button{min-height:32px;border-radius:7px;font:600 12px/1.2 system-ui,sans-serif;}
+.ark20-dialog-backdrop{position:fixed;inset:0;z-index:10030;background:rgba(0,0,0,.7);
+ display:flex;align-items:center;justify-content:center;padding:20px;}
+.ark20-dialog{width:min(430px,100%);padding:22px;display:flex;flex-direction:column;gap:12px;}
+.ark20-dialog h3{margin:0;font:700 17px system-ui,sans-serif;}
+.ark20-dialog input{width:100%;padding:8px 12px;}
+.ark20-dialog-actions{display:flex;justify-content:flex-end;gap:8px;}
+.ark20-dialog button{background:#2c2e38;color:#eee;border:1px solid #474b56;padding:8px 14px;cursor:pointer;}
+.ark20-dialog button.primary{background:#d51e35;border-color:#d51e35;color:white;}
+@media(max-width:980px){
+ #arkNotebookV2.ark20-ide .nb-main{height:clamp(540px,calc(100dvh - 225px),850px)!important;}
+ #arkNotebookV2.ark20-ide .nb-explorer{flex:0 0 230px!important;min-width:215px!important;max-width:250px!important;}
+ #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes{
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;}
+}

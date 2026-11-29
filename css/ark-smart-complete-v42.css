@@ -1,0 +1,22 @@
+/* ARK_SMART_COMPLETE_V42 */
+#ark42CompletionList[hidden]{display:none!important}
+#ark42CompletionList{position:fixed;z-index:2147483000;display:flex;flex-direction:column;width:min(350px,calc(100vw - 20px));max-height:270px;overflow:auto;gap:1px;padding:5px;background:var(--surface,#18181b);border:1px solid var(--line,#2f2a2b);border-radius:10px;box-shadow:0 12px 40px #0009;color:var(--ink,#fff);scrollbar-width:thin}
+#ark42CompletionList .ark42-option{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:34px;padding:7px 10px;border:0;border-radius:6px;text-align:left;background:transparent;color:var(--ink,#fff);font:12px/1.35 'JetBrains Mono',Consolas,monospace;cursor:pointer}
+#ark42CompletionList .ark42-option strong{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ark42CompletionList .ark42-option span{color:var(--muted,#a3999a);font:10px/1.2 'Be Vietnam Pro',system-ui,sans-serif;white-space:nowrap}
+#ark42CompletionList .ark42-option:hover,#ark42CompletionList .ark42-option.is-active{background:var(--raise,#232327);outline:1px solid color-mix(in srgb,var(--accent,#e11d2e) 55%,transparent)}
+#arkNotebookV2 .CodeMirror .ark42-ghost{color:color-mix(in srgb,var(--muted,#a3999a) 75%,transparent)!important;opacity:.72;pointer-events:none;user-select:none;font-style:italic;white-space:pre}
+#arkNotebookV2 .CodeMirror .cm-keyword{color:#c792ea}
+#arkNotebookV2 .CodeMirror .cm-builtin{color:#82aaff}
+#arkNotebookV2 .CodeMirror .cm-def{color:#82aaff}
+#arkNotebookV2 .CodeMirror .cm-string{color:#c3e88d}
+#arkNotebookV2 .CodeMirror .cm-number{color:#f78c6c}
+#arkNotebookV2 .CodeMirror .cm-comment{color:#76808f}
+#arkNotebookV2 .CodeMirror .cm-atom{color:#ffcb6b}
+#arkNotebookV2 .CodeMirror .cm-variable-2{color:#89ddff}
+#arkNotebookV2 #ark42AISetting{font-size:11px;white-space:nowrap;border-color:var(--line);background:var(--field);color:var(--muted);padding:5px 9px}
+#arkNotebookV2 #ark42AISetting[aria-pressed=true]{color:var(--accent-hover);border-color:var(--accent)}
+:root[data-theme=light] #arkNotebookV2 .CodeMirror .cm-keyword{color:#8e24aa}
+:root[data-theme=light] #arkNotebookV2 .CodeMirror .cm-builtin,:root[data-theme=light] #arkNotebookV2 .CodeMirror .cm-def{color:#1256a1}
+:root[data-theme=light] #arkNotebookV2 .CodeMirror .cm-string{color:#247840}
+:root[data-theme=light] #arkNotebookV2 .CodeMirror .cm-comment{color:#6b7280}

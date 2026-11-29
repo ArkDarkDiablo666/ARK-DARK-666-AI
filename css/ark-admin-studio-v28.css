@@ -1,0 +1,54 @@
+/* ARK AI Admin Studio V28 — only #v-studio */
+#v-studio{--arkST:var(--accent,#e11d2e);color:var(--ink,var(--text,#ebedf2))}
+#v-studio[hidden]{display:none!important}
+#v-studio .arkst-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+#v-studio .arkst-desc{font-size:12px;color:var(--muted,#aaa);line-height:1.7;max-width:920px}
+#v-studio .arkst-grid{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1fr);gap:14px}
+#v-studio .arkst-box{background:var(--surface,#18181c);border:1px solid var(--line,#303036);border-radius:15px;padding:20px;min-width:0}
+#v-studio h2{font-size:16px;margin:0 0 12px}#v-studio h3{font-size:13px;margin:16px 0 8px;color:var(--arkST)}
+#v-studio .arkst-field{display:grid;gap:6px;margin:12px 0}
+#v-studio label{font-size:12px;font-weight:700}#v-studio input:not([type=checkbox]),#v-studio select,#v-studio textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line,#34343a);border-radius:9px;padding:11px;background:var(--field,#090909);color:inherit;font-size:13px}
+#v-studio textarea{resize:vertical;min-height:105px}#v-studio .arkst-flex{display:flex;gap:8px;flex-wrap:wrap}
+#v-studio button{border:1px solid var(--line,#34343a);border-radius:9px;padding:10px 13px;background:var(--field,#0b0b0d);color:inherit;font-size:12px;cursor:pointer;transition:background-color .18s,border-color .18s,transform .18s}
+#v-studio button:hover:not(:disabled){border-color:var(--arkST);transform:translateY(-1px)}#v-studio button:disabled{opacity:.45;cursor:not-allowed}
+#v-studio button.arkst-primary{background:var(--arkST);color:white;border-color:var(--arkST)}
+#v-studio .arkst-check{display:flex;align-items:flex-start;gap:10px;line-height:1.6;font-weight:400;margin:16px 0}
+#v-studio .arkst-check input{margin:4px 0 0}
+#v-studio .arkst-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;font-size:12px;line-height:1.65;background:var(--field,#0e0e12);border:1px solid var(--line,#34343a);border-radius:10px;padding:14px;min-height:170px}
+#v-studio .arkst-status{font-size:12px;color:#a6a6ad;margin:0 0 12px}#v-studio .arkst-status[data-kind=ok]{color:#24c6a0}#v-studio .arkst-status[data-kind=error]{color:#ff6d80}#v-studio .arkst-status[data-kind=busy]{color:#f8bc60}
+#v-studio .arkst-note{padding:12px;border:1px dashed #53505b;border-radius:8px;font-size:12px;color:#a8a7b2;line-height:1.65}
+@media(max-width:920px){#v-studio .arkst-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#v-studio button{transition:none!important;transform:none!important;animation:none!important}}
+
+/* ARK AI Studio Motion V29: scoped, avoids changing overall page layout. */
+@keyframes arkst29Enter {
+  from { opacity: 0.35; transform: translateY(11px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes arkst29Result {
+  from { opacity: .5; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes arkst29Spin { to { transform: rotate(360deg); } }
+#v-studio:not([hidden]) { animation: arkst29Enter 330ms cubic-bezier(.2,.75,.2,1) both; }
+#v-studio:not([hidden]) .arkst-box { animation: arkst29Enter 370ms cubic-bezier(.2,.75,.2,1) both; }
+#v-studio:not([hidden]) .arkst-box:nth-child(2) { animation-delay: 65ms; }
+#v-studio .arkst-result.arkst-result-updated { animation: arkst29Result 240ms ease-out both; }
+#v-studio button {
+  transition: background-color 180ms ease, border-color 180ms ease,
+              color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+#v-studio button:focus-visible { outline: 2px solid var(--accent,#e11d2e); outline-offset: 3px; }
+#v-studio[data-arkst-busy="true"] button:disabled { cursor: progress; }
+#v-studio[data-arkst-busy="true"] button.arkst-primary:disabled::after {
+  content: ''; display: inline-block; width: 11px; height: 11px;
+  margin-left: 8px; vertical-align: -1px; border: 2px solid currentColor;
+  border-right-color: transparent; border-radius: 50%; animation: arkst29Spin 750ms linear infinite;
+}
+#v-studio .arkst-status[data-kind=warn] { color: #f59e0b; }
+@media (prefers-reduced-motion: reduce) {
+  #v-studio:not([hidden]), #v-studio:not([hidden]) .arkst-box,
+  #v-studio .arkst-result.arkst-result-updated,
+  #v-studio[data-arkst-busy="true"] button.arkst-primary:disabled::after { animation: none !important; }
+  #v-studio button { transition: none !important; transform: none !important; }
+}

@@ -1,0 +1,32 @@
+/* ARK Activity V3 – four separate controls, scoped to Admin activity only. */
+#v-activity .ark-av3-head{display:flex;gap:12px;justify-content:space-between;align-items:start;flex-wrap:wrap;margin:4px 0 12px}
+#v-activity .ark-av3-head h2{font-size:20px;margin:0 0 4px}
+#v-activity .ark-av3-head p,#v-activity .ark-av3-note{font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0}
+#v-activity .ark-av3-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:980px;margin:13px 0 10px}
+#v-activity .ark-av3-tabs button{min-height:42px;white-space:normal;font:500 13px/1.4 'Be Vietnam Pro',system-ui,sans-serif;padding:9px 12px}
+#v-activity .ark-av3-tabs button.on{background:var(--accent);color:#fff}
+#v-activity .ark-av3-filters{padding:14px;margin-top:10px}
+#v-activity .ark-av3-filter-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+#v-activity .ark-av3-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px}
+#v-activity .ark-av3-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+#v-activity .ark-av3-grid :is(input,select){height:39px;min-width:0;width:100%;font-size:13px;color:var(--ink);box-sizing:border-box}
+#v-activity .ark-av3-filter-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0}
+#v-activity .ark-av3-filter-actions .primary{background:var(--accent);color:white;border-color:var(--accent)}
+#v-activity .ark-av3-results{min-width:0}
+#v-activity .ark-av3-table-wrap{overflow:auto;max-height:60vh;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+#v-activity .ark-av3-table-wrap table{min-width:1000px}
+#v-activity .ark-av3-table-wrap td{max-width:270px;white-space:normal;overflow-wrap:anywhere;font-size:12px;vertical-align:middle}
+#v-activity .ark-av3-table-wrap td[data-status="error"]{color:var(--bad)}
+#v-activity .ark-av3-table-wrap td[data-status="ok"]{color:var(--ok)}
+#v-activity .ark-av3-table-wrap details{max-width:340px}
+#v-activity .ark-av3-table-wrap summary{cursor:pointer;color:var(--accent)}
+#v-activity .ark-av3-table-wrap pre{font:11px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;max-width:380px}
+#v-activity .ark-av3-pagination{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding-top:12px}
+#v-activity .ark-av3-bottom{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:12px;margin-top:12px}
+#v-activity .ark-av3-bottom pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}
+#v-activity .ark-av3-bottom button{margin-right:7px;margin-bottom:7px}
+#v-activity .ark-av3-empty{text-align:center;color:var(--muted);padding:24px}
+#v-activity #tabs.pill > button[data-v="rows"],#v-activity #tabs.pill > button[data-v="events"]{display:none!important}
+@media(max-width:900px){#v-activity .ark-av3-bottom{grid-template-columns:1fr}}
+@media(max-width:680px){#v-activity .ark-av3-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#v-activity .ark-av3-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#v-activity .ark-av3-grid{grid-template-columns:1fr}}

@@ -1,0 +1,15 @@
+/* ARK_ACTIVITY_COLORS_AI_V23: override only new action colors, leave V22 status/source untouched. */
+#v-activity .ark-ac22-chip.ark-ac22-action[data-ark-v23="1"] {
+  color:#64748b; color: color-mix(in srgb,var(--ark-v23-color, #64748b) 68%,white 32%);
+  background: color-mix(in srgb,var(--ark-v23-color, #64748b) 16%,transparent);
+  border-color: color-mix(in srgb,var(--ark-v23-color, #64748b) 45%,transparent);
+}
+#v-activity .ark-ac22-chip.ark-ac22-action[data-ark-v23="1"]::before {
+  background:var(--ark-v23-color, #64748b);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--ark-v23-color, #64748b) 15%,transparent);
+}
+html[data-theme="light"] #v-activity .ark-ac22-chip.ark-ac22-action[data-ark-v23="1"] {
+  color: color-mix(in srgb,var(--ark-v23-color, #64748b) 69%,black 31%);
+  background: color-mix(in srgb,var(--ark-v23-color, #64748b) 11%,transparent);
+  border-color: color-mix(in srgb,var(--ark-v23-color, #64748b) 44%,transparent);
+}

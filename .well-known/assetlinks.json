@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "vn.arkai.mobile.user",
+      "sha256_cert_fingerprints": [
+        "A1:22:D0:A7:7F:B5:E7:97:62:27:F9:B3:6A:91:1F:FF:C6:1F:6E:06:1E:0C:86:4C:C2:04:41:89:45:A1:41:36"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "vn.arkai.mobile.admin",
+      "sha256_cert_fingerprints": [
+        "67:24:F4:26:16:AD:A2:13:AD:7D:6C:6E:9B:C0:BF:17:A1:16:C2:DC:EA:ED:86:1E:04:9B:97:8E:83:4B:A1:0B"
+      ]
+    }
+  }
+]

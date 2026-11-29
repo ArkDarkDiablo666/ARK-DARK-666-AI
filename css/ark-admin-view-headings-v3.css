@@ -1,0 +1,30 @@
+/* ARK_ADMIN_PAGE_TOP_AND_USERS_SINGLE_V3_20261115 */
+#app > #arkAdminPageTopV3{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px 24px;
+  min-height:82px;max-width:100%;margin:0 0 16px;padding:3px 0 15px;
+  border-bottom:1px solid var(--line,#34343a);background:transparent;
+}
+#arkAdminPageTopV3 h2{margin:0 0 5px!important;color:var(--ink,#f4f1f1)!important;
+  font:800 20px/1.35 'Be Vietnam Pro',system-ui,sans-serif!important;letter-spacing:-.02em!important}
+#arkAdminPageTopV3 p{margin:0!important;max-width:1000px;color:var(--muted,#aaa)!important;
+  font:400 12px/1.6 'Be Vietnam Pro',system-ui,sans-serif!important;overflow-wrap:anywhere}
+#arkAdminPageTopV3 .ark-top-counter{align-self:center;color:var(--muted,#aaa);font-size:12px;white-space:nowrap}
+@media(max-width:640px){#app>#arkAdminPageTopV3{min-height:0;padding-bottom:11px;flex-wrap:wrap}
+ #arkAdminPageTopV3 h2{font-size:18px!important}}
+/* Hide secondary page-level headings ONLY after JS has mounted the common top heading. */
+html.ark-admin-page-top-v3 :is(#v-overview,#v-users,#v-activity,#v-settings,#v-agents,#v-connections,#v-analysis,#v-selfreview,#v-studio)>.ark-admin-page-heading,
+html.ark-admin-page-top-v3 #v-analysis>.ark31-title,
+html.ark-admin-page-top-v3 #v-analysis>.ark31-desc,
+html.ark-admin-page-top-v3 #v-activity>.ark-av3-head,
+html.ark-admin-page-top-v3 #v-agents>.ark-ag-main-head,
+html.ark-admin-page-top-v3 #v-studio>.arkst-head{display:none!important}
+/* Always hide the obsolete second account management panel, including legacy JS insertion. */
+#v-users #arkAccountLockPanel {display:none!important}
+/* Keep overview/user filters following the single tab heading, never preceding it. */
+#app>#arkAdminPageTopV3 + .toolbar{margin-top:0}
+/* Compact, visible internal scrollbar on the ONE user list. */
+#v-users #arkUsersUnifiedPanel .ark-uu-scroll{overflow:auto;max-height:min(65vh,610px);scrollbar-width:thin;
+ scrollbar-color:var(--accent,#e11d2e) transparent}
+#v-users #arkUsersUnifiedPanel .ark-uu-scroll::-webkit-scrollbar{width:7px;height:7px}
+#v-users #arkUsersUnifiedPanel .ark-uu-scroll::-webkit-scrollbar-thumb{background:var(--accent,#e11d2e);border-radius:9px}
+#v-users #arkUsersUnifiedPanel .ark-uu-scroll::-webkit-scrollbar-button{display:none}

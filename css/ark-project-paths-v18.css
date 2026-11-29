@@ -1,0 +1,5 @@
+/* ARK_PROJECT_PATHS_V18_20261117 */
+#arkPathHelpV18{display:flex;flex-direction:column;gap:4px;margin:9px 0;padding:9px 10px;
+  background:var(--surface,#17171a);border:1px solid var(--line,#34343c);border-radius:9px;
+  font:600 11px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink,#f3f3f5);}
+#arkPathHelpV18 small{font-weight:400;color:var(--muted,#a5a6b0);overflow-wrap:anywhere;}

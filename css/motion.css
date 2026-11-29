@@ -1,0 +1,60 @@
+  /* ===== Chuyển động mượt v2 ===== */
+  :root { --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+  html { -webkit-text-size-adjust: 100%; }
+  /* Dropdown chọn model: mở/đóng bằng transition (trước đây đóng là biến mất tức thì) */
+  .combolist, .combolist:not([hidden]) { animation: none; display: block; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px) scale(.98); transform-origin: top center; transition: opacity .16s var(--ease-out), transform .22s var(--ease-out), visibility 0s linear .22s; overscroll-behavior: contain; }
+  .combolist.up { transform: translateY(6px) scale(.98); transform-origin: bottom center; }
+  .combolist.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+  .copt { transition: background-color .12s ease, color .12s ease; content-visibility: auto; contain-intrinsic-size: auto 38px; }
+  .copt:active { transform: scale(.99); }
+  /* Mục mở/đóng (details) có hiệu ứng trượt cả khi đóng */
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .32s var(--ease-out), opacity .24s ease, content-visibility .32s allow-discrete; }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+  summary { transition: color .2s ease; }
+  summary:hover { color: var(--ink); }
+  /* Tin nhắn / thẻ ảnh mới hiện dần (class .enter do JS gắn, chỉ cho phần tử mới thêm lẻ, không chạy lại khi vẽ lại cả danh sách) */
+  @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+  .enter { animation: msgIn .34s var(--ease-out) both; }
+  /* Phản hồi chạm/nhấn cho mọi nút bấm */
+  .chip, .cbtn, .seg, .ftab, .mode, .ghost, .primary, .cx, .pn, .px { transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .22s ease, transform .16s var(--ease-out), opacity .2s ease; }
+  .chip:active:not(:disabled), .cbtn:active, .seg:active, .ftab:active, .mode:active, .cx:active { transform: scale(.97); }
+  .seg, .ftab { will-change: auto; }
+  /* Cuộn: không kéo lan ra trang, giảm vẽ lại ngoài màn hình */
+  #chatLog, pre.code, .convlist, .side, .tm, #jsonView, .esWrap, #zoomBox { overscroll-behavior: contain; }
+  #chatLog .msg.assistant:not(.live) { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+  #imgGrid .imgcard img { content-visibility: auto; }
+  .md { overflow-wrap: anywhere; }
+  /* Popup thông báo, lớp nền, thanh chuyển động đẩy sang GPU */
+  .toast { contain: layout style; will-change: transform, opacity; backface-visibility: hidden; }
+  .progress::before, .playhead { will-change: transform; }
+  .playhead { transition: none; }
+  .login-ov, #zoomBox, #editStage { animation: ovIn .22s ease both; }
+  @keyframes ovIn { from { opacity: 0; } to { opacity: 1; } }
+  .login-card { animation: paneIn .3s var(--ease-out) both; }
+  #editStage .esWrap > svg { transition: transform .18s var(--ease-out); }
+  #editStage .esPop { animation: paneIn .18s var(--ease-out) both; }
+  /* Đổi sáng/tối: crossfade toàn trang; tắt transition từng phần tử trong lúc chuyển để khỏi nháy */
+  html.vt * { transition: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .34s; animation-timing-function: var(--ease-io); }
+  /* Menu di động: các mục trượt vào lần lượt */
+  @media (max-width: 900px) {
+    .top .modes .mode { opacity: 0; transform: translateY(-6px); transition: opacity .28s ease, transform .38s var(--ease-out), background-color .15s ease; }
+    .top.menu-open .modes .mode { opacity: 1; transform: none; }
+    .top.menu-open .modes .mode:nth-child(2) { transition-delay: 0.08s; }
+    .top.menu-open .modes .mode:nth-child(3) { transition-delay: 0.11s; }
+    .top.menu-open .modes .mode:nth-child(4) { transition-delay: 0.14s; }
+    .top.menu-open .modes .mode:nth-child(5) { transition-delay: 0.17s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .combolist, .combolist.show { transition: opacity .01ms; transform: none; }
+    .enter, .login-ov, #zoomBox, #editStage, .login-card, #editStage .esPop { animation: none !important; }
+    details::details-content { transition: none; }
+    .top .modes .mode { transform: none; transition: opacity .25s ease; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+
+/* Keep hidden widgets out of the layout. */
+.combolist[hidden] { display: none !important; }

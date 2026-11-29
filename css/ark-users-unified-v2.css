@@ -1,0 +1,37 @@
+/* ARK_USERS_UNIFIED_LOCKS_TOAST_V2_20261115 */
+#arkUsersUnifiedPanel{--uu-accent:var(--accent,#e11d2e);padding:16px 17px!important;min-width:0;overflow:hidden}
+#arkUsersUnifiedPanel .ark-uu-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:13px}
+#arkUsersUnifiedPanel h3{margin:0 0 6px;font-size:16px;line-height:1.4}
+#arkUsersUnifiedPanel .ark-uu-sub,#arkUsersUnifiedPanel .ark-uu-count,#arkUsersUnifiedPanel .ark-uu-hint,#arkUsersUnifiedPanel .ark-uu-inline{color:var(--muted,#a9a6b0);font-size:12px;line-height:1.55}
+#arkUsersUnifiedPanel .ark-uu-sub{margin:0;max-width:850px}
+#arkUsersUnifiedPanel .ark-uu-count{font-weight:600;white-space:normal}
+#arkUsersUnifiedPanel .ark-uu-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:9px 0}
+#arkUsersUnifiedPanel .ark-uu-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted,#aaa);min-width:170px}
+#arkUsersUnifiedPanel .ark-uu-email{flex:1 1 230px;max-width:420px}
+#arkUsersUnifiedPanel :is(input,select){color:var(--ink,#eee);background:var(--bg,#111115);border:1px solid var(--line,#38343b);height:37px;min-height:37px;border-radius:8px;padding:0 10px;font:inherit;font-size:12px;max-width:100%;box-sizing:border-box}
+#arkUsersUnifiedPanel button{height:37px;min-height:37px;border-radius:8px;padding:0 12px;white-space:nowrap;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+#arkUsersUnifiedPanel button:disabled{opacity:.5;cursor:not-allowed}
+#arkUsersUnifiedPanel :is(button,input,select):focus-visible{outline:2px solid var(--uu-accent);outline-offset:2px}
+#arkUsersUnifiedPanel .ark-uu-scroll{max-height:min(65vh,640px);min-height:180px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--uu-accent) transparent;border:1px solid var(--line,#38343b);border-radius:10px;background:var(--bg,#121216)}
+#arkUsersUnifiedPanel .ark-uu-scroll::-webkit-scrollbar{height:6px;width:6px}
+#arkUsersUnifiedPanel .ark-uu-scroll::-webkit-scrollbar-thumb{background:var(--uu-accent);border-radius:8px}
+#arkUsersUnifiedPanel .ark-uu-scroll::-webkit-scrollbar-button{display:none;width:0;height:0}
+#arkUsersUnifiedPanel #tUsers{min-width:1100px;width:100%;border-collapse:collapse;table-layout:auto}
+#arkUsersUnifiedPanel #tUsers thead th{position:sticky;top:0;z-index:2;background:var(--raise,#232327);font-size:11px;white-space:nowrap;padding:12px 9px;text-align:left;border-bottom:1px solid var(--line,#38343b)}
+#arkUsersUnifiedPanel #tUsers td{padding:9px 9px;vertical-align:middle;text-align:left;font-size:12px;line-height:1.45;border-bottom:1px solid var(--line,#38343b);white-space:nowrap}
+#arkUsersUnifiedPanel #tUsers td:first-child{min-width:195px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+#arkUsersUnifiedPanel #tUsers td:nth-child(2){max-width:165px;white-space:normal;overflow-wrap:anywhere}
+#arkUsersUnifiedPanel #tUsers tbody tr:hover{background:var(--raise,#232327)}
+#arkUsersUnifiedPanel .ark-uu-status{font-size:11px;font-weight:700;white-space:nowrap}
+#arkUsersUnifiedPanel .ark-uu-locked{color:#f87171}
+#arkUsersUnifiedPanel .ark-uu-unlocked{color:#34d399}
+#arkUsersUnifiedPanel .ark-uu-unknown{color:#f59e0b}
+#arkUsersUnifiedPanel .ark-uu-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-width:200px}
+#arkUsersUnifiedPanel .ark-uu-actions button{min-height:30px;height:30px;padding:0 8px;font-size:11px;border:1px solid var(--line,#363039);background:transparent;color:var(--ink,#fff)}
+#arkUsersUnifiedPanel .ark-uu-actions .ark-uu-lock{border-color:var(--uu-accent)}
+#arkUsersUnifiedPanel .ark-uu-actions button:hover{background:var(--raise,#29292e)}
+#arkUsersUnifiedPanel .ark-uu-history td{white-space:normal!important;background:var(--raise,#262529);line-height:1.65!important;color:var(--muted,#ccc)}
+#arkUsersUnifiedPanel .ark-uu-history pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:165px;overflow-y:auto;margin:0}
+#arkUsersUnifiedPanel .ark-uu-inline{min-height:16px;margin:4px 0 9px}
+#arkUsersUnifiedPanel .ark-uu-hint{margin:9px 0 0}
+@media(max-width:700px){#arkUsersUnifiedPanel{padding:12px!important}#arkUsersUnifiedPanel .ark-uu-email{max-width:none;flex:1 1 100%}#arkUsersUnifiedPanel .ark-uu-scroll{max-height:60vh}}

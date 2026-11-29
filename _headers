@@ -1,0 +1,9 @@
+
+
+# ARK_BROWSER_MULTI_REPO_V9
+/ark-browser-compiler-v9.html
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+/ark-browser-assets-v9/*
+  Cross-Origin-Resource-Policy: same-origin

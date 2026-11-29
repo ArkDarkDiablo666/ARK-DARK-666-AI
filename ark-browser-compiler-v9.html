@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARK AI | Biên dịch trong trình duyệt</title>
+<link rel="stylesheet" href="/css/ark-browser-v9.css?v=9">
+<script defer src="/ark-browser-assets-v9/esbuild/browser.min.js"></script>
+<script src="/js/ark-project-language-paths-v34.js?v=34"></script>
+<script type="module" src="/js/ark-browser-v9.js?v=40"></script>
+<link rel="stylesheet" href="/css/ark-unlimited-display-v21.css?v=21">
+<!-- ARK_SCROLL_TOP_V33 -->
+<link rel="stylesheet" href="/css/ark-ui-consistency-v33.css?v=33">
+<script src="/js/ark-scroll-to-top-v33.js?v=33" defer></script>
+<link rel="stylesheet" href="/css/ark-browser-ui-sync-v35.css?v=35">
+<link rel="stylesheet" href="/css/ark-browser-language-v37.css?v=37">
+<link rel="stylesheet" href="/css/ark-compact-v40.css?v=40" data-ark-ui="compact-v40">
+</head><body>
+<header class="top"><div class="branding"><span class="logo">&lt;/&gt;</span><div><strong>ARK AI · Biên dịch</strong><small>Browser WASM Studio — không cần Cloudflare Containers</small></div></div><div class="actions"><button id="v9Import">Nhập tệp</button><button id="v9ImportFolder">Nhập thư mục</button><button id="v9New">Tạo file</button><button id="v9NewDir">Tạo thư mục</button><button id="v9Export">Xuất ZIP</button><button id="v9Reset">Làm mới phiên</button></div></header>
+<div id="v9Notice" role="status" aria-live="polite"></div>
+<main><aside class="explorer"><h3><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h8l2 3"/></svg> Tệp dự án</h3><div id="v9Tree" role="tree"></div><small id="v9FilesCount">0 file</small></aside>
+<section class="workspace"><div class="editorHead"><strong id="v9Current">Chưa chọn file</strong><label>Ngôn ngữ <select id="v9Language"><option value="auto">Tự nhận diện</option><option value="python">Python · Pyodide</option><option value="javascript">JavaScript · sandbox</option><option value="typescript">TypeScript · esbuild</option><option value="sql">SQL · SQLite</option><option value="c">C · WASM-OJ</option><option value="cpp">C++ · WASM-OJ</option><option value="rust">Rust · WASM-OJ</option><option value="go">Go · WASM-OJ</option><option value="java">Java · WASM-OJ</option></select></label></div>
+<textarea id="v9Editor" spellcheck="false" aria-label="Mã nguồn" placeholder="Chọn hoặc nhập file mã nguồn"></textarea>
+<div class="toolbar"><button class="primary" id="v9Run">▶ Chạy</button><button id="v9Check">Kiểm tra</button><button id="v9Stop">Dừng</button><button id="v9Save">Lưu vào phiên</button><label>stdin <input id="v9Stdin" placeholder="Dữ liệu nhập cho chương trình"></label></div>
+<div class="resultHead"><strong>Terminal / Kết quả</strong><span id="v9State">Chưa chạy</span></div><pre id="v9Out" aria-live="polite">Các engine sẽ chỉ báo thành công sau khi chạy thực tế.</pre>
+<div id="v9V86" hidden class="vm"><h3>Linux x86 trong trình duyệt (v86)</h3><p>Cần image BIOS, VGA BIOS và Linux ISO hợp lệ do bạn cung cấp. v86 không hỗ trợ x86-64.</p><label>BIOS <input type="file" id="v9Bios" accept=".bin"></label><label>VGA BIOS <input type="file" id="v9Vga" accept=".bin"></label><label>Linux ISO <input type="file" id="v9Iso" accept=".iso,.img"></label><button id="v9Boot">Khởi động v86</button><div id="v9V86Screen"><div style="white-space:pre;font:14px monospace;"></div><canvas style="display:none"></canvas></div></div>
+</section><aside class="runtimePanel"><h3>Runtime tích hợp</h3><div id="v9Caps">Đang kiểm tra…</div><button id="v9ShowVM">Linux giả lập · v86</button><p class="hint">Tất cả engine chạy trong trình duyệt. Chỉ các engine được đóng gói và kiểm tra mới khả dụng. Không tự gửi mã nguồn lên dịch vụ biên dịch ngoài.</p><p class="hint">Dự án mở từ Admin là bản sao trong phiên này. Xuất ZIP để lưu thay đổi.</p><p class="hint"><strong>Bảo mật:</strong> chỉ chạy mã đáng tin cậy trong phiên Admin; các runtime WASM không thay thế hệ thống sandbox bảo mật của máy chủ.</p></aside></main>
+<input hidden multiple type="file" id="v9UploadFiles"><input hidden webkitdirectory directory multiple type="file" id="v9UploadFolder">
+<div id="v9Menu" class="ctx" hidden role="menu"></div>
+<script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
+<link rel="stylesheet" href="/css/ark-ai-inline-v32.css?v=32"><script defer src="/js/ark-ai-inline-v32.js?v=40"></script>
+<script defer src="/js/ark-browser-ui-sync-v35.js?v=35"></script>
+<script defer src="/js/ark-browser-language-v37.js?v=37"></script>
+</body></html>

@@ -1,0 +1,12 @@
+/* ARK_WEBVIEW_BUNDLE_V11: original icons, colors, controls and handlers retained. */
+#arkNotebookV2 [data-ark-bundle-hide="1"],[data-ark-bundle-top-hide="1"]{display:none!important}
+#arkNotebookV2 .ark-bundle-files-toggle{margin:6px 0;min-height:32px;font:inherit;color:inherit;background:var(--raise,var(--surface,#232327));border:1px solid var(--line,#353035);border-radius:8px;cursor:pointer}
+html.ark-bundle-admin body>header.top{flex-wrap:wrap!important;gap:8px!important;max-width:100%!important;box-sizing:border-box!important}
+html.ark-bundle-admin body>header.top>.ark-bundle-toggle{order:90;display:flex!important;align-items:center;gap:10px;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-height:44px;padding:10px 12px;margin:0!important;border:1px solid var(--line,#353035);border-radius:12px;background:var(--raise,var(--surface,#232327));color:inherit;font:inherit;text-align:left}
+.ark-bundle-toggle .ark-bundle-chevron{margin-inline-start:auto}.ark-bundle-toggle[aria-expanded="true"] .ark-bundle-chevron{transform:rotate(180deg)}
+html.ark-bundle-admin body>header.top>#tabs.ark-bundle-menu{order:91;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;box-sizing:border-box!important}
+html.ark-bundle-admin body>header.top>#tabs.ark-bundle-menu:not(.ark-bundle-open){display:none!important}
+html.ark-bundle-admin body>header.top>#tabs.ark-bundle-menu.ark-bundle-open{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important}
+html.ark-bundle-admin #tabs.ark-bundle-menu.ark-bundle-open>button:not([hidden]){width:100%!important;max-width:100%!important;flex:0 0 auto!important;min-height:42px;height:auto!important;white-space:normal!important;justify-content:flex-start!important;text-align:left!important;overflow:visible!important;display:flex!important;align-items:center!important;gap:8px}
+html.ark-bundle-admin #tabs.ark-bundle-menu svg{flex-shrink:0}
+html.ark-bundle-app,html.ark-bundle-app body{max-width:100%;overflow-x:clip}

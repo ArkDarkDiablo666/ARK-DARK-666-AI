@@ -1,0 +1,24 @@
+{
+  "id": "ark-browser-v9",
+  "version": "9.0.0",
+  "engines": {
+    "javascript": true,
+    "python": true,
+    "sql": true,
+    "wasmoj": false,
+    "v86": false
+  },
+  "warnings": [
+    "v86: npm v86 không chứa libv86.js/v86.wasm",
+    "WASM-OJ: npm install không thành công; bỏ qua"
+  ],
+  "built_with": {
+    "esbuild-wasm": "0.28.2",
+    "pyodide": "0.29.5",
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2",
+    "v86": "0.5.473"
+  },
+  "notes": "Runtime availability is confirmed only by executing code in browser; not by install flag."
+}

@@ -1,0 +1,106 @@
+/* ARK_FILE_TOOLS_V1 : uses the site's existing palette and control sizing */
+#arkFileToolsOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;white-space:nowrap;border-radius:9px;border:1px solid var(--line,#353035);background:var(--raise,#242329);color:var(--ink,#f4f1f1);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:12px;font-weight:600;padding:7px 11px;cursor:pointer}
+#arkFileToolsOpen svg{width:16px;height:16px;flex:none}#arkFileToolsOpen:hover{border-color:var(--accent,#e11d2e)}
+.aft-overlay[hidden]{display:none!important}.aft-overlay{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;box-sizing:border-box}
+.aft-modal{width:min(1020px,100%);max-height:min(90vh,950px);overflow:auto;min-width:0;box-sizing:border-box;background:var(--surface,#18181b);border:1px solid var(--line,#353035);color:var(--ink,#f4f1f1);border-top:3px solid var(--accent,#e11d2e);box-shadow:0 20px 80px #0009;border-radius:13px;padding:20px;scrollbar-width:thin;scrollbar-color:var(--accent,#e11d2e) transparent;font:13px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+.aft-modal *{box-sizing:border-box}.aft-titlebar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line,#353035);padding-bottom:10px}.aft-titlebar strong{font-size:17px}.aft-titlebar p{margin:4px 0 0;color:var(--muted,#a3999a);font-size:12px}
+.aft-titlebar .aft-close{border:1px solid var(--line,#353035);background:var(--raise,#232327);border-radius:7px;width:34px;height:34px;font-size:24px;line-height:1;color:var(--ink,#fff);cursor:pointer;flex:none}
+.aft-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.aft-toolbar label{font-size:12px;font-weight:600;color:var(--muted,#a3999a);display:flex;gap:6px;flex-direction:column}.aft-toolbar label[hidden]{display:none}.aft-modal select,.aft-modal input[type=number]{min-height:36px;width:100%;background:var(--field,#0b0b0c);border:1px solid var(--line,#353035);border-radius:8px;color:var(--ink,#fff);padding:6px 8px;max-width:100%}
+.aft-toolbar input[type=range]{accent-color:var(--accent,#e11d2e);width:100%}.aft-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.aft-picker button,.aft-file button{background:var(--raise,#222);color:var(--ink,#fff);border:1px solid var(--line,#353035);border-radius:8px;padding:7px 12px;min-height:34px;cursor:pointer;font-weight:600}.aft-picker button:hover,.aft-file button:hover{border-color:var(--accent,#e11d2e)}.aft-picker>span{color:var(--muted,#a3999a);font-size:12px;margin-left:auto}
+.aft-drop{border:1px dashed var(--line,#54464c);background:var(--field,#101013);padding:24px 14px;border-radius:9px;text-align:center;cursor:pointer;color:var(--muted,#a3999a)}.aft-drop.drag{border-color:var(--accent,#e11d2e);background:color-mix(in srgb,var(--accent,#e11d2e) 12%,transparent)}
+.aft-list{margin-top:10px;border:1px solid var(--line,#353035);border-radius:8px;max-height:230px;min-height:54px;overflow:auto;padding:8px 10px;scrollbar-width:thin;scrollbar-color:var(--accent,#e11d2e) transparent;color:var(--muted,#a3999a)}.aft-file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0;padding:5px 3px;border-bottom:1px solid var(--line,#353035)}.aft-file span{overflow-wrap:anywhere;min-width:0}.aft-file button{min-height:29px;padding:4px 8px}
+.aft-footer{border-top:1px solid var(--line,#353035);padding-top:14px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:16px}.aft-footer>div{min-width:0}.aft-footer p{margin:0 0 4px;font-size:13px;overflow-wrap:anywhere}.aft-footer small{font-size:11px;line-height:1.5;color:var(--muted,#a3999a)}.aft-footer button{background:var(--accent,#e11d2e);color:white;border:1px solid var(--accent,#e11d2e);border-radius:9px;padding:10px 15px;min-height:38px;font-weight:700;cursor:pointer;white-space:nowrap}.aft-footer button:disabled{opacity:.6;cursor:wait}
+#tabs button[data-v="quick-code"] svg.ark-nav-icon{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+#arkNotebookV2 button{font-family:'Be Vietnam Pro',system-ui,sans-serif}#arkNotebookV2 button svg.ark-nb-icon{width:14px;height:14px;vertical-align:-3px;margin-right:5px;stroke:currentColor;flex:none}
+@media(max-width:600px){.aft-modal{padding:12px}.aft-toolbar{grid-template-columns:1fr}.aft-footer{flex-direction:column;align-items:stretch}.aft-footer button{width:100%}.aft-picker>span{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.aft-modal *{transition:none!important;animation:none!important}}
+/* Toasts remain readable above the file-processing dialog. */
+body:has(#arkFileToolsV1:not([hidden])) #toasts{z-index:100010!important}
+
+/* ARK_FILE_TOOLS_BUTTONS_V48 */
+
+header.top .hdr-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+header.top .hdr-tools #arkFileToolsOpen {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  margin: 0;
+  padding: 0 13px;
+  gap: 7px;
+  border: 1px solid var(--line, #353035);
+  border-radius: 12px;
+  background: var(--raise, #232327);
+  color: var(--ink, #f4f1f1);
+  font: 600 13px/1.2 'Be Vietnam Pro', system-ui, sans-serif;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background .15s,
+    border-color .15s,
+    color .15s;
+}
+
+header.top .hdr-tools #arkFileToolsOpen svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+header.top .hdr-tools #arkFileToolsOpen:hover:not(:disabled) {
+  border-color: var(--accent, #e11d2e);
+  background: var(--surface, #18181b);
+}
+
+#arkFileToolsV1 .aft-titlebar button#aftClose {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line, #353035);
+  border-radius: 9px;
+  background: var(--raise, #232327);
+  color: var(--ink, #f4f1f1);
+  font: 600 18px/1 'Be Vietnam Pro', system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background .15s,
+    border-color .15s,
+    color .15s;
+}
+
+#arkFileToolsV1 .aft-titlebar button#aftClose:hover:not(:disabled) {
+  border-color: var(--accent, #e11d2e);
+  background: var(--field, #0b0b0c);
+}
+
+#arkFileToolsV1 .aft-titlebar button#aftClose:focus-visible,
+header.top .hdr-tools #arkFileToolsOpen:focus-visible {
+  outline: 2px solid var(--accent, #e11d2e);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  header.top .hdr-tools #arkFileToolsOpen {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+}

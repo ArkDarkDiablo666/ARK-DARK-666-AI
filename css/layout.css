@@ -1,0 +1,4 @@
+  .convacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .convacts .chip { width: 100%; text-align: center; justify-content: center; padding: 8px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .attach #attBtn { align-self: flex-start; }
+  .empty.plain strong { margin: 0; }

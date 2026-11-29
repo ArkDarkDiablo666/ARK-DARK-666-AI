@@ -1,0 +1,12 @@
+/* ARK_COMPLETE_V51 */
+#ark51Suggestions{position:fixed;z-index:2147482500;min-width:250px;max-width:min(425px,calc(100vw - 14px));max-height:min(310px,45vh);overflow:auto;scrollbar-width:thin;border:1px solid var(--line,#434047);border-radius:10px;box-shadow:0 14px 32px #0009;background:var(--surface,#19191d);color:var(--ink,#f1f1f2);padding:4px}
+#ark51Suggestions[hidden]{display:none!important}
+#ark51Suggestions .ark51Option{box-sizing:border-box;display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;width:100%;padding:7px 9px;min-height:30px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer;text-align:left;font:inherit;font-size:12px}
+#ark51Suggestions .ark51Option strong{min-width:90px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+#ark51Suggestions .ark51Option span,#ark51Suggestions .ark51Option small{color:var(--muted,#a1a1a5);font-size:11px}
+#ark51Suggestions .ark51Option small{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:monospace}
+#ark51Suggestions .ark51Option.active,#ark51Suggestions .ark51Option:hover{background:color-mix(in srgb,var(--accent,#e11d48) 19%,transparent)}
+#arkNotebookV2 .ark51Ghost{opacity:.65;color:var(--muted,#999);white-space:pre;pointer-events:none}
+#ark51Ask{font:inherit;min-height:28px}
+#ark51AutoLabel{font-size:11px;display:inline-flex;gap:5px;align-items:center;color:var(--muted,#999);white-space:nowrap}
+#ark51Auto{accent-color:var(--accent,#e11d48)}

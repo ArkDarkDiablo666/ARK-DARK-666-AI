@@ -1,0 +1,271 @@
+
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+:root { color-scheme: dark; }
+
+body {
+  font: 12px/1.6 Inter, system-ui, sans-serif;
+  background: #151518;
+  color: #eee;
+  margin: 0;
+  padding: 16px;
+}
+
+h3 { margin: 0 0 8px; }
+p, small { color: #aaa; }
+
+input, button {
+  box-sizing: border-box;
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  background: #232327;
+  color: white;
+  border: 1px solid #555;
+}
+
+button {
+  background: #e11d2e;
+  color: white;
+  border: 0;
+  cursor: pointer;
+}
+
+#status {
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>
+<link rel="stylesheet" href="/css/ark-motion-v26.css?v=26">
+</head>
+
+<body>
+<h3>ARK AI — Figma Live</h3>
+
+<p id="file">Đang đọc thông tin file...</p>
+
+<label>URL file Figma đang mở</label>
+<input
+  id="fileUrl"
+  placeholder="https://www.figma.com/design/..."
+  autocomplete="off"
+>
+
+<p><label>Mã ghép từ ARK AI</label></p>
+<input
+  id="code"
+  placeholder="Dán mã ghép"
+  autocomplete="off"
+>
+
+<p>
+  <button id="pair" type="button">
+    Ghép file này
+  </button>
+</p>
+
+<div id="status">Chưa ghép phiên.</div>
+
+<p>
+  <small>
+    Giữ Plugin đang mở để nhận lệnh.
+    Các thao tác ghi cần được duyệt trên ARK AI.
+  </small>
+</p>
+
+<script>
+const BASE =
+  "https://ark-dark-666-ai.pages.dev";
+
+const $ = id => document.getElementById(id);
+
+let identity = null;
+let session = null;
+let working = false;
+
+const status = message => {
+  $("status").textContent = message;
+};
+
+async function api(op, body) {
+  const response = await fetch(
+    BASE + "/api/figma-live",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        op,
+        ...body
+      })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw Error(
+      result.error || "HTTP " + response.status
+    );
+  }
+
+  return result;
+}
+
+window.onmessage = async event => {
+  const msg = event.data?.pluginMessage;
+
+  if (!msg) return;
+
+  if (msg.type === "identity") {
+    identity = msg;
+
+    $("file").textContent =
+      msg.fileName +
+      " / " +
+      msg.page +
+      "\nFile key: " +
+      (msg.fileKey || "(không được cấp)");
+
+    return;
+  }
+
+  if (
+    msg.type === "result" &&
+    session
+  ) {
+    try {
+      await api("plugin_result", {
+        sessionId: session.sessionId,
+        pluginKey: session.pluginKey,
+        jobId: msg.jobId,
+        ok: msg.ok,
+        result: msg.result
+      });
+
+      status(
+        msg.ok
+          ? "Đã xử lý: " + msg.jobId
+          : "Lỗi: " + (
+              msg.result?.error || "Không rõ"
+            )
+      );
+
+    } catch (error) {
+      status(
+        "Không gửi được kết quả: " +
+        error.message
+      );
+
+    } finally {
+      working = false;
+    }
+  }
+};
+
+parent.postMessage({
+  pluginMessage: {
+    type: "identity"
+  }
+}, "*");
+
+$("pair").onclick = async () => {
+  try {
+    const url = $("fileUrl").value.trim();
+
+    const match = url.match(
+      /^https:\/\/(?:www\.)?figma\.com\/(?:design|file)\/([A-Za-z0-9_-]{8,120})(?:\/|\?|$)/
+    );
+
+    if (!match) {
+      throw Error(
+        "Hãy dán URL file Figma đang mở."
+      );
+    }
+
+    if (
+      identity?.fileKey &&
+      identity.fileKey !== match[1]
+    ) {
+      throw Error(
+        "URL không khớp với file đang mở."
+      );
+    }
+
+    if (!confirm(
+      "Xác nhận Plugin đang mở đúng file: " +
+      (identity?.fileName || "không rõ") +
+      "?"
+    )) {
+      return;
+    }
+
+    session = await api("plugin_pair", {
+      code: $("code").value.trim(),
+      fileKey: match[1]
+    });
+
+    $("code").value = "";
+
+    status(
+      "Ghép thành công.\n" +
+      "Đang nhận lệnh từ ARK AI..."
+    );
+
+  } catch (error) {
+    status(
+      "Ghép thất bại: " + error.message
+    );
+  }
+};
+
+async function tick() {
+  if (!session || working) return;
+
+  try {
+    const response = await api("plugin_poll", {
+      sessionId: session.sessionId,
+      pluginKey: session.pluginKey
+    });
+
+    if (response.job) {
+      working = true;
+
+      status(
+        "Đang xử lý: " +
+        response.job.action
+      );
+
+      parent.postMessage({
+        pluginMessage: {
+          type: "run",
+          job: response.job
+        }
+      }, "*");
+    }
+
+  } catch (error) {
+    status(
+      "Lỗi kết nối: " + error.message
+    );
+  }
+}
+
+// Kiểm tra lệnh mỗi 5 giây.
+setInterval(tick, 5000);
+</script>
+<script defer src="/js/ark-motion-v26.js?v=26"></script>
+<script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
+</body>
+</html>

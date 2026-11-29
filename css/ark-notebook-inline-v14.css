@@ -1,0 +1,140 @@
+/* ARK V14 Notebook: embedded compiler, visible file list, language modal. */
+#arkNotebookV2.ark-v14{--ark-v14-gap:8px;}
+#arkNotebookV2.ark-v14 .nb-explorer{overflow:auto!important;}
+#arkExplorerV14{display:flex;flex-direction:column;gap:var(--ark-v14-gap);min-width:0;padding:8px 6px;}
+#arkExplorerV14 .ark-v14-tree-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12px/1.3 system-ui;color:#fafafa;}
+#arkTreeV14Count{font-size:11px;font-weight:500;color:#aab0bc;}
+#arkTreeV14Filter{min-width:0;width:100%;height:34px;padding:6px 10px;box-sizing:border-box;background:#0f1117;border:1px solid #343642;border-radius:7px;color:#f4f4f6;}
+#arkTreeV14Selection{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 11px/1.3 system-ui;color:#aeb2bf;}
+#arkExplorerV14 .ark-v14-tree-actions{display:flex;gap:4px;flex-wrap:wrap;}
+#arkExplorerV14 .ark-v14-tree-actions button{font:600 11px system-ui;padding:6px 9px;border:1px solid #3d4050;border-radius:7px;background:#242630;color:#f5f5f5;cursor:pointer;}
+#arkExplorerV14 .ark-v14-tree-actions button:hover{background:#363947;}
+#arkTreeV14{display:flex!important;flex-direction:column;min-height:210px;max-height:min(52vh,600px);overflow:auto;gap:3px;border:1px solid #333642;border-radius:9px;padding:6px;background:#12141a;}
+#arkTreeV14 .ark-v14-tree-row{display:flex;min-width:0;border-radius:7px;gap:1px;align-items:center;}
+#arkTreeV14 .ark-v14-tree-main{display:flex;flex:1;min-width:0;align-items:center;gap:6px;background:#1d1f29;color:#efeff1;border:1px solid transparent;border-radius:6px;padding:8px;text-align:left;cursor:pointer;}
+#arkTreeV14 .ark-v14-tree-main:hover{background:#2a2c39;}
+#arkTreeV14 .ark-v14-tree-main.active{background:#3a1b25;border-color:#ca3544;}
+#arkTreeV14 .ark-v14-tree-icon{flex:0 0 16px;text-align:center;}
+#arkTreeV14 .ark-v14-tree-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+#arkTreeV14 .ark-v14-tree-binary{font:700 10px system-ui;color:#c2c7d2;}
+#arkTreeV14 .ark-v14-tree-more{border:1px solid #333642;border-radius:6px;background:#232633;color:white;padding:7px 9px;cursor:pointer;}
+#arkTreeV14 .ark-v14-tree-empty{margin:0;padding:12px;color:#abb1c3;}
+#arkTreeV14Menu{position:fixed;z-index:99999;right:18px;top:105px;display:flex;flex-direction:column;min-width:200px;background:#181a21;border:1px solid #3b3d48;border-radius:10px;padding:7px;box-shadow:0 16px 45px #0009;}
+#arkTreeV14Menu[hidden]{display:none!important;}
+#arkTreeV14Menu button{padding:10px 12px;text-align:left;border:0;background:none;color:#fafafa;border-radius:7px;cursor:pointer;}
+#arkTreeV14Menu button:hover{background:#333644;}
+#arkInlineHostV14{display:block;margin:9px 0 14px;min-height:0;}
+#arkInlineHostV14[hidden]{display:none!important;}
+#arkInlineHostV14 .ark-v14-inline-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;background:#1d1f28;border:1px solid #3c3d48;border-radius:9px 9px 0 0;}
+#arkInlineHostV14 .ark-v14-inline-bar>div{display:flex;gap:8px;}
+#arkInlineHostV14 button{padding:7px 11px;border:1px solid #444756;border-radius:7px;background:#2b2d39;color:#fff;cursor:pointer;}
+#arkInlineFrameV14{width:100%;height:calc(100dvh - 245px);min-height:650px;max-height:1400px;border:1px solid #3c3f4b;background:#101116;display:block;border-radius:0 0 9px 9px;}
+#arkNotebookV2.ark-v14-compiler-open .nb-main{display:none!important;}
+#arkNotebookV2.ark-v14-compiler-open .nb-exitbar{display:none!important;}
+.ark-v14-modal-overlay{position:fixed;inset:0;z-index:10030;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px;}
+.ark-v14-modal{width:min(680px,95vw);padding:22px;border-radius:12px;border:1px solid #424653;background:#1d1e26;box-shadow:0 24px 70px #0009;color:#f6f6f7;}
+.ark-v14-modal h3{margin:0 0 12px;font:700 18px/1.25 system-ui;}
+.ark-v14-modal p{margin:0 0 16px;font:400 13px/1.5 system-ui;color:#c7cad4;}
+.ark-v14-modal input{width:100%;box-sizing:border-box;background:#11131a;color:#fff;border:1px solid #555866;border-radius:8px;height:40px;padding:8px 11px;}
+.ark-v14-modal-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:16px;}
+.ark-v14-modal-actions button{padding:9px 13px;background:#30323d;border:1px solid #464956;border-radius:8px;color:#f3f3f5;cursor:pointer;}
+.ark-v14-modal-actions button.primary{background:#b82b3a;border-color:#dc3a4b;}
+.ark-v14-modal-actions button.danger{background:#72232b;border-color:#c53846;}
+@media(max-width:1000px){#arkInlineFrameV14{min-height:560px;}#arkInlineHostV14 .ark-v14-inline-bar{flex-wrap:wrap;}}
+
+/* ARK_TREE_COLLAPSE_V15_20261117 */
+
+/* Keep the V14 explorer the only visible one, regardless of older async initializers. */
+#arkNotebookV2 #nbTree,
+#arkNotebookV2 #nbV7Tree,
+#arkNotebookV2 #nbV11Tree,
+#arkNotebookV2 #arkNbSelectedActionsV12{display:none!important;}
+#arkNotebookV2.ark-v14 .nb-explorer>.nb-aside-head:first-child{display:none!important;}
+#arkTreeV14 .ark-v14-tree-main{min-width:0;gap:6px;transition:background-color .12s ease;}
+#arkTreeV14 .ark-v14-tree-icon{font-size:14px;}
+#arkTreeV14Menu{right:auto!important;top:auto!important;bottom:auto!important;max-width:calc(100vw - 16px);}
+#arkTreeV14 [aria-expanded="false"] .ark-v14-tree-icon{color:#9298a8;}
+
+/* ARK_NOTEBOOK_UI_SYNC_V16_20261117: use the same theme tokens as Admin. */
+#arkExplorerV14, #arkTreeV14Menu, .ark-v14-modal-overlay {
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+}
+#arkExplorerV14 .ark-v14-tree-actions button,
+#arkTreeV14Menu button,
+#arkTreeV14 .ark-v14-tree-more,
+#arkInlineHostV14 button {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:32px;
+  padding:7px 10px;
+  font:600 11.5px/1.35 "Be Vietnam Pro",system-ui,sans-serif;
+  color:var(--ink,#f4f1f1);
+  background:var(--raise,#232327);
+  border:1px solid var(--line,#2f2a2b);
+  border-radius:8px;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s;
+}
+#arkExplorerV14 .ark-v14-tree-actions button:hover,
+#arkTreeV14Menu button:hover,
+#arkTreeV14 .ark-v14-tree-more:hover,
+#arkInlineHostV14 button:hover {
+  background:var(--raise,#232327);
+  border-color:var(--accent,#e11d2e);
+  color:var(--ink,#f4f1f1);
+}
+#arkExplorerV14 .ark-v14-tree-actions button:focus-visible,
+#arkTreeV14Menu button:focus-visible,
+#arkTreeV14 .ark-v14-tree-more:focus-visible,
+#arkInlineHostV14 button:focus-visible {outline:2px solid var(--accent,#e11d2e);outline-offset:2px;}
+#arkExplorerV14 .ark-v14-tree-actions button .ark-v16-action-icon,
+#arkTreeV14Menu button .ark-v16-action-icon {width:14px;height:14px;flex:none;}
+#arkTreeV14Menu {
+  width:min(224px,calc(100vw - 16px));min-width:190px;
+  padding:6px;gap:3px;z-index:10010;
+  background:var(--surface,#18181b);color:var(--ink,#f4f1f1);
+  border:1px solid var(--line,#2f2a2b);
+  border-radius:12px;
+  box-shadow:0 18px 45px #0008;
+}
+#arkTreeV14Menu button {width:100%;justify-content:flex-start;border-color:transparent;background:transparent;font-size:12px;}
+#arkTreeV14Menu button:hover {background:var(--raise,#232327);}
+#arkTreeV14Menu button:has(svg)+button:hover {border-color:var(--line,#2f2a2b);}
+#arkTreeV14 .ark-v14-tree-more {width:30px;min-height:30px;padding:6px;flex:none;}
+#arkTreeV14 .ark-v14-tree-more svg {display:block;width:16px;height:16px;}
+#arkTreeV14Filter {font:500 12px/1.4 "Be Vietnam Pro",system-ui,sans-serif;background:var(--field,#0b0b0c);color:var(--ink,#f4f1f1);border-color:var(--line,#2f2a2b);}
+#arkTreeV14Filter:focus {border-color:var(--accent,#e11d2e);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#e11d2e) 25%,transparent);}
+#arkTreeV14 .ark-v14-tree-main {font:500 12px/1.4 "Be Vietnam Pro",system-ui,sans-serif;background:var(--raise,#232327);color:var(--ink,#f4f1f1);}
+#arkTreeV14 .ark-v14-tree-main.active {border-color:var(--accent,#e11d2e);background:color-mix(in srgb,var(--accent,#e11d2e) 18%,var(--surface,#18181b));}
+/* Only the 4-way language-choice dialog remains custom. Rename/Delete use ARKAdminAsk. */
+.ark-v14-modal-overlay {background:rgba(0,0,0,.68);backdrop-filter:blur(3px);z-index:10030;}
+.ark-v14-modal {box-sizing:border-box;width:min(600px,calc(100vw - 32px));padding:20px;
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;background:var(--surface,#18181b);color:var(--ink,#f4f1f1);
+  border:1px solid var(--line,#2f2a2b);border-top:3px solid var(--accent,#e11d2e);border-radius:14px;
+  box-shadow:0 22px 70px #0009;}
+.ark-v14-modal h3 {font:700 16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink,#f4f1f1);}
+.ark-v14-modal p {font:400 13px/1.65 "Be Vietnam Pro",system-ui,sans-serif;color:var(--muted,#a3999a);}
+.ark-v14-modal input {background:var(--field,#0b0b0c);color:var(--ink,#f4f1f1);border-color:var(--line,#2f2a2b);}
+.ark-v14-modal-actions button {font:600 12px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding:8px 12px;
+  background:var(--raise,#232327);color:var(--ink,#f4f1f1);border:1px solid var(--line,#2f2a2b);border-radius:8px;min-height:34px;}
+.ark-v14-modal-actions button.primary {background:var(--accent,#e11d2e);border-color:var(--accent,#e11d2e);color:var(--on-accent,#fff);}
+.ark-v14-modal-actions button.danger {background:var(--accent,#e11d2e);border-color:var(--accent,#e11d2e);color:var(--on-accent,#fff);}
+.ark-v14-modal-actions button:hover {border-color:var(--accent,#e11d2e);}
+.ark-v14-modal-actions button:focus-visible {outline:2px solid var(--accent,#e11d2e);outline-offset:2px;}
+@media(max-width:700px){.ark-v14-modal-actions {display:grid;grid-template-columns:1fr 1fr;}.ark-v14-modal-actions button {min-height:40px;}}
+
+
+/* ARK_NOTEBOOK_CONTEXT_V17_20261117: quick operations in the existing tree. */
+#arkTreeV17Quick{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0 6px;}
+#arkTreeV17Quick button{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;
+  border:1px solid var(--line,#37313b);border-radius:8px;padding:8px;
+  background:var(--raise,#24232a);color:var(--ink,#f3f2f4);
+  font:600 11px/1.35 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;}
+#arkTreeV17Quick button:hover{border-color:var(--accent,#ed283f);background:var(--surface,#282630);}
+#arkTreeV17Quick svg{width:14px;height:14px;flex:none;}
+#arkTreeV14Menu .ark-v17-danger{color:#ff9ba6!important;}
+#arkTreeV14Menu .ark-v17-danger:hover{border-color:#d44052!important;}
+#arkTreeV14{min-height:260px;}

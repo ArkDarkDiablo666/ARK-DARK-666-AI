@@ -1,0 +1,7 @@
+  /* ---------- Tab Code: hội thoại nằm cùng luồng với code, không còn khung nổi đè lên ---------- */
+  #codePane { position: relative; }
+  .cfile.del { opacity: 0.65; text-decoration: line-through; cursor: default; }
+  .dp-msg { flex: 1; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; line-height: 1.7; color: var(--ink); }
+  .dp-msg b { display: block; font-size: 16px; margin-bottom: 8px; }
+  .cfiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .cfile { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; padding: 4px 10px; }

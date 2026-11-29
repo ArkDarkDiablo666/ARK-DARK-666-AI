@@ -1,0 +1,6 @@
+/* ARK_BROWSER_LANGUAGE_ACTIONS_V37 - inherited embedded theme. */
+#v9LangCapabilitiesV37 {margin:0;padding:5px 8px;border-radius:7px;
+ color:var(--sub,var(--muted));font:500 11px/1.5 'Be Vietnam Pro',system-ui,sans-serif;
+ background:var(--soft,var(--raise));overflow-wrap:anywhere;}
+button:disabled {opacity:.48;cursor:not-allowed;}
+#v9Stdin[hidden],.toolbar label[hidden]{display:none!important;}

@@ -1,0 +1,56 @@
+
+/* ARK INDEX CONNECTIONS - AUTO HEIGHT */
+
+#arkIndexConnectionsPanel:not([hidden]) {
+  display: block !important;
+  box-sizing: border-box !important;
+
+  /* Tu thu gon theo noi dung */
+  height: auto !important;
+  min-height: 0 !important;
+
+  /* Chi gioi han khi noi dung dai */
+  max-height: var(
+    --ark-connection-available,
+    calc(100dvh - 145px)
+  ) !important;
+
+  padding-bottom: 12px !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: contain;
+
+  scrollbar-width: thin !important;
+  scrollbar-color:
+    var(--accent, #e11d2e)
+    transparent !important;
+}
+
+/* Scrollbar do ARK */
+
+#arkIndexConnectionsPanel::-webkit-scrollbar {
+  width: 8px;
+}
+
+#arkIndexConnectionsPanel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#arkIndexConnectionsPanel::-webkit-scrollbar-thumb {
+  background: var(--accent, #e11d2e);
+  border-radius: 9px;
+}
+
+/* Iframe khong duoc ep chieu cao 720px */
+
+#arkIndexConnectionsPanel > #arkIndexConnectionsFrame {
+  display: block !important;
+  width: 100% !important;
+
+  min-height: 0 !important;
+  max-height: none !important;
+
+  border: 0 !important;
+  background: transparent;
+}

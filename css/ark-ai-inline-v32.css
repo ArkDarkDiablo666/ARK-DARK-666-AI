@@ -1,0 +1,10 @@
+/* ARK32_INLINE_AI: one toolbar; ghost text never changes underlying code until Tab. */
+.ark32-ai-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;padding:6px 0;min-width:0}
+.ark32-ai-bar button{padding:6px 10px;font:inherit;border-radius:8px;background:var(--raise,#24252b);color:var(--ink,var(--text,#eaecef));border:1px solid var(--line,#48454d);cursor:pointer}
+.ark32-ai-bar button:hover{border-color:var(--accent,#e11d2e)}
+.ark32-ai-bar span{color:var(--muted,var(--sub,#a7a7ad));font-size:12px;overflow-wrap:anywhere}
+.ark32-ai-preview{max-height:180px;overflow:auto;background:var(--raise,#1d2028);color:var(--ink,var(--text,#f4f4f6));border:1px solid var(--line,#42434a);border-radius:10px;padding:9px 12px;margin:5px 0}
+.ark32-ai-preview[hidden]{display:none!important}.ark32-ai-preview>span{font-size:11px;opacity:.76}.ark32-ai-preview pre{font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:105px;overflow:auto;margin:5px 0}
+.ark32-ai-preview button{padding:5px 10px;background:var(--accent,#d52b3d);color:#fff;border:0;border-radius:7px;cursor:pointer}
+.ark32-ai-ghost{color:#9b94a0;opacity:.65;font-style:italic;pointer-events:none;white-space:pre}
+#arkNotebookV2 .ark32-ai-preview,#arkNotebookV2 .ark32-ai-bar{box-sizing:border-box}

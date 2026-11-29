@@ -1,0 +1,76 @@
+/* ARK_COLAB_CELLS_V41: integrated stacked notebook UI. */
+#v-quick-code #arkNotebookV2.ark20-ide.ark41-cell-mode .ark20-panes,
+#v-quick-code #arkNotebookV2.ark20-ide.ark41-cell-mode .ark35-splitter,
+#v-quick-code #arkNotebookV2.ark41-cell-mode .nb-results,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #ark32AiBar,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #ark32AiPreview,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #nbRun,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #nbCheck,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #nbLang,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #nbRemove,
+#v-quick-code #arkNotebookV2.ark41-cell-mode #nbDownloadFile{display:none!important}
+#v-quick-code #arkNotebookV2 .ark41-cell-deck[hidden]{display:none!important}
+#v-quick-code #arkNotebookV2 .ark41-cell-deck{
+ display:flex;flex-direction:column;gap:14px;min-width:0;width:100%;padding:18px;
+ background:var(--bg);height:auto;max-height:none;overflow:visible;
+}
+#v-quick-code #arkNotebookV2 .ark41-cell{
+ box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden;
+ border:1px solid var(--line);border-radius:10px;background:var(--surface);
+}
+#v-quick-code #arkNotebookV2 .ark41-cell.active{border-color:color-mix(in srgb,var(--accent) 65%,var(--line))}
+#v-quick-code #arkNotebookV2 .ark41-cell-head{
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:42px;padding:7px 10px;
+ border-bottom:1px solid var(--line);background:var(--raise);
+}
+#v-quick-code #arkNotebookV2 .ark41-cell-head .ark41-cell-title{
+ background:transparent;border:0;min-width:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;
+ text-align:left;font-weight:750;flex:1 1 180px;
+}
+#v-quick-code #arkNotebookV2 .ark41-cell-head select{width:auto;max-width:170px;padding:4px 7px;min-height:29px}
+#v-quick-code #arkNotebookV2 .ark41-cell-head button{padding:4px 8px;min-height:29px;font-size:12px}
+#v-quick-code #arkNotebookV2 .ark41-cell-head .ark41-run{background:var(--accent);color:white;border-color:var(--accent)}
+#v-quick-code #arkNotebookV2 .ark41-cell-body{background:var(--field);min-width:0;padding:0}
+#v-quick-code #arkNotebookV2 .ark41-cell-body > textarea{
+ display:block;width:100%;min-height:92px;max-height:1200px;margin:0;padding:12px 14px;
+ background:var(--field);color:var(--ink);border:0;border-radius:0;outline:0;
+ font:13px/1.7 'JetBrains Mono',Consolas,monospace;resize:vertical;overflow:auto;tab-size:4;
+}
+#v-quick-code #arkNotebookV2 .ark41-cell-body > textarea[hidden]{display:none!important}
+#v-quick-code #arkNotebookV2 .ark41-cell-body > .CodeMirror{
+ box-sizing:border-box;display:block;min-height:92px;height:auto!important;max-height:none!important;
+ background:var(--field);color:var(--ink);font:13px/1.7 'JetBrains Mono',Consolas,monospace;
+}
+#v-quick-code #arkNotebookV2 .ark41-cell-body .CodeMirror-scroll{min-height:90px;max-height:1100px}
+#v-quick-code #arkNotebookV2 .ark41-output{
+ white-space:pre-wrap;overflow-wrap:anywhere;min-height:40px;max-height:none;padding:11px 16px;
+ margin:0;background:var(--side);color:var(--ink);border-top:1px solid var(--line);
+ font:12px/1.6 'JetBrains Mono',Consolas,monospace;
+}
+#v-quick-code #arkNotebookV2 .ark41-output[hidden]{display:none!important}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview{
+ padding:15px 20px;min-height:65px;line-height:1.7;overflow-wrap:anywhere;
+ color:var(--ink);cursor:text;
+}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview[hidden]{display:none!important}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview h1{font-size:24px;margin:8px 0}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview h2{font-size:20px;margin:8px 0}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview h3{font-size:17px;margin:7px 0}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview p{margin:6px 0}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview pre{white-space:pre-wrap;background:var(--raise);padding:10px;border-radius:7px}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview code{background:var(--raise);padding:2px 5px;border-radius:4px;font-family:Consolas,monospace}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview blockquote{border-left:3px solid var(--accent);margin:8px 0;padding:6px 12px;color:var(--muted)}
+#v-quick-code #arkNotebookV2 .ark41-markdown-preview a{color:var(--accent-hover)}
+#v-quick-code #arkNotebookV2 .ark41-add-below{display:flex;gap:8px;justify-content:center;padding:7px;border-top:1px solid var(--line)}
+#v-quick-code #arkNotebookV2 .ark41-add-below button{border:0;background:transparent;color:var(--muted);min-height:27px}
+#v-quick-code #arkNotebookV2 .ark41-add-below button:hover{color:var(--ink);background:var(--raise)}
+#v-quick-code #arkNotebookV2 .ark41-empty{display:flex;gap:12px;justify-content:center;padding:35px}
+#v-quick-code #arkNotebookV2 .ark41-tree-cell{display:flex;align-items:center;min-width:0;gap:2px}
+#v-quick-code #arkNotebookV2 .ark41-tree-cell .nb-tree-row{min-width:0;flex:1}
+#v-quick-code #arkNotebookV2 .ark41-tree-cell button:last-child{flex:0 0 auto;border:0;background:transparent;padding:3px 7px;min-height:26px}
+#ark41CellMenu[hidden]{display:none!important}
+#ark41CellMenu{position:fixed;z-index:2147481000;min-width:210px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 18px 42px #0008;display:flex;flex-direction:column;gap:2px}
+#ark41CellMenu button{border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:left;font:12px 'Be Vietnam Pro',sans-serif;padding:8px 12px;cursor:pointer}
+#ark41CellMenu button:hover{background:var(--raise)}
+#ark41CellMenu .danger{color:var(--bad)}
+@media(max-width:760px){#v-quick-code #arkNotebookV2 .ark41-cell-deck{padding:8px}#v-quick-code #arkNotebookV2 .ark41-cell-head .ark41-cell-title{max-width:100%;flex-basis:100%}}

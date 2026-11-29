@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      font: 13px/1.5 system-ui;
+      margin: 0;
+      padding: 16px;
+      background: #111113;
+      color: #f4f1f1;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    code {
+      display: block;
+      background: #222;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 20px;
+      letter-spacing: 2px;
+      margin: 6px 0;
+    }
+
+    .small {
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 150px;
+      background: #222;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #e11d2e;
+      margin: 5px 4px 0 0;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #555;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    #work {
+      display: none;
+    }
+
+    a {
+      color: #ffa3ad;
+    }
+  </style>
+<link rel="stylesheet" href="/css/ark-motion-v26.css?v=26">
+</head>
+<body>
+  <h2>ARK AI · Figma Editor</h2>
+
+  <div id="pair">
+    Mã ghép với ARK AI:
+    <code id="code">Đang tạo…</code>
+
+    <p class="small">
+      Mở trang Kết nối ứng dụng ARK AI,
+      nhập mã này cùng link thiết kế hiện tại.
+    </p>
+  </div>
+
+  <p id="state" class="small">
+    Đang khởi tạo…
+  </p>
+
+  <div id="work">
+    <strong id="name"></strong>
+
+    <p class="small" id="file"></p>
+
+    <pre id="operations"></pre>
+
+    <label style="display:block;margin:8px 0">
+      <input
+        type="checkbox"
+        id="confirmed"
+      >
+      Tôi đã xác nhận đúng file Figma đang mở
+      và kiểm tra các thay đổi.
+    </label>
+
+    <button id="apply" disabled>
+      Áp dụng trên canvas
+    </button>
+
+    <button id="reject" class="secondary">
+      Từ chối
+    </button>
+  </div>
+
+  <script>
+    const $ = id =>
+      document.getElementById(id);
+
+    const tell = type =>
+      parent.postMessage(
+        {
+          pluginMessage: {
+            type
+          }
+        },
+        "*"
+      );
+
+    onmessage = event => {
+      const message = event.data.pluginMessage;
+
+      if (!message) return;
+
+      if (message.type === "pair") {
+        $("code").textContent = message.code;
+        $("state").textContent =
+          "Đang mở: " + message.fileName;
+      }
+
+      if (message.type === "linked") {
+        $("pair").style.display = "none";
+
+        $("file").textContent =
+          "Figma đang mở: " +
+          message.fileName +
+          " · FileKey ARK: " +
+          message.fileKey;
+
+        $("state").textContent =
+          "Đã ghép. Đang chờ lệnh từ Chat ARK AI…";
+      }
+
+      if (message.type === "job") {
+        $("name").textContent =
+          "Lệnh #" + message.job.id;
+
+        $("operations").textContent =
+          JSON.stringify(
+            message.job.operations,
+            null,
+            2
+          );
+
+        $("confirmed").checked = false;
+        $("apply").disabled = true;
+
+        $("work").style.display = "block";
+
+        $("state").textContent =
+          "Đã nhận lệnh; cần xác nhận.";
+      }
+
+      if (message.type === "state") {
+        $("state").textContent = message.text;
+        $("work").style.display = "none";
+      }
+    };
+
+    $("confirmed").onchange = () => {
+      $("apply").disabled =
+        !$("confirmed").checked;
+    };
+
+    $("apply").onclick = () => {
+      if (!$("confirmed").checked) return;
+
+      $("work").style.display = "none";
+      $("state").textContent =
+        "Đang sửa Figma…";
+
+      tell("apply");
+    };
+
+    $("reject").onclick = () => {
+      $("work").style.display = "none";
+      tell("reject");
+    };
+  </script>
+<script defer src="/js/ark-motion-v26.js?v=26"></script>
+<script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
+</body>
+</html>

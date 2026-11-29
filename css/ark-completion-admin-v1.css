@@ -1,0 +1,13 @@
+/* ARK_COMPLETION_ADMIN_V1 */
+#arkCompletionStatsV1{border:1px solid var(--line,#393940);border-top:2px solid #e11d2e;border-radius:13px;margin:0 0 14px;padding:15px;background:var(--raise,#18181c);font:500 12px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink,#fff)}
+#arkCompletionStatsV1 header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}
+#arkCompletionStatsV1 h3{font-size:15px;margin:0}#arkCompletionStatsV1 p{color:var(--muted,#a8a8b1);font-size:11px;margin:5px 0 12px}
+#arkCompletionStatsV1 button{font:inherit;cursor:pointer;border:1px solid var(--line,#34343a);border-radius:8px;padding:8px 12px;color:var(--ink,#fff);background:transparent}
+#arkCompletionStatsV1 .ark-ca-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+#arkCompletionStatsV1 .ark-ca-cards>div{border:1px solid var(--line,#393940);border-radius:9px;padding:12px;background:var(--field,#0c0c0f);display:grid;gap:5px}
+#arkCompletionStatsV1 .ark-ca-cards span{color:var(--muted,#aaa);font-size:11px}
+#arkCompletionStatsV1 .ark-ca-cards strong{font-size:22px;font-weight:800}
+#arkCompletionStatsV1 #arkCaModes{max-height:240px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d12c42 transparent}
+#arkCompletionStatsV1 .ark-ca-table{border-collapse:collapse;width:100%;font-size:11px;text-align:left}
+#arkCompletionStatsV1 .ark-ca-table th,#arkCompletionStatsV1 .ark-ca-table td{border-bottom:1px solid var(--line,#393940);padding:7px}
+@media(prefers-reduced-motion:reduce){#arkCompletionStatsV1 *{transition:none!important;animation:none!important}}

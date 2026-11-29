@@ -1,0 +1,15 @@
+# --- Cấu hình dùng gateway (ví dụ trong ảnh bạn gửi) ---
+ANTHROPIC_API_KEY=dan-key-cua-ban-vao-day
+API_BASE_URL=https://api.xah.io/v1
+API_FORMAT=anthropic
+CLAUDE_MODEL=claude-opus-4.6
+
+# --- Nếu dùng API chính thức của Anthropic thì bỏ API_BASE_URL / API_FORMAT ---
+# CLAUDE_MODEL=claude-sonnet-5-5
+
+# Chống người lạ dùng ké (tuỳ chọn)
+# ACCESS_CODE=matkhau-cua-ban
+
+# Giới hạn token đầu ra mỗi lần gọi (tuỳ chọn). Mỗi model có trần riêng; đặt quá cao có thể bị gateway/Cloudflare ngắt do chờ lâu.
+# MAX_TOKENS_VIDEO=4000
+# MAX_TOKENS_CODE=16000

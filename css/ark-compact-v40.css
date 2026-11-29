@@ -1,0 +1,13 @@
+/* ARK_AI_CONTEXT_SAFE_V40 - Compact controls, no code-overlaid ghost suggestion. */
+#arkNotebookV2 #ark32AiBar,#arkBrowserCompiler #ark32AiBar{gap:6px!important;padding:4px 0!important;align-items:center!important}
+#arkNotebookV2 #ark32AiHint,#arkBrowserCompiler #ark32AiHint{font-size:11px!important}
+#arkNotebookV2 .ark32-ai-ghost,.ark32-ai-ghost{display:none!important}
+#arkNotebookV2 #ark32AiPreview,.ark32-ai-preview{max-height:310px!important;margin:4px 0 7px!important;padding:9px 12px!important;background:var(--surface,#18181b)!important;border:1px solid var(--line,#2f2a2b)!important}
+.ark32-ai-preview .ark40-suggest-head{display:block;font-size:12px;margin:0 0 6px}
+.ark32-ai-preview .ark40-suggest-code{max-height:190px!important;overflow:auto;white-space:pre-wrap;font-family:'JetBrains Mono',Consolas,monospace!important;user-select:text}
+.ark32-ai-preview .ark40-suggest-actions{display:flex;gap:7px;flex-wrap:wrap}
+.ark32-ai-preview .ark40-suggest-actions button:not(:first-child){background:var(--raise,#232327)!important;border:1px solid var(--line,#2f2a2b)!important;color:var(--ink,#fff)!important}
+#arkNotebookV2 #arkLangCapabilitiesV37,#arkNotebookV2 #nbRunnerInfo,#arkNotebookV2 #arkLocalCompilerStatus{display:none!important}
+#arkNotebookV2 #arkInlineHostV14,#arkNotebookV2 #arkInlineFrameV14{display:none!important}
+#arkNotebookV2 .nb-exit-help{display:none!important}
+#v9Caps + button + .hint,.runtimePanel p.hint{display:none!important}

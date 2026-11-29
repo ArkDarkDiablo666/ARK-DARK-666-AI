@@ -1,0 +1,14 @@
+  /* ---------- Popup bên phải: màu theo loại thông báo ---------- */
+  .toast.info { --c1: #3b82f6; --c2: #06b6d4; --c3: #8b5cf6; }
+  .toast.warn { --c1: #f59e0b; --c2: #fbbf24; --c3: #ef4444; }
+  .toast.danger { --c1: #ff3b30; --c2: #ff9f1c; --c3: #e11d2e; }
+  .toast.run { --c1: var(--accent); --c2: var(--accent); --c3: var(--accent); }
+.toast.run { --c1: var(--accent); --c2: color-mix(in srgb, var(--accent) 55%, #fff); --c3: color-mix(in srgb, var(--accent) 70%, #000); }
+  .toast.ask { grid-template-columns: auto 1fr auto; padding-bottom: 14px; }
+  .toast.ask .tbar { display: none; }
+  .toast.ask .tm { max-height: none; font-weight: 600; }
+  .dlg-b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .dlg-b button { padding: 7px 16px; font-size: 13px; }
+  .dlg-i { margin-top: 10px; padding: 9px 12px !important; border-radius: 10px !important; }
+  .toast.danger .dlg-ok { background: #e5352b; color: #fff; }
+  .toast.danger .dlg-ok:hover:not(:disabled) { background: #ff4a3f; }

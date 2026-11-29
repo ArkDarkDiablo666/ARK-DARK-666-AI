@@ -1,0 +1,22 @@
+/* Tính năng mới: ô chọn đồng bộ màu tab, review code, nhãn model mới, ghi chú tham khảo web. */
+
+/* Mọi checkbox/radio theo màu của tab đang mở (--accent đổi theo data-mode) */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+.chk { display: flex; gap: 10px; align-items: center; font-weight: 500; margin: 12px 0 0; cursor: pointer; }
+.chk input { width: auto; margin: 0; }
+
+#uiResearchNote a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+.newbadge { margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .02em; vertical-align: 1px; }
+
+.review { margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.review > summary { padding: 10px 14px; cursor: pointer; font-weight: 600; border-left: 3px solid var(--accent); }
+.review > div { padding: 4px 16px 14px; font-size: 13px; line-height: 1.55; }
+.review h4 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.review ul { margin: 0; padding-left: 18px; }
+.review li { margin: 4px 0; }
+.review code { font-size: 12px; background: var(--raise); padding: 1px 6px; border-radius: 6px; }
+.rv-sev { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+.rv-high { background: #e11d2e; color: #fff; }
+.rv-medium { background: #f59e0b; color: #1a1200; }
+.rv-low { background: var(--raise); color: var(--muted); }

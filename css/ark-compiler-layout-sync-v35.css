@@ -1,0 +1,124 @@
+/* ARK_COMPILER_UI_SYNC_V35_20261121
+   Scope all changes to Admin's standalone compiler only. */
+#v-quick-code{min-width:0;max-width:100%;overflow:clip;}
+#v-quick-code #arkQuickCodeHostV5,#v-quick-code #arkUsRunner,#v-quick-code #arkNotebookV2{min-width:0;max-width:100%;width:100%;}
+#v-quick-code #arkNotebookV2{font:12px/1.55 "Be Vietnam Pro",system-ui,sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar,.nb-foot,.nb-exitbar){background:var(--surface);border-color:var(--line);color:var(--ink);}
+#v-quick-code #arkNotebookV2 :is(button,input,select,textarea){font-family:"Be Vietnam Pro",system-ui,sans-serif;}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar,.nb-exitbar) button,
+#v-quick-code #arkNotebookV2 #ark20Modes button,
+#v-quick-code #arkInlineHostV14 button {box-sizing:border-box;min-height:33px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:600 11.5px/1.4 "Be Vietnam Pro",system-ui,sans-serif;transition:border-color .15s,background .15s;}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar,.nb-exitbar) button:hover:not(:disabled),
+#v-quick-code #arkNotebookV2 #ark20Modes button:hover:not(:disabled),
+#v-quick-code #arkInlineHostV14 button:hover:not(:disabled){border-color:var(--accent);background:var(--raise);}
+#v-quick-code #arkNotebookV2 .nb-primary,
+#v-quick-code #arkNotebookV2 #ark20Modes button.active {background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);}
+#v-quick-code #arkNotebookV2 .nb-primary:hover:not(:disabled){background:var(--accent-hover,var(--accent));color:#fff;}
+#v-quick-code #arkNotebookV2 #ark20Modes{background:var(--raise);color:var(--ink);border-color:var(--line);}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-main{min-width:0;height:clamp(470px,calc(100dvh - 300px),900px)!important;max-height:900px!important;min-height:0!important;display:flex!important;overflow:hidden!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-explorer{min-height:0!important;max-height:100%!important;overflow:auto!important;flex-shrink:0!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-workbench{min-height:0!important;min-width:0!important;flex:1 1 auto!important;overflow:hidden!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes{min-height:0!important;max-height:100%!important;overflow:hidden!important;display:grid!important;gap:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,var(--ark35-code-fr,60fr)) 8px minmax(0,var(--ark35-result-fr,40fr))!important;background:var(--field);}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes>.nb-editor-host{grid-column:1;grid-row:1;min-height:0!important;min-width:0!important;height:100%!important;max-height:100%!important;resize:none!important;overflow:hidden!important;border:0;border-bottom:1px solid var(--line);}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes>.nb-results{grid-column:1;grid-row:3;min-height:0!important;min-width:0!important;height:100%!important;max-height:100%!important;flex:none!important;overflow:hidden!important;border:0;background:var(--surface);}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .ark35-splitter{grid-column:1;grid-row:2;min-height:8px;min-width:0;display:block;position:relative;z-index:1;cursor:row-resize;touch-action:none;background:var(--raise);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+#v-quick-code #arkNotebookV2.ark20-ide .ark35-splitter::after{content:"";position:absolute;top:3px;left:calc(50% - 20px);height:2px;width:40px;border-radius:4px;background:var(--accent);opacity:.75;}
+#v-quick-code #arkNotebookV2.ark20-ide .ark35-splitter:hover,#v-quick-code #arkNotebookV2.ark20-ide .ark35-splitter:focus-visible{background:color-mix(in srgb,var(--accent) 15%,var(--raise));outline:2px solid var(--accent);outline-offset:-2px;}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-editor-host #nbCode,
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-editor-host .CodeMirror{height:100%!important;min-height:0!important;max-height:100%!important;width:100%!important;overflow:hidden!important;box-sizing:border-box!important;resize:none!important;background:var(--field);color:var(--ink);}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .CodeMirror-scroll{height:100%!important;min-height:0!important;max-height:100%!important;overflow:auto!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-results :is(#nbOutput,#nbPreview,#nbV11Media):not([hidden]){display:block!important;flex:1 1 auto!important;min-height:0!important;max-height:100%!important;height:100%!important;overflow:auto!important;resize:none!important;}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbOutput{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:var(--field);}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes .nb-results #nbOutput.error{color:var(--bad);}
+#v-quick-code #arkNotebookV2.ark20-ide .nb-results-head{background:var(--raise);color:var(--muted);border-bottom:1px solid var(--line);flex:0 0 auto;}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes{grid-template-columns:minmax(0,var(--ark35-code-fr,60fr)) 8px minmax(0,var(--ark35-result-fr,40fr))!important;grid-template-rows:minmax(0,1fr)!important;}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-editor-host{grid-column:1;grid-row:1;border-bottom:0;border-right:1px solid var(--line);}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-results{grid-column:3;grid-row:1;}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark35-splitter{grid-column:2;grid-row:1;cursor:col-resize;border-top:0;border-bottom:0;border-left:1px solid var(--line);border-right:1px solid var(--line);}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark35-splitter::after{top:calc(50% - 20px);left:3px;width:2px;height:40px;}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes>.nb-editor-host,#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark35-splitter{display:none!important;}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="preview"] .ark20-panes>.nb-results{grid-column:1;grid-row:1;}
+/* Fullscreen result is intentionally allowed and stays above the grid. */
+#v-quick-code #arkNotebookV2.ark20-ide .nb-results.ark-v13-result-max{position:fixed!important;inset:14px!important;width:calc(100vw - 28px)!important;height:calc(100dvh - 28px)!important;max-height:calc(100dvh - 28px)!important;z-index:9900!important;}
+/* Critical cascade fix: V20's display:flex!important must NEVER win while V14 compiler is open. */
+#v-quick-code #arkNotebookV2.ark-v14-compiler-open.ark20-ide .nb-main,
+#v-quick-code #arkNotebookV2.ark-v14-compiler-open .nb-main{display:none!important;visibility:hidden!important;}
+#v-quick-code #arkNotebookV2.ark-v14-compiler-open :is(.nb-toolbar,.nb-exitbar){display:none!important;}
+#v-quick-code #arkNotebookV2.ark-v14-compiler-open #arkInlineHostV14:not([hidden]){display:block!important;min-width:0;margin:0!important;}
+#v-quick-code #arkNotebookV2 #arkInlineHostV14[hidden]{display:none!important;}
+#v-quick-code #arkInlineHostV14 .ark-v14-inline-bar{background:var(--raise);color:var(--ink);border-color:var(--line);font-family:"Be Vietnam Pro",system-ui,sans-serif;}
+#v-quick-code #arkInlineFrameV14{box-sizing:border-box;display:block;width:100%;height:clamp(520px,calc(100dvh - 215px),1100px);min-height:520px;max-height:none;border:1px solid var(--line);background:var(--field);}
+#v-quick-code #arkNotebookV2 .nb-foot{min-height:0!important;max-height:none!important;overflow:visible!important;}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar,.nb-exitbar) :is(select,input){background:var(--field);border-color:var(--line);color:var(--ink);}
+#v-quick-code #arkNotebookV2 :is(.nb-toolbar,.nb-docbar,.nb-exitbar) :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media(max-width:1050px){
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-main{height:auto!important;max-height:none!important;min-height:0!important;flex-direction:column!important;overflow:visible!important;}
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-explorer{flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:240px!important;border-right:0;border-bottom:1px solid var(--line);}
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-workbench{height:clamp(500px,70dvh,850px)!important;min-height:500px!important;max-height:none!important;flex:none!important;}
+ #v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,var(--ark35-code-fr,60fr)) 8px minmax(0,var(--ark35-result-fr,40fr))!important;}
+ #v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-editor-host{grid-column:1;grid-row:1;border-right:0;border-bottom:1px solid var(--line);}
+ #v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark20-panes>.nb-results{grid-column:1;grid-row:3;}
+ #v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark35-splitter{grid-column:1;grid-row:2;cursor:row-resize;}
+ #v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark35-splitter::after{top:3px;left:calc(50% - 20px);height:2px;width:40px;}
+ #v-quick-code #arkInlineFrameV14{height:clamp(520px,75dvh,1100px);}
+}
+@media(max-width:620px){
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-workbench{height:clamp(470px,70dvh,780px)!important;min-height:470px!important;}
+ #v-quick-code #arkNotebookV2 #ark20Modes{flex-wrap:wrap;}
+ #v-quick-code #arkInlineFrameV14{height:75dvh;min-height:450px;}
+}
+
+/* ARK_COMPILER_CODEMIRROR_POSITION_V36
+   CodeMirror.fromTextArea() hides #nbCode, but Notebook V20 forces it to
+   display:block!important. Keep the fallback textarea ONLY when CodeMirror
+   has not loaded. Otherwise it occupies 100% height above the real editor. */
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes > .nb-editor-host:has(> .CodeMirror) > textarea#nbCode{
+ display:none!important;height:0!important;min-height:0!important;max-height:0!important;
+ width:0!important;padding:0!important;margin:0!important;border:0!important;
+ flex:0 0 0!important;visibility:hidden!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide .ark20-panes > .nb-editor-host > .CodeMirror{
+ flex:1 1 auto!important;min-height:0!important;max-height:100%!important;
+ align-self:stretch!important;
+}
+
+/* ARK_COMPILER_OUTPUT_RESIZE_V38: result can almost fill the workspace. */
+/* A standalone Admin workspace must not shrink a fixed-height nb-main to the
+   auto-sized parent height (the cause of a very short result pane). */
+@media (min-width:1051px) {
+ #v-quick-code #arkNotebookV2.ark20-ide {height:auto!important;min-height:0!important;}
+ #v-quick-code #arkNotebookV2.ark20-ide .nb-main {
+   flex:0 0 auto!important;height:clamp(580px,calc(100dvh - 265px),1300px)!important;
+   max-height:none!important;min-height:0!important;
+ }
+}
+
+#v-quick-code #arkNotebookV2.ark20-ide .ark35-splitter {
+  min-height:9px!important; user-select:none; touch-action:none;
+}
+#v-quick-code #arkNotebookV2.ark20-ide[data-ark20-layout="split"] .ark35-splitter {
+  min-width:9px!important; min-height:0!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide #ark38OutputOnly {
+  border:1px solid var(--line);background:var(--field);color:var(--ink);
+  font:600 11.5px/1.4 'Be Vietnam Pro',system-ui,sans-serif;
+}
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only #ark38OutputOnly {
+  border-color:var(--accent);background:var(--accent);color:var(--on-accent,#fff);
+}
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes,
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only[data-ark20-layout="split"] .ark20-panes {
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes>.nb-editor-host,
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes>.ark35-splitter {
+  display:none!important;
+}
+#v-quick-code #arkNotebookV2.ark20-ide.ark38-output-only .ark20-panes>.nb-results {
+  grid-column:1!important;grid-row:1!important;
+  min-height:0!important;max-height:100%!important;height:100%!important;
+  border:0!important;
+}
+

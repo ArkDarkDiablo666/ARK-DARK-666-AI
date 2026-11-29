@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'none'; img-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+<title>ARK Quick sandbox</title><link rel="stylesheet" href="/css/ark-unlimited-display-v21.css?v=21">
+</head><body><script>
+'use strict';
+const PYODIDE_URL='https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+let current=null;
+const JS_WORKER=`self.onmessage=async e=>{const {id,code,stdin,check}=e.data;const lines=[];const capture={};for(const k of ['log','info','warn','error','debug'])capture[k]=(...v)=>{if(lines.length<300)lines.push(v.map(x=>{try{return typeof x==='object'?JSON.stringify(x):String(x)}catch{return '[Unserializable]'}}).join(' '));};try{const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;if(check)new AsyncFunction('console','stdin',code);else await new AsyncFunction('console','stdin',code)(capture,stdin);postMessage({id,step:'done',text:lines.join('\\n')|| (check?'Cú pháp JavaScript hợp lệ.':'(Không có đầu ra)'),error:false});}catch(err){postMessage({id,step:'done',text:String(err.stack||err.message||err),error:true});}};`;
+const PY_WORKER=`let py=null;self.onmessage=async e=>{const {id,code,stdin,check}=e.data;try{if(!py){postMessage({id,step:'loading',text:'Đang tải Python WebAssembly…'});importScripts('${PYODIDE_URL}pyodide.js');py=await loadPyodide({indexURL:'${PYODIDE_URL}'});}let lines=[];py.setStdout({batched:s=>{if(lines.length<300)lines.push(s)}});py.setStderr({batched:s=>{if(lines.length<300)lines.push(s)}});const inputs=String(stdin||'').split('\\n');let inputAt=0;py.setStdin({stdin:()=>inputAt<inputs.length?inputs[inputAt++]:null});if(check){const a=JSON.stringify(code);await py.runPythonAsync('import ast;ast.parse('+a+')');}else await py.runPythonAsync(code);postMessage({id,step:'done',text:lines.join('\\n')|| (check?'Cú pháp Python hợp lệ.':'(Không có đầu ra)'),error:false});}catch(err){postMessage({id,step:'done',text:String(err.message||err),error:true});}};`;
+window.addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='ARK_QUICK_RUN_V1')return;
+  const {id,language,code,stdin,check}=e.data;
+  if(typeof code!=='string'||code.length>40000||!['javascript','python'].includes(language))return;
+  if(current)current.terminate();
+  try{
+    const blob=new Blob([language==='javascript'?JS_WORKER:PY_WORKER],{type:'text/javascript'}),u=URL.createObjectURL(blob);
+    const w=new Worker(u);URL.revokeObjectURL(u);current=w;
+    const limit=setTimeout(()=>{w.terminate();if(current===w){current=null;parent.postMessage({type:'ARK_QUICK_RESULT_V1',id,step:'done',text:'Quá thời gian thực thi.',error:true},'*');}},language==='python'?60000:7000);
+    w.onmessage=x=>{const d=x.data;if(d.id!==id)return;parent.postMessage({type:'ARK_QUICK_RESULT_V1',...d},'*');if(d.step==='done'){clearTimeout(limit);w.terminate();if(current===w)current=null;}};
+    w.onerror=err=>{clearTimeout(limit);w.terminate();current=null;parent.postMessage({type:'ARK_QUICK_RESULT_V1',id,step:'done',text:String(err.message||'Lỗi Worker'),error:true},'*');};
+    w.postMessage({id,code,stdin,check});
+  }catch(err){parent.postMessage({type:'ARK_QUICK_RESULT_V1',id,step:'done',text:String(err),error:true},'*');}
+});
+</script><script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
+</body></html>

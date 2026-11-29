@@ -1,0 +1,29 @@
+/* ARK_COMPLETION_UI_V1 scoped controls; uses existing ARK dark palette. */
+#arkCompletionV1{--ark-cl-bg:var(--raise,#17171b);--ark-cl-field:var(--field,#0b0b0d);--ark-cl-ink:var(--ink,#f8f8fa);--ark-cl-line:var(--line,#34343a);font:500 12px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ark-cl-ink)}
+#arkCompletionV1 [hidden]{display:none!important}
+#arkCompletionV1 button{cursor:pointer;border:1px solid var(--ark-cl-line);background:var(--ark-cl-field);color:var(--ark-cl-ink);border-radius:9px;padding:9px 12px;font:inherit}
+#arkCompletionV1 button:disabled{opacity:.48;cursor:not-allowed}
+#arkCompletionV1 button:focus-visible,#arkCompletionV1 input:focus-visible,#arkCompletionV1 textarea:focus-visible,#arkCompletionV1 select:focus-visible{outline:2px solid #e11d2e;outline-offset:2px}
+#arkCompletionV1 .ark-cl-fab{position:fixed;right:24px;bottom:24px;z-index:8500;background:#e11d2e;color:#fff;border:1px solid #ef3044;border-radius:999px;padding:11px 16px;box-shadow:0 8px 24px #0008;font-weight:750}
+#arkCompletionV1 .ark-cl-panel{position:fixed;right:20px;bottom:78px;z-index:8501;width:min(560px,calc(100vw - 30px));max-height:min(82dvh,750px);overflow:auto;padding:18px;border:1px solid var(--ark-cl-line);border-top:3px solid #e11d2e;border-radius:15px;background:var(--ark-cl-bg);box-shadow:0 14px 55px #000b;scrollbar-width:thin;scrollbar-color:#cf2339 transparent}
+#arkCompletionV1 .ark-cl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+#arkCompletionV1 .ark-cl-head strong{font-size:17px}#arkCompletionV1 .ark-cl-head p,#arkCompletionV1 small{color:var(--muted,#a4a4ab);font-size:11px}
+#arkCompletionV1 .ark-cl-head button{font-size:19px;padding:3px 10px}
+#arkCompletionV1 .ark-cl-form,#arkCompletionV1 .ark-cl-review{display:grid;gap:9px}
+#arkCompletionV1 label{display:grid;gap:5px;color:var(--muted,#c1bec2)}
+#arkCompletionV1 input,#arkCompletionV1 select,#arkCompletionV1 textarea{box-sizing:border-box;width:100%;background:var(--ark-cl-field);color:var(--ark-cl-ink);border:1px solid var(--ark-cl-line);border-radius:9px;padding:9px;font:inherit}
+#arkCompletionV1 textarea{resize:vertical;min-height:55px}
+#arkCompletionV1 .ark-cl-inline{display:grid;grid-template-columns:110px 1fr;gap:12px}
+#arkCompletionV1 .ark-cl-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#arkCompletionV1 .ark-cl-primary{background:#e11d2e;color:#fff;border-color:#e11d2e;font-weight:750}
+#arkCompletionV1 .ark-cl-status{background:var(--ark-cl-field);border:1px solid var(--ark-cl-line);border-radius:11px;padding:12px;display:grid;gap:7px}
+#arkCompletionV1 .ark-cl-status strong{font-size:14px}
+#arkCompletionV1 .ark-cl-status p{margin:0;color:var(--muted,#b5b5bd);overflow-wrap:anywhere}
+#arkCompletionV1 .ark-cl-track{height:7px;background:#303036;border-radius:999px;overflow:hidden}
+#arkCompletionV1 #arkClBar{height:100%;width:0;background:linear-gradient(90deg,#e11d2e,#fb6877);transition:width .2s}
+#arkCompletionV1 .ark-cl-more{margin:12px 0}#arkCompletionV1 .ark-cl-more summary{cursor:pointer;font-weight:700}
+#arkCompletionV1 pre{white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto;padding:10px;background:#0a0a0c;border-radius:10px;font:11px/1.6 Consolas,monospace;color:#ddd}
+#arkCompletionV1 .ark-cl-historyrow{border-top:1px solid var(--ark-cl-line);padding:7px 0;font-size:11px;overflow-wrap:anywhere}
+#arkCompletionV1 .ark-cl-job{width:100%;margin:3px 0;text-align:left}
+@media(max-width:640px){#arkCompletionV1 .ark-cl-panel{right:10px;bottom:63px;width:calc(100vw - 20px);max-height:84dvh}#arkCompletionV1 .ark-cl-fab{right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){#arkCompletionV1 *{animation:none!important;transition:none!important}}
