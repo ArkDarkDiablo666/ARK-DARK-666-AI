@@ -2,8 +2,9 @@
 <!-- ARK_STUDIO_DOWNLOADS_V2_20261115 -->
 <!-- ARK_ECC_STUDIO_V1_20261115 -->
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-ark-ui-sync-v57="1">
 <head>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script id="ark-v3-scoped-fetch">(()=>{const native=window.fetch.bind(window);const allowed=new Set(['/api/ark-memory','/api/quiz-v2','/api/admin/quiz-v2']);Object.defineProperty(window,'ARKV3Request',{value:(url,init={})=>{const u=new URL(url,location.href);if(u.origin!==location.origin||!allowed.has(u.pathname))throw Error('Invalid ARK request');return native(u.href,{...init,credentials:'same-origin',cache:'no-store'});},configurable:false,writable:false});})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1304,14 +1305,41 @@ html body .ark53-nav {
 
 </style>
 
-<!-- ARK_QUIZ_ADMIN_HEAD_V2 -->
-<link rel="stylesheet" href="css/ark-quiz-admin.css?v=7-ui-sync">
-<!-- /ARK_QUIZ_ADMIN_HEAD_V2 -->
+
+
+
 
 
 <link rel="stylesheet" href="/css/ark-bundle-v11.css?v=12">
 <script defer src="/js/ark-bundle-v11.js?v=12"></script>
 <script defer src="/js/ark-cleanup-v11.js?v=12"></script>
+
+<!-- ARK_ADMIN_SUITE_FIX_20261201 -->
+<style>
+#v-user-suite:not([hidden]){width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+#v-user-suite .ark-us-title{margin-bottom:8px!important}
+#v-user-suite #arkUsTabs{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-bottom:8px!important}
+#v-user-suite .ark-us-box{width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;box-sizing:border-box!important}
+#v-user-suite #arkUsFrame:not([hidden]){display:block!important;width:100%!important;max-width:none!important;min-width:0!important;height:var(--ark-suite-height,75vh)!important;min-height:0!important;max-height:none!important;border:0!important;box-sizing:border-box!important;background:var(--bg,#101010)!important}
+#v-user-suite #arkUsFrame[hidden]{display:none!important}
+</style>
+
+<link rel="stylesheet" href="/css/ark-ui-sync-v57.css?v=20261201-v57" data-ark-ui-sync-v57="css">
+<script src="/js/ark-perf-v58.js?v=58" defer></script>
+
+<style id="ark-workspace-visibility-v61">
+/* Compiler panel must never leak into a different Admin view even if a legacy stylesheet forces display. */
+html:not([data-ark-compiler-v61]) body #app #v-quick-code,
+html body #app #v-quick-code[hidden]{display:none!important;}
+html body #app[hidden] #v-quick-code{display:none!important;}
+</style>
+<link rel="stylesheet" href="/css/ark-skill-market-v63.css?v=63">
+<link rel="stylesheet" href="/css/ark-file-export-v64.css?v=64" data-ark-export="v64">
+<link rel="stylesheet" href="/css/ark-admin-workspace-v66.css?v=66">
+
+<!-- ARK_UI_REPAIR_V71 -->
+<link rel="stylesheet" href="/css/ark-ui-v71.css?v=71">
+<script defer src="/js/ark-ui-v71.js?v=71"></script>
 </head>
 <body>
 <header class="top">
@@ -1321,7 +1349,8 @@ html body .ark53-nav {
   </div>
   <div class="who acct-slot" id="who"></div>
   <div class="hdr-tools">
-  <button type="button" id="arkFileToolsOpen" aria-label="Mở công cụ nén và chuyển đổi tệp" style="height:40px !important;min-height:40px !important;max-height:40px !important;min-width:128px !important;padding:0 15px !important;font-size:14px !important;line-height:1.2 !important;box-sizing:border-box !important"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 4h8v3M7 12h10M7 16h7"/></svg> <span>Công cụ tệp</span></button>
+  <!-- ARK_UNIVERSAL_WORKSPACE_V65 -->
+<button type="button" id="arkFileToolsOpen" aria-label="Mở công cụ nén và chuyển đổi tệp" style="height:40px !important;min-height:40px !important;max-height:40px !important;min-width:128px !important;padding:0 15px !important;font-size:14px !important;line-height:1.2 !important;box-sizing:border-box !important"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 4h8v3M7 12h10M7 16h7"/></svg> <span>Công cụ tệp</span></button>
 <button id="theme" class="icon-btn" type="button" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng/tối">
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
   </button></div>
@@ -1335,9 +1364,8 @@ html body .ark53-nav {
       <button type="button" data-v="analysis"><svg class="ark-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg> Phân tích &amp; Cải tiến hệ thống</button>
     <button type="button" data-v="user-suite"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-7l1-7z"/></svg> Chức năng người dùng</button>
   
-    <button type="button" data-v="quick-code" aria-label="Biên dịch và Notebook"><svg class="ark-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg> Biên dịch</button><!-- ARK_QUIZ_ADMIN_NAV_V2 -->
-<button type="button" data-v="ark-quiz-admin" id="arkQuizAdminTab" hidden><svg class="ark-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v13h16V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 13l2 2 5-5M8 18h8"/></svg> Quản lý Quiz</button>
-<!-- /ARK_QUIZ_ADMIN_NAV_V2 -->
+    <button type="button" data-v="quick-code" aria-label="Biên dịch và Notebook"><svg class="ark-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg> Biên dịch</button>
+<button type="button" data-v="workspace-v66" aria-label="Workspace AI"><svg class="ark-nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18"/></svg> Workspace</button>
 </nav>
 </header>
 
@@ -1353,9 +1381,10 @@ html body .ark53-nav {
 </section>
 
 <main id="app" hidden>
-<!-- ARK_QUIZ_ADMIN_PANEL_V2 -->
-<section id="v-ark-quiz-admin" hidden></section>
-<!-- /ARK_QUIZ_ADMIN_PANEL_V2 -->
+<!-- ARK_CLOUD_WORKSPACE_V66 -->
+<section id="v-workspace-v66" hidden><iframe id="ark66WorkspaceFrame" title="ARK AI · Workspace" allow="microphone 'self'; autoplay 'self'; display-capture 'self'" referrerpolicy="same-origin"></iframe></section>
+
+
 
   <div class="toolbar">
     <div class="pill" id="range">
@@ -1956,6 +1985,28 @@ html body .ark53-nav {
 
   <section id="v-studio" hidden>
  <div class="arkst-head ark-admin-page-heading"><div><h2>ARK AI · Agent GitHub &amp; Đóng gói ứng dụng</h2><p class="arkst-desc">Chỉ Admin: phân tích repo GitHub public, AI đề xuất source/script nâng cấp; phân tích ZIP/APK/EXE bằng REA cục bộ; chuyển mã Web sẵn có sang Web/PWA hoặc project Desktop/Android. Không tự triển khai hay chạy mã repo khi chưa duyệt.</p></div></div>
+<!-- ARK_MARKETPLACE_V63 -->
+<div id="arkMarketV63" class="arkst-box ark63-market" aria-labelledby="ark63Title">
+ <div class="ark63-top"><div><h2 id="ark63Title">Research GitHub &amp; Skill Marketplace</h2><p>Tìm mã nguồn công khai, nghiên cứu theo yêu cầu, quản lý kỹ năng và chuyển sang luồng tạo script nâng cấp hiện tại.</p></div><span class="ark63-tag">V63</span></div>
+ <div class="ark63-nav" role="group" aria-label="Công cụ research"><button type="button" data-ark63-view="research" aria-pressed="true">Research repository</button><button type="button" data-ark63-view="market" aria-pressed="false">Skill Marketplace</button><button type="button" data-ark63-view="versions" aria-pressed="false">Phiên bản Skill</button><button type="button" data-ark63-view="metrics" aria-pressed="false">Hiệu suất &amp; token</button></div>
+ <p id="ark63Status" class="arkst-status" role="status" aria-live="polite">Sẵn sàng. Không có request tìm kiếm tự động khi mở tab.</p>
+ <div data-ark63-panel="research">
+  <label for="ark63Requirement">Yêu cầu nghiên cứu / nâng cấp</label><textarea id="ark63Requirement" rows="3" placeholder="Ví dụ: tìm repository giúp tối ưu Cloudflare D1, giảm độ trễ admin, giữ nguyên API và giao diện."></textarea>
+  <label for="ark63Query">Từ khóa công khai gửi lên GitHub (không nhập mã nguồn, token hoặc dữ liệu nội bộ)</label><input id="ark63Query" maxlength="160" placeholder="Ví dụ: cloudflare d1 performance">
+  <div class="ark63-actions"><button type="button" id="ark63Suggest">Gợi ý từ khóa</button><button type="button" class="arkst-primary" id="ark63Research">Tìm repository</button><button type="button" id="ark63Report" disabled>Tải báo cáo .md</button></div>
+  <div id="ark63RepoResults" class="ark63-results"></div>
+  <div class="ark63-actions"><button type="button" id="ark63Use" disabled>Chuyển vào đầu vào nâng cấp</button><button type="button" id="ark63Read" disabled>Đọc repo đã chọn</button><button type="button" class="arkst-primary" id="ark63Propose" disabled>Tạo script Python nâng cấp</button><button type="button" id="ark63Download" disabled>Tải script .py</button></div><p class="ark63-note">Đọc repo và tạo script dùng Agent, xác nhận quyền sử dụng và nút xuất file sẵn có. Script đề xuất không tự chạy hoặc deploy.</p>
+ </div>
+ <div data-ark63-panel="market" hidden>
+  <label for="ark63SkillQuery">Từ khóa Skill (trống = danh mục đề xuất V62)</label><input id="ark63SkillQuery" maxlength="160" placeholder="Ví dụ: frontend, code review, cloudflare"><div class="ark63-actions"><button type="button" class="arkst-primary" id="ark63SearchSkills">Tìm Skill GitHub</button></div><div id="ark63SkillResults" class="ark63-results"></div>
+  <label for="ark63ScanRepo">Repository công khai cần quét</label><input id="ark63ScanRepo" placeholder="owner/repository"><div class="ark63-actions"><button type="button" id="ark63Scan">Quét SKILL.md</button></div><label for="ark63Paths">File skill</label><select id="ark63Paths"><option value="">Chưa quét repository</option></select><div class="ark63-actions"><button type="button" id="ark63Preview" disabled>Đọc nội dung &amp; kiểm tra</button></div>
+ </div>
+ <div data-ark63-panel="versions" hidden><div class="ark63-actions"><button type="button" id="ark63List">Tải danh sách phiên bản</button></div><div id="ark63Versions" class="ark63-results"></div><p class="ark63-note">Mỗi commit là một phiên bản riêng. Kích hoạt một phiên bản sẽ tắt phiên bản cùng repo và đường dẫn; các skill khác không bị thay đổi.</p></div>
+ <div id="ark63PreviewBox" hidden><h3>Kiểm duyệt nội dung Skill</h3><p id="ark63PreviewMeta" class="ark63-note"></p><ul id="ark63Flags"></ul><pre id="ark63Content" tabindex="0"></pre><p class="ark63-note">Kiểm tra tự động chỉ là dấu hiệu rủi ro, không phải chứng nhận an toàn. Không nhập script, tài sản, tệp thực thi hoặc tài liệu phụ thuộc.</p><div class="ark63-scopes" id="ark63Scopes"><label><input type="checkbox" value="chat">Chat</label><label><input type="checkbox" value="code">Code / Review</label><label><input type="checkbox" value="ui">UI</label><label><input type="checkbox" value="image">Ảnh</label><label><input type="checkbox" value="video">Video</label><label><input type="checkbox" value="film">Phim</label></div><label class="ark63-check"><input id="ark63Reviewed" type="checkbox"> Tôi đã xem toàn bộ nội dung, hiểu các cảnh báo và giới hạn quyền.</label><label class="ark63-check"><input id="ark63Rights" type="checkbox"> Tôi đã kiểm tra giấy phép và có quyền sử dụng nội dung.</label><div class="ark63-actions"><button type="button" id="ark63Import">Nhập bản tắt vào D1</button><button type="button" class="arkst-primary" id="ark63Activate" disabled>Kích hoạt phiên bản</button><button type="button" id="ark63ClosePreview">Đóng xem trước</button></div></div>
+ <div data-ark63-panel="metrics" hidden><p class="ark63-note">Số liệu thật của /api/generate trong 7 ngày, phân theo tác vụ, model và trạng thái Auto Skill. Không tự gọi model để benchmark. So sánh on/off cần cùng tác vụ, model và mẫu đủ lớn.</p><div class="ark63-actions"><button type="button" id="ark63Metrics">Tải thống kê</button><button type="button" id="ark63MetricsExport" disabled>Tải CSV</button></div><div id="ark63MetricsResults" class="ark63-table-wrap"></div></div>
+</div>
+<!-- /ARK_MARKETPLACE_V63 -->
+
  <div class="arkst-grid">
   <div class="arkst-box">
    <h2>Đầu vào</h2>
@@ -1973,6 +2024,19 @@ html body .ark53-nav {
   </div>
   <div class="arkst-box"><h2>Kết quả &amp; bản thảo nâng cấp</h2><p id="arkStStatus" class="arkst-status">Đăng nhập Admin để bắt đầu.</p><pre id="arkStDetail" class="arkst-result">Đọc repo, yêu cầu AI tạo script hoặc tải file để phân tích. Các bản thảo do AI tạo là nguồn tham khảo, chưa được chạy hoặc kiểm chứng trên repo của bạn.</pre><div class="arkst-flex" style="margin-top:12px"><button id="arkStCopy">Sao chép nội dung</button><button id="arkStDownloadPy" disabled>Tải script .py đề xuất</button><button type="button" id="arkStProposalZip" class="ghost" disabled>Tải ZIP bản đề xuất</button></div></div>
  </div>
+
+<div id="arkFixV71" class="arkst-box" aria-labelledby="ark71Title">
+<h2 id="ark71Title">AI phân tích lỗi &amp; tạo bản vá</h2>
+<p class="arkst-note">Nhận ảnh lỗi, yêu cầu tự nhiên và mã nguồn. Đối chiếu từng đoạn sửa rồi xuất script Python; không tự chạy hoặc deploy. Chỉ gửi dữ liệu sau xác nhận.</p>
+<label>Yêu cầu<textarea id="ark71Goal" rows="4" placeholder="Ví dụ: Toast xác nhận chưa đồng bộ, kiểm tra các file và sửa đúng nguyên nhân."></textarea></label>
+<div class="ark71-grid"><label>Ảnh lỗi<input id="ark71Image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><img id="ark71Preview" alt="Ảnh lỗi" hidden></label><div><label>Chọn file mã nguồn<input id="ark71Source" type="file" multiple></label><label>Hoặc thư mục dự án<input id="ark71Folder" type="file" webkitdirectory multiple></label><small>Không chọn file bí mật, .env, khóa, dữ liệu người dùng. Lọc tự động không bảo đảm loại hết bí mật.</small></div></div>
+<div class="ark71-actions"><button type="button" id="ark71Snapshot">Dùng bản chụp Self-Review</button><button type="button" id="ark71Suggest">Gợi ý file liên quan</button><span id="ark71Selection">Chưa có file</span></div>
+<label>Lọc danh sách file<input id="ark71FileFilter" type="search" placeholder="Tên file hoặc đường dẫn"></label>
+<div id="ark71Files" style="max-height:220px;overflow:auto"></div>
+<div class="ark71-grid"><label>Model do bạn chọn<select id="ark71Model"><option value="">Chọn model</option></select></label><div class="ark71-actions"><button type="button" id="ark71Models">Tải danh sách model</button><button type="button" id="ark71Run" class="primary">Phân tích &amp; tạo bản vá</button></div></div>
+<p id="ark71Status" role="status" class="arkst-status">Chưa phân tích.</p><pre id="ark71Result" class="arkst-result"></pre>
+<div class="ark71-actions"><button type="button" id="ark71Report" disabled>Tải báo cáo</button><button type="button" id="ark71Download" disabled>Tải script Python đã đối chiếu</button></div>
+</div>
 
 <section id="arkDocumentPanelV44" class="ark44-doc-card">
   <h3>Tạo Word / Excel / PowerPoint / PDF</h3>
@@ -2111,7 +2175,7 @@ html body .ark53-nav {
 </section>
 </main>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- ARK_PERF_V58: Google SDK loaded on login only -->
 <script>
 (() => {
   const CID = "448151722978-3nugobnvs31ha8b3qhpupqq325eh8lpc.apps.googleusercontent.com";
@@ -2168,12 +2232,51 @@ html body .ark53-nav {
   }
 
   const netFetch = async (url, opts) => { try { return await fetch(url, opts); } catch { throw new Error("Không kết nối được máy chủ, kiểm tra mạng rồi thử lại."); } };
-  async function api(path) {
+
+  // ARK_ADMIN_PERF_V60: bounded, in-memory timings only; no payloads, tokens or emails.
+  let arkTabEpochV60 = 0;
+  const arkPerfSamplesV60 = [], arkPendingV60 = new Map();
+  const arkRecordV60 = (kind, name, start, extra={}) => {
+    arkPerfSamplesV60.push({kind,name,ms:Math.round(performance.now()-start),...extra});
+    if(arkPerfSamplesV60.length>100) arkPerfSamplesV60.shift();
+  };
+  function arkRouteV60(path) {
+    const u=new URL('/api/admin/'+path,location.origin);
+    const v=u.searchParams.get('view');
+    return u.pathname+(u.pathname.endsWith('/stats')&&['summary','users','rows','facets'].includes(v)?'?view='+v:'');
+  }
+  function arkResourcesV60(w) {
+    try {return w.performance.getEntriesByType('resource').map(e=>{
+      const u=new URL(e.name);let name=u.origin===location.origin?u.pathname:u.hostname;
+      if(u.pathname==='/api/admin/stats'&&['summary','users','rows','facets'].includes(u.searchParams.get('view')))name+='?view='+u.searchParams.get('view');
+      return {name,ms:Math.round(e.duration),ttfbMs:e.responseStart&&e.requestStart?Math.round(e.responseStart-e.requestStart):null,type:e.initiatorType};
+    }).sort((a,b)=>b.ms-a.ms).slice(0,15);}catch{return [];}
+  }
+  window.ARKAdminPerfV60=Object.freeze({
+    inspect(){const result={view,samples:arkPerfSamplesV60.slice(),slowResources:arkResourcesV60(window),frames:{}};
+      for(const id of ['arkUsFrame','arkConnectionsFrame']){const f=document.getElementById(id);if(f?.getAttribute('src')&&!f.hidden)result.frames[id]=arkResourcesV60(f.contentWindow);}
+      console.table(result.samples);console.table(result.slowResources);return result;},
+    clear(){arkPerfSamplesV60.length=0;}
+  });
+
+  async function arkOriginalApiV60(path) {
     const r = await netFetch("/api/admin/" + path, { headers: { "x-google-id": gid } });
     const data = await r.json().catch(() => ({}));
     if (r.status === 401 || r.status === 403) throw Object.assign(new Error(data.error || "Không có quyền"), { auth: true });
     if (!r.ok) throw new Error(data.error || (r.status === 405 ? "Máy chủ từ chối phương thức " + "GET" + " cho /api/admin/" + path.split("?")[0] + " (405). Route này chưa xử lý phương thức đó, cần thêm handler ở server." : "Lỗi " + r.status));
     return data;
+  }
+
+
+  // Only coalesce concurrent identical read-only statistics calls. Never cache a response after completion.
+  async function api(path) {
+    const route=arkRouteV60(path), start=performance.now();
+    const eligible=/^stats\?/.test(path) && /\bview=(?:summary|users|facets)(?:&|$)/.test(path);
+    const key=arkTabEpochV60+'|'+path;
+    if(eligible && arkPendingV60.has(key))return arkPendingV60.get(key);
+    const task=(async()=>{try{const data=await arkOriginalApiV60(path);arkRecordV60('api',route,start,{ok:true});return data;}catch(e){arkRecordV60('api',route,start,{ok:false});throw e;}})();
+    if(eligible)arkPendingV60.set(key,task);
+    try{return await task;}finally{if(arkPendingV60.get(key)===task)arkPendingV60.delete(key);}
   }
 
   async function apiSend(path, method, body) {
@@ -2234,25 +2337,27 @@ html body .ark53-nav {
   }
   let facetKey = "", facetWarned = false;
   let arkFacetSequence = 0;
+  let arkFacetAtV60=0;
   async function loadFacets(force) {
     if (view === "settings" || view === "agents") return;
     const r = rangeParams();
-    const key = view + "|" + (custom ? custom.from + "-" + custom.to : preset);
-    if (!force && key === facetKey) return;
+    const key = (view === "events" ? "logs" : "stats") + "|" + (custom ? custom.from + "-" + custom.to : preset);
+    if (!force && key === facetKey && Date.now()-arkFacetAtV60<30000) return;
+    const arkFacetEpochV60=arkTabEpochV60;
     const arkRequest = ++arkFacetSequence;
     const arkCurrentView = view;
     try {
       if (view === "events") {
         const d = await api("logs?" + qs({ facets: 1, from: r.from, to: r.to }));
-        if (arkRequest !== arkFacetSequence || view !== arkCurrentView) return;
+        if (arkRequest !== arkFacetSequence || view !== arkCurrentView || arkFacetEpochV60!==arkTabEpochV60) return;
         fillSelect("fKind", (d.kinds || []).map((k) => ({ v: k.kind, n: k.n })), []);
       } else {
         const d = await api("stats?" + qs({ view: "facets", from: r.from, to: r.to }));
-        if (arkRequest !== arkFacetSequence || view !== arkCurrentView) return;
+        if (arkRequest !== arkFacetSequence || view !== arkCurrentView || arkFacetEpochV60!==arkTabEpochV60) return;
         fillSelect("fTask", d.tasks || []); fillSelect("fModel", d.models || []);
       }
-      facetKey = key; facetWarned = false;
-    } catch (e) { if (arkRequest !== arkFacetSequence) return; if (e.auth) throw e; if (!facetWarned) { facetWarned = true; toast("Không tải được danh sách bộ lọc: " + e.message, "warn", 5000); } }
+      facetKey = key; arkFacetAtV60=Date.now(); facetWarned = false;
+    } catch (e) { if (arkRequest !== arkFacetSequence || arkFacetEpochV60!==arkTabEpochV60) return; if (e.auth) throw e; if (!facetWarned) { facetWarned = true; toast("Không tải được danh sách bộ lọc: " + e.message, "warn", 5000); } }
   }
   const fmtInput = (ms) => new Date(ms + 7 * 3600e3).toISOString().slice(0, 16);
   function updateRangeLabel() {
@@ -2530,6 +2635,7 @@ html body .ark53-nav {
   // ----- Tải dữ liệu từng tab -----
   let arkOverviewSequence = 0;
   async function loadOverview() {
+    const arkReadEpochV60=arkTabEpochV60;
     const arkRequest = ++arkOverviewSequence;
     const r = rangeParams();
     const rangeQ = qs({ from: r.from, to: r.to });
@@ -2541,6 +2647,7 @@ html body .ark53-nav {
     if (!d || !d.totals || typeof d.totals !== "object" || !u || !Array.isArray(u.rows)) {
       throw new Error("API thống kê trả dữ liệu không hợp lệ (totals/rows).");
     }
+    if(arkReadEpochV60!==arkTabEpochV60)return;
     const t = d.totals;
     const cache = Number(t.tcr) + Number(t.tcw);
     const tokens = Number(t.tin) + cache + Number(t.tout);
@@ -2587,9 +2694,11 @@ html body .ark53-nav {
 
   let usersData = [];
   async function loadUsers() {
+    const arkReadEpochV60=arkTabEpochV60;
     const r = rangeParams();
     const d = await api(`stats?view=users&${qs({ from: r.from, to: r.to, ...filterParams("users") })}`);
     if (!d || !Array.isArray(d.rows)) throw new Error("API người dùng thiếu mảng rows.");
+    if(arkReadEpochV60!==arkTabEpochV60)return;
     usersData = d.rows;
     renderUsers();
   }
@@ -2619,12 +2728,14 @@ html body .ark53-nav {
   const pagesOf = (total, size) => Math.max(1, Math.ceil(total / size));
 
   async function loadRows() {
+    const arkReadEpochV60=arkTabEpochV60;
     const r = rangeParams(), size = pageSize();
     const params = { from: r.from, to: r.to, limit: size, ...filterParams("rows") };
     const cur = rowsState.cursors[rowsState.idx];
     if (cur) params.before = cur;
     const d = await api(`stats?view=rows&${qs(params)}`);
     if (!d || !Array.isArray(d.rows)) throw new Error("API request thiếu mảng rows.");
+    if(arkReadEpochV60!==arkTabEpochV60)return;
     if (d.next) rowsState.cursors[rowsState.idx + 1] = d.next;
     const rows = d.rows.map((x) => ({
       cells: [
@@ -2646,12 +2757,14 @@ html body .ark53-nav {
   }
 
   async function loadEvents() {
+    const arkReadEpochV60=arkTabEpochV60;
     const r = rangeParams(), size = pageSize();
     const params = { from: r.from, to: r.to, limit: size, ...filterParams("events") };
     const cur = eventsState.cursors[eventsState.idx];
     if (cur) params.before = cur;
     const d = await api(`logs?${qs(params)}`);
     if (!d || !Array.isArray(d.rows)) throw new Error("API nhật ký thiếu mảng rows.");
+    if(arkReadEpochV60!==arkTabEpochV60)return;
     if (d.next) eventsState.cursors[eventsState.idx + 1] = d.next;
     const rows = d.rows.map((x) => ({ cells: [fmtT(x.ts), badge(x.kind, colorOf(x.kind)), x.actor || "", x.detail || ""], wrap: 3 }));
     fill($("tEvents"), ["Thời gian", "Loại", "Người thực hiện", "Chi tiết"], rows);
@@ -2676,7 +2789,9 @@ html body .ark53-nav {
   };
 
   async function loadSettings() {
+    const arkReadEpochV60=arkTabEpochV60;
     const d = await api("settings");
+    if(arkReadEpochV60!==arkTabEpochV60)return;
     const box = $("tabBoxes"); box.textContent = "";
     [["chat", "Chat"], ["image", "Ảnh"], ["video", "Video"], ["code", "Code"], ["film", "Phim"], ["connections", "Kết nối ứng dụng"]].forEach(([k, label]) => {
       const l = document.createElement("label"); l.className = "chk";
@@ -3453,22 +3568,26 @@ const BUILTIN_TOOLS = [
       const inp = el.querySelector(".dlg-i"), okb = el.querySelector(".dlg-ok"), cb = el.querySelector(".dlg-c"), xb = el.querySelector(".tx");
       okb.textContent = ok;
       if (input) { inp.hidden = false; inp.value = def; }
+      // ARK_V73_NATIVE_ASK_LIFECYCLE
+      let settled = false;
       const done = (v) => {
+        if (settled) return;
+        settled = true;
         document.removeEventListener("keydown", key, true);
         if (openAsk === el) openAsk = null;
-        el.classList.add("out"); setTimeout(() => el.remove(), 320);
+        el.remove();
         try { prev && prev.focus && prev.focus(); } catch {}
         resolve(v);
       };
       const yes = () => done(input ? inp.value : true), no = () => done(input ? null : false);
       const key = (e) => {
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); no(); }
-        else if (e.key === "Enter" && document.activeElement !== cb && document.activeElement !== xb) { e.preventDefault(); e.stopPropagation(); yes(); }
+        else if (e.key === "Enter" && (document.activeElement === okb || (input && document.activeElement === inp))) { e.preventDefault(); e.stopPropagation(); yes(); }
       };
       document.addEventListener("keydown", key, true);
       cb.addEventListener("click", no); xb.addEventListener("click", no); okb.addEventListener("click", yes);
       host.appendChild(el); openAsk = el;
-      (input ? inp : okb).focus(); if (input) inp.select();
+      (input ? inp : danger ? cb : okb).focus(); if (input) inp.select();
     });
   }
 
@@ -3483,20 +3602,33 @@ const BUILTIN_TOOLS = [
 
   
   function show(v) {
-    /* ARK_QUIZ_ADMIN_ROUTER_V2 */
-    const arkQuizPanelV2 = document.getElementById('v-ark-quiz-admin');
-    if (arkQuizPanelV2) arkQuizPanelV2.hidden = v !== 'ark-quiz-admin';
-    if (v === 'ark-quiz-admin') {
-      if (document.getElementById('app')?.hidden || !arkQuizPanelV2) return Promise.resolve(false);
+    // ARK_WORKSPACE_SKILLS_V61: every route owns its compiler visibility.
+    const arkCompilerV61 = document.getElementById('v-quick-code');
+    const arkCompilerActiveV61 = v === 'quick-code';
+    if (arkCompilerV61) arkCompilerV61.hidden = !arkCompilerActiveV61;
+    document.documentElement.toggleAttribute('data-ark-compiler-v61', arkCompilerActiveV61);
+
+    ++arkTabEpochV60;
+    const arkPaintStartV60=performance.now(), arkPaintTabV60=String(v);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>arkRecordV60('nextPaint',arkPaintTabV60,arkPaintStartV60)));
+    // ARK_CLOUD_WORKSPACE_V66: native Admin route, never opens a separate browser tab.
+    const ark66Panel = document.getElementById('v-workspace-v66');
+    if (ark66Panel) ark66Panel.hidden = v !== 'workspace-v66';
+    if (v === 'workspace-v66') {
+      if (document.getElementById('app')?.hidden || !ark66Panel) return Promise.resolve(false);
       view = v;
-      document.querySelectorAll('#tabs button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-      document.querySelectorAll('#app > section[id^="v-"]').forEach(e=>e.hidden=e!==arkQuizPanelV2);
-      document.querySelectorAll('#app > .toolbar').forEach(e=>e.hidden=true);
-      for(const id of ['filters','msg']) { const el=document.getElementById(id);if(el)el.hidden=true; }
-      window.ARKQuizAdminV2?.activate(typeof toast==='function'?toast:null);
+      document.querySelectorAll('#tabs button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      document.querySelectorAll('#app > section[id^="v-"]').forEach(e => e.hidden = e !== ark66Panel);
+      document.querySelectorAll('#app > .toolbar').forEach(e => e.hidden = true);
+      for (const id of ['filters','msg']) {const el=document.getElementById(id);if(el)el.hidden=true;}
+      document.documentElement.removeAttribute('data-ark-compiler-v61');
+      window.ARK66Admin?.switchView(v);
       return Promise.resolve(true);
     }
-    /* /ARK_QUIZ_ADMIN_ROUTER_V2 */
+    window.ARK66Admin?.switchView(v);
+
+
+    
 
     /* ARK Admin standalone quick-code router */
     if (v === 'quick-code') {
@@ -3831,28 +3963,36 @@ const BUILTIN_TOOLS = [
 
 
   async function run(force) {
-    // Self-Review có API và bộ điều khiển riêng.
-    if (view === "selfreview") {
-      return true;
-    }
-
-    $("msg").textContent = "Đang tải…";
+    // ARK_ADMIN_PERF_V60: data and filter lists have no dependency on each other.
+    const tab=view, epoch=++arkTabEpochV60, started=performance.now();
+    if(!['overview','users','rows','events','agents','settings'].includes(tab))return true;
+    $('msg').textContent='Đang tải…';
     try {
-      if (view !== "settings" && view !== "agents") updateRangeLabel();
-      await loadFacets(force);
-      if (view === "overview") await loadOverview();
-      else if (view === "users") await loadUsers();
-      else if (view === "rows") { rowsState = { idx: 0, cursors: [null] }; await loadRows(); }
-      else if (view === "events") { eventsState = { idx: 0, cursors: [null] }; await loadEvents(); }
-      else if (view === "agents") await loadAgentsAdmin();
-      else await loadSettings();
+      if(tab!=='settings'&&tab!=='agents')updateRangeLabel();
+      // Attach rejection handler immediately; preserve the original auth/error behavior.
+      const facets=loadFacets(force).then(()=>null,e=>e);
+      let content;
+      if(tab==='overview')content=loadOverview();
+      else if(tab==='users')content=loadUsers();
+      else if(tab==='rows'){rowsState={idx:0,cursors:[null]};content=loadRows();}
+      else if(tab==='events'){eventsState={idx:0,cursors:[null]};content=loadEvents();}
+      else if(tab==='agents')content=loadAgentsAdmin();
+      else content=loadSettings();
+      await content;
+      if(epoch!==arkTabEpochV60||view!==tab)return false;
+      arkRecordV60('content',tab,started,{ok:true});
       refreshClearBtn();
-      if (view === "overview" || view === "settings" || view === "agents") $("msg").textContent = "Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN") + ".";
+      if(['overview','settings','agents'].includes(tab))$('msg').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN')+'.';
+      const err=await facets;if(err)throw err;
+      if(epoch!==arkTabEpochV60||view!==tab)return false;
+      arkRecordV60('complete',tab,started,{ok:true});
       return true;
-    } catch (e) {
-      $("msg").textContent = e.message;
-      toast(e.auth ? "Tài khoản " + (emailOf() || "này") + " không có quyền admin hoặc phiên đã hết hạn." : e.message, e.auth ? "warn" : "err", e.auth ? 6000 : undefined);
-      if (e.auth) logout(false);
+    } catch(e) {
+      arkRecordV60('complete',tab,started,{ok:false});
+      if(epoch!==arkTabEpochV60||view!==tab)return false;
+      $('msg').textContent=e.message;
+      toast(e.auth?'Tài khoản '+(emailOf()||'này')+' không có quyền admin hoặc phiên đã hết hạn.':e.message,e.auth?'warn':'err',e.auth?6000:undefined);
+      if(e.auth)logout(false);
       return false;
     }
   }
@@ -3907,6 +4047,12 @@ const BUILTIN_TOOLS = [
   function initLogin() {
     if (CID.startsWith("__")) return loginFail("Chưa cấu hình GOOGLE_CLIENT_ID trong admin.html.");
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      // ARK_PERF_V58_GSI: load the existing SDK only on the original login path.
+      if (!document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
+        const arkGsi=document.createElement('script');arkGsi.src='https://accounts.google.com/gsi/client';arkGsi.async=true;
+        arkGsi.addEventListener('load',()=>{if(window.google?.accounts?.oauth2 && loginTries>=20)initLogin();},{once:true});
+        document.head.appendChild(arkGsi);
+      }
       if (++loginTries >= 20) return loginFail("Không tải được Google Sign-In. Hãy tải lại trang để thử lại.");
       return setTimeout(initLogin, 300);   // vẫn thử lại để nút hiện ra nếu script tải chậm
     }
@@ -4134,93 +4280,27 @@ const BUILTIN_TOOLS = [
 <script defer src="/js/ark-documents-v44.js?v=44"></script>
 <script defer src="/js/ark-v45-admin.js?v=45"></script>
 <script id="ark-font-sync-v50">
-(() => {
-  'use strict';
-
-  const button = document.getElementById(
-    'arkFileToolsOpen'
-  );
-
-  const reference = document.querySelector(
-    '#mCode, #tabs.pill > button[data-v="quick-code"]'
-  );
-
-  if (!button || !reference) return;
-
-  function syncFont() {
-    const style = getComputedStyle(reference);
-
-    const props = [
-      'font-family',
-      'font-size',
-      'font-weight',
-      'font-style',
-      'line-height',
-      'letter-spacing',
-      'color',
-      'text-transform'
-    ];
-
-    for (const prop of props) {
-      button.style.setProperty(
-        prop,
-        style.getPropertyValue(prop),
-        'important'
-      );
-    }
-
-    const label = button.querySelector('span');
-
-    if (label) {
-      label.style.setProperty(
-        'font',
-        'inherit',
-        'important'
-      );
-
-      label.style.setProperty(
-        'color',
-        'inherit',
-        'important'
-      );
-    }
-  }
-
-  syncFont();
-
-  window.addEventListener(
-    'resize',
-    syncFont,
-    { passive: true }
-  );
-
-  const observer = new MutationObserver(syncFont);
-
-  observer.observe(reference, {
-    attributes: true,
-    attributeFilter: [
-      'class',
-      'style',
-      'aria-selected',
-      'aria-pressed'
-    ]
-  });
-
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: [
-      'data-theme',
-      'class'
-    ]
-  });
-})();
+// ARK_PERF_V58: same V50 font sync, one read/write batch per frame
+(()=>{'use strict';const button=document.getElementById('arkFileToolsOpen');const reference=document.querySelector('#mCode, #tabs.pill > button[data-v="quick-code"]');if(!button||!reference)return;
+const props=['font-family','font-size','font-weight','font-style','line-height','letter-spacing','color','text-transform'];let queued=false;
+function set(e,k,v){if(e.style.getPropertyValue(k)!==v||e.style.getPropertyPriority(k)!=='important')e.style.setProperty(k,v,'important');}
+function run(){queued=false;const style=getComputedStyle(reference),values=props.map(p=>style.getPropertyValue(p));props.forEach((p,i)=>set(button,p,values[i]));const label=button.querySelector('span');if(label){set(label,'font','inherit');set(label,'color','inherit');}}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(run);}}
+const obs=new MutationObserver(schedule);obs.observe(reference,{attributes:true,attributeFilter:['class','style','aria-selected','aria-pressed']});obs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});window.addEventListener('resize',schedule,{passive:true});document.fonts?.ready?.then(schedule);schedule();})();
 </script>
 <script defer src="/js/ark-smart-complete-v51.js?v=51" data-ark-autocomplete="v51"></script>
 <script defer src="/js/ark-notebook-edit-v53.js?v=53"></script>
 <script defer src="/js/ark-notebook-scroll-v54.js?v=54"></script>
-<!-- ARK_QUIZ_ADMIN_BODY_V2 -->
-<script src="js/ark-quiz-admin.js?v=7-ui-sync"></script>
-<!-- /ARK_QUIZ_ADMIN_BODY_V2 -->
+
+
+
+<script defer src="/js/ark-ui-sync-v57.js?v=20261201-v57" data-ark-ui-sync-v57="js"></script>
+<script defer src="/js/ark-skill-market-v63.js?v=63"></script>
+<script defer src="/js/ark-file-export-v64.js?v=64" data-ark-export="v64"></script>
+<script defer src="/js/ark-admin-workspace-v66.js?v=66"></script>
+<script defer src="/js/ark-repair-v71.js?v=71"></script>
+
+
 </body>
 </html>
 

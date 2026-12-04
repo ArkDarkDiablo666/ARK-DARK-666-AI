@@ -1,0 +1,7 @@
+// Optional Cloudflare Cron Worker; only research public queries explicitly scheduled by users.
+import {researchV65} from '../lib/gen/ark65-research.js';
+export async function tick(env){const db=env.DB;if(!db)throw Error('Missing DB binding');const now=Date.now();const due=(await db.prepare('SELECT id,query,kind,interval_ms FROM ark65_schedules WHERE enabled=1 AND next_at<=? AND (lease IS NULL OR lease_until<=?) ORDER BY next_at LIMIT 3').bind(now,now).all()).results||[];
+ for(const r of due){const lease=crypto.randomUUID(),t=Date.now();const claim=await db.prepare("UPDATE ark65_schedules SET status='running',lease=?,lease_until=?,updated=? WHERE id=? AND enabled=1 AND next_at<=? AND (lease IS NULL OR lease_until<=?)").bind(lease,t+180000,t,r.id,t,t).run();if(!claim.meta?.changes)continue;let status='done',result;try{result=await researchV65(env,{query:r.query,kind:r.kind});if(!result.sources.length)status='failed';}catch(e){status='failed';result={error:'Nguồn tìm kiếm không khả dụng hoặc chưa cấu hình.',checkedAt:new Date().toISOString()};}const end=Date.now();await db.prepare('UPDATE ark65_schedules SET status=?,result=?,updated=?,next_at=?,lease=NULL,lease_until=0 WHERE id=? AND lease=?').bind(status,JSON.stringify(result),end,end+r.interval_ms,r.id,lease).run();}
+ return due.length;
+}
+export default {async scheduled(event,env,ctx){ctx.waitUntil(tick(env));},fetch(){return new Response('Not found',{status:404});}};

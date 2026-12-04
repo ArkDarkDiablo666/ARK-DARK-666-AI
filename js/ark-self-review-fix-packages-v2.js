@@ -34,7 +34,9 @@
     for(let k=0;k<256;k++){let x=k;for(let j=0;j<8;j++)x=x&1?0xedb88320^(x>>>1):x>>>1;a[k]=x>>>0;}
     return a;
   })();
-  const crc32 = bytes => {let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+  const arkPerfOriginalCrc32 = bytes => {let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+  // ARK_PERF_V58_CRC
+  const crc32 = bytes => globalThis.ARKPerfV58 ? globalThis.ARKPerfV58.crc32(bytes,arkPerfOriginalCrc32) : arkPerfOriginalCrc32(bytes);
   function makeZip(items) {
     if(items.length>65535) throw new Error('Quá nhiều file trong gói ZIP.');
     let at=0;const local=[],center=[];

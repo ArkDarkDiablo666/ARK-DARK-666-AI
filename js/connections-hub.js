@@ -1,9 +1,28 @@
+/* ARK_UI_REPAIR_V71 */
 // ARK AI Connector V4 UI. Uses existing ARK Google token; no OAuth secrets in browser.
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const node = (tag, text, cls) => { const e=document.createElement(tag); if(text!=null)e.textContent=String(text); if(cls)e.className=cls; return e; };
   let admin=false, items=[], pending=[], loading=false, selected=null, readItem=null;
+  // ARK_CONNECTIONS_V59: normalize optional arrays; never invent permission or connectivity.
+  const arkV59Array = value => Array.isArray(value) ? value : [];
+  const arkV59Objects = value => arkV59Array(value).filter(x => x && typeof x === 'object' && !Array.isArray(x));
+  function arkV59Catalog(result) {
+    if (!result || !Array.isArray(result.platforms)) throw new Error('API /api/connectors/catalog: thiếu mảng platforms.');
+    const seen=new Set(), output=[];
+    for (const p of result.platforms) {
+      if (!p || typeof p.id !== 'string' || !p.id.trim() || seen.has(p.id)) continue;
+      seen.add(p.id);
+      const operations=arkV59Objects(p.operations).filter(o=>typeof o.id==='string').map(o=>({...o,params:arkV59Array(o.params).filter(x=>typeof x==='string')}));
+      const row={...p,name:String(p.name||p.id),category:String(p.category||'Khác'),operations};
+      if ('full_operations' in p) row.full_operations=arkV59Objects(p.full_operations);
+      output.push(row);
+    }
+    return output;
+  }
+  function arkV59Log(phase,e) { console.error('[ARK Connections V59] '+phase, e); }
+
 
   // ARK_CONNECTOR_SCOPED_AUTH_V8
 
@@ -41,6 +60,8 @@
 
   const email = () => { try { return JSON.parse(localStorage.getItem("ptv_guser")||"null")?.email || sessionStorage.getItem("adm_email") || ""; } catch { return ""; } };
   function toast(message,type="info",duration=4600) {
+    if(window.ARKUIV71)return window.ARKUIV71.notify(message,type,duration);
+    if(type==='err' && /reading ['"]filter['"]/.test(String(message))) console.trace('[ARK Connections V59] filter call site');
 
     // ARK-CONNECTIONS-RELAY-TOAST-V5
     if (
@@ -96,7 +117,7 @@
   // ARK-CONNECTIONS-EXPOSE-HUB-V5
   // Ẩn ở UI không phải là phân quyền API; backend phải xác thực độc lập.
   const available = p => p && !p.hidden && !!p.enabled;
-  const safeItems = () => items.filter(p => admin || available(p));
+  const safeItems = () => arkV59Objects(items).filter(p => admin || available(p));
   const isAllowed = p => !!p && (admin || available(p));
   window.ARKConnector = {
     get platforms() { return safeItems(); },
@@ -105,6 +126,7 @@
 
   window.ARKConnToast = toast;
   function confirm(message) {
+    if(window.ARKUIV71)return window.ARKUIV71.ask(message);
     return new Promise(resolve=>{
       const d=$("askDialog"),yes=$("askYes"),no=$("askNo");$("askBody").textContent=message; let finished=false;
       const finish=x=>{if(finished)return;finished=true;d.close();yes.removeEventListener("click",onYes);no.removeEventListener("click",onNo);d.removeEventListener("cancel",onCancel);resolve(x);};
@@ -115,57 +137,16 @@
 
   // ARK_CATALOG_COOKIE_REAL_V4_20261115
   async function api(url,method="GET",body) {
-    const token=getToken();
-
-    const destination=new URL(url,location.origin);
-
-    const embedded=new URLSearchParams(
-      location.search
-    ).get("embed")==="admin";
-
-    const cookieCatalog=
-      embedded &&
-      destination.origin===location.origin &&
-      destination.pathname==="/api/connectors/catalog" &&
-      (
-        method==="POST" ||
-        (
-          method==="GET" &&
-          destination.searchParams.get("view")==="admin"
-        )
-      );
-
-    if(!token && !cookieCatalog)
-      throw new Error(
-        "Cần đăng nhập ARK AI để kết nối tài khoản cá nhân."
-      );
-
-    const response=await fetch(url,{
-      method,
-      credentials:"same-origin",
-      cache:"no-store",
-      headers:{
-        ...(token && !cookieCatalog
-          ? {"x-google-id":token}
-          : {}),
-        ...(body!==undefined
-          ? {"content-type":"application/json"}
-          : {})
-      },
-      ...(body!==undefined
-        ? {body:JSON.stringify(body)}
-        : {})
-    });
-
-    const payload=await response.json()
-      .catch(()=>({}));
-
-    if(!response.ok)
-      throw new Error(
-        payload.error||`HTTP ${response.status}`
-      );
-
-    return payload;
+    const t=getToken(),dest=new URL(url,location.origin);
+    if(dest.origin!==location.origin)throw new Error('API khác origin không được phép.');
+    const adminCatalog=new URLSearchParams(location.search).get('embed')==='admin' && dest.pathname==='/api/connectors/catalog' && (method==='POST'||(method==='GET'&&dest.searchParams.get('view')==='admin'));
+    if(!adminCatalog&&!t)throw new Error('Cần đăng nhập ARK AI để sử dụng kết nối cá nhân.');
+    const headers={...(!adminCatalog&&t?{'x-google-id':t}:{}),...(body!==undefined?{'content-type':'application/json'}:{})};
+    const r=await fetch(dest.href,{method,headers,credentials:'same-origin',cache:'no-store',...(body!==undefined?{body:JSON.stringify(body)}:{})});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok)throw new Error(j?.error||`HTTP ${r.status}`);
+    if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('Phản hồi API không đúng cấu trúc.');
+    return j;
   }
   async function mutate(body) {return api("/api/connectors/catalog","POST",body);}
   function btn(text,fn,cls="ghost",disabled=false) {const e=node("button",text,cls);e.type="button";e.disabled=disabled;e.addEventListener("click",fn);return e;}
@@ -195,53 +176,81 @@
     return card;
   }
   // ARK_CONNECTOR_DISPLAY_V5: phân quyền và bộ lọc chung cho toàn bộ UI.
-  const arkVisibleList=()=>items.filter(p=>p&&(admin||(p.enabled===true&&!p.hidden)));
+  const arkVisibleList=()=>arkV59Objects(items).filter(p=>p&&(admin||(p.enabled===true&&!p.hidden)));
   function render(){
     const filter=$('filter'),f=filter.value;
-    const active=arkVisibleList().filter(p=>admin?(f==='hidden'?p.hidden:true):(!p.hidden&&p.enabled===true));
+    const active=arkV59Objects(items).filter(p=>admin?(f==='hidden'?p.hidden===true:true):(p.enabled===true&&!p.hidden));
     const cat=$('category'),previous=cat.value;
-    const categories=[...new Set(active.map(p=>p.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-    cat.replaceChildren(new Option('Tất cả nhóm',''),...categories.map(x=>new Option(x,x)));
-    cat.value=categories.includes(previous)?previous:'';
-    const q=$('search').value.trim().toLowerCase(),group=cat.value;
+    const categories=[...new Set(active.map(p=>String(p.category||'Khác')))].sort((a,b)=>a.localeCompare(b,'vi'));
+    const desired=['',...categories];
+    if(JSON.stringify(Array.from(cat.options,o=>o.value))!==JSON.stringify(desired)){
+      cat.replaceChildren(new Option('Tất cả nhóm',''),...categories.map(x=>new Option(x,x)));
+      cat.value=categories.includes(previous)?previous:'';
+    }
+    const q=$('search').value.trim().toLocaleLowerCase('vi'),group=cat.value;
     const list=active.filter(p=>!group||p.category===group)
-      .filter(p=>!q||[p.name,p.id,p.category,p.description].join(' ').toLowerCase().includes(q))
-      .filter(p=>!f?true:f==='hidden'?(admin&&p.hidden):
-        f==='enabled'?p.enabled:f==='connected'?p.connected:
-        f==='configured'?p.supported:f==='draft'?!p.supported:true);
-    const box=$('platforms');box.replaceChildren();
-    for(const p of list)box.append(createCard(p));
-    if(!list.length)box.append(node('div',admin&&f==='hidden'?
-      'Không có nền tảng ẩn phù hợp.':admin?'Không có nền tảng phù hợp.':
-      'Chưa có nền tảng nào được Admin cho phép.','empty'));
+      .filter(p=>!q||[p.name,p.id,p.category,p.description].join(' ').toLocaleLowerCase('vi').includes(q))
+      .filter(p=>!f?true:f==='hidden'?(admin&&p.hidden===true):
+        f==='enabled'?p.enabled===true:f==='connected'?p.connected===true:
+        f==='configured'?p.configured===true:f==='draft'?!p.supported:true);
+    const box=$('platforms'),fragment=document.createDocumentFragment();
+    for(const p of list){const card=createCard(p);card.dataset.platformId=p.id;fragment.append(card);}
+    if(!list.length)fragment.append(node('div',admin?'Không có nền tảng phù hợp.':'Chưa có nền tảng nào được Admin cho phép.','empty'));
+    box.replaceChildren(fragment);
     $('counter').textContent=`${list.length} / ${active.length} nền tảng`;
   }
   async function load(notify=false){
     if(loading)return;loading=true;
     const progress=notify?toast('Đang làm mới danh mục…','run',0):null;
+    const adminView=new URLSearchParams(location.search).get('embed')==='admin';
+    let phase='catalog';
     try{
-      const adminView=new URLSearchParams(location.search).get('embed')==='admin';
       const result=await api('/api/connectors/catalog?view='+(adminView?'admin':'user'));
+      if(adminView && result?.admin!==true)throw new Error('Phiên Admin không hợp lệ hoặc không có quyền quản trị danh mục.');
+      const next=arkV59Catalog(result);
       admin=adminView&&result.admin===true;
-      items=Array.isArray(result.platforms)?result.platforms:[];
-      // Không để User lọt vào bộ lọc Admin, kể cả giá trị được lưu bởi trình duyệt.
+      items=next.filter(p=>admin||(p.enabled===true&&!p.hidden));
       const option=$('filter').querySelector('option[value="hidden"]');
       if(!admin){if(option)option.remove();if($('filter').value==='hidden')$('filter').value='';}
       else if(!option)$('filter').add(new Option('Đã ẩn (Admin)','hidden'));
-      window.ARKConnectorSnapshot={platforms:arkVisibleList(),admin};
-      window.dispatchEvent(new Event('ark:catalog'));
       $('adminNav').hidden=!admin;$('newPlatform').hidden=!admin;$('aiPlatform').hidden=!admin;
       $('who').textContent=result.email||(admin?'Admin':'User');
-      render();$('status').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
-      const r=getToken()?await api('/api/connectors').catch(()=>({pending:[]})):{pending:[]};pending=r.pending||[];renderPending();
+      phase='render catalog';render();
+      window.ARKConnectorSnapshot={platforms:items.slice(),admin};
+      window.dispatchEvent(new Event('ark:catalog'));
+      $('status').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
+      // Admin's catalog cookie is not a personal Google OAuth credential.
+      // Never call personal actions merely because the admin catalog is open.
+      phase='personal pending';pending=[];
+      const panel=$('pendingPanel');if(panel)panel.hidden=adminView;
+      if(!adminView && getToken()){
+        try{
+          const data=await api('/api/connectors');
+          if(!Array.isArray(data?.pending))throw new Error('API /api/connectors: thiếu mảng pending.');
+          pending=arkV59Objects(data.pending);
+          renderPending();
+        }catch(e){
+          pending=[];arkV59Log(phase,e);
+          $('pending').replaceChildren(node('p','Không tải được thao tác chờ duyệt. Hãy tải lại.','empty'));
+          $('pendingCount').textContent='Không khả dụng';
+          if(notify)progress.finish('Đã tải danh mục; chưa tải được tác vụ cá nhân.','warn');
+          else toast('Chưa tải được tác vụ cá nhân: '+e.message,'warn');
+          return;
+        }
+      }else renderPending();
       if(notify)progress.finish('Đã tải lại danh mục nền tảng.');
     }catch(e){
-      admin=false;items=[];pending=[];
+      arkV59Log(phase,e);admin=false;items=[];pending=[];
       $('adminNav').hidden=true;$('newPlatform').hidden=true;$('aiPlatform').hidden=true;
       const option=$('filter').querySelector('option[value="hidden"]');if(option)option.remove();
       if($('filter').value==='hidden')$('filter').value='';
-      render();renderPending();progress?.finish(e.message,'err');
-      if(!notify)toast(e.message,'err',6500);$('status').textContent=e.message;
+      window.ARKConnectorSnapshot={platforms:[],admin:false};
+      window.dispatchEvent(new Event('ark:catalog'));
+      $('platforms').replaceChildren(node('div','Không tải được danh mục: '+e.message,'empty'));
+      $('counter').textContent='Không khả dụng';
+      renderPending();
+      progress?.finish(e.message,'err');if(!notify)toast(e.message,'err',6500);
+      $('status').textContent=e.message;
     }finally{loading=false;}
   }
   async function toggle(p) {

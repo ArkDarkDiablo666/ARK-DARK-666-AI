@@ -1,0 +1,5 @@
+/* No layout changes outside the active Workspace Admin route. */
+#app>#v-workspace-v66[hidden],#app[hidden]>#v-workspace-v66,html:not([data-ark66-workspace]) #app>#v-workspace-v66{display:none!important}
+html[data-ark66-workspace] #app:not([hidden]){max-width:none!important;padding-bottom:0!important;margin-bottom:0!important;min-height:0!important}
+html[data-ark66-workspace] #app>#v-workspace-v66:not([hidden]){display:block!important;width:100%;max-width:none!important;margin:0!important;padding:0!important;min-height:0!important;overflow:hidden!important}
+#ark66WorkspaceFrame{display:block;width:100%;height:var(--ark66-height,calc(100dvh - 100px));min-height:260px;border:1px solid var(--line,#353538);border-radius:10px;margin:0;box-sizing:border-box;background:var(--bg,#101010)}

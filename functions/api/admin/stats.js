@@ -58,13 +58,19 @@ export async function onRequestGet({ request, env }) {
 
   const db = env.DB;
   const all = (sql, a) => db.prepare(sql).bind(...a).all().then((r) => r.results || []);
+  // ARK_ADMIN_PERF_V60: one D1 batch for independent read queries; all statements stay prepared/bound.
+  const arkReadBatchV60 = async (queries) => {
+    const result=await db.batch(queries.map(([sql,bindings])=>db.prepare(sql).bind(...bindings)));
+    if(result.length!==queries.length || result.some(r=>r.success===false || !Array.isArray(r.results)))throw new Error('D1 statistics batch returned invalid results');
+    return result.map(r=>r.results);
+  };
+
   if (view !== "facets" && !q.get("quiet")) await logEvent(env, "admin_view", me.email, JSON.stringify({ view, from, to, ...f, bucket: bk }));
 
   // Danh sách giá trị có thật để đổ vào ô chọn (tác vụ, model) trong khoảng thời gian
   if (view === "facets") {
     const rng = [from, to];
-    const tasks = await all("SELECT task AS v, COUNT(*) AS n FROM usage WHERE ts BETWEEN ? AND ? AND task IS NOT NULL AND task <> '' GROUP BY task ORDER BY n DESC LIMIT 50", rng);
-    const models = await all("SELECT model AS v, COUNT(*) AS n FROM usage WHERE ts BETWEEN ? AND ? AND model IS NOT NULL AND model <> '' GROUP BY model ORDER BY n DESC LIMIT 50", rng);
+    const [tasks, models] = await arkReadBatchV60([["SELECT task AS v, COUNT(*) AS n FROM usage WHERE ts BETWEEN ? AND ? AND task IS NOT NULL AND task <> '' GROUP BY task ORDER BY n DESC LIMIT 50", rng], ["SELECT model AS v, COUNT(*) AS n FROM usage WHERE ts BETWEEN ? AND ? AND model IS NOT NULL AND model <> '' GROUP BY model ORDER BY n DESC LIMIT 50", rng]]);
     return json({ tasks, models });
   }
 
@@ -72,10 +78,8 @@ export async function onRequestGet({ request, env }) {
     const asc = q.get("order") === "asc";
     const cursor = Number(q.get("before")) || (asc ? 0 : 9e15);
     const limit = Math.min(Math.max(Number(q.get("limit")) || 100, 1), 200);
-    const total = (await all(`SELECT COUNT(*) AS n, COALESCE(SUM(cost_vnd), 0) AS cost FROM usage WHERE ${where}`, args))[0];
-    const rows = await all(
-      `SELECT * FROM usage WHERE ${where} AND id ${asc ? ">" : "<"} ? ORDER BY id ${asc ? "ASC" : "DESC"} LIMIT ${limit}`,
-      [...args, cursor]);
+    const [arkTotalV60,rows] = await arkReadBatchV60([[`SELECT COUNT(*) AS n, COALESCE(SUM(cost_vnd), 0) AS cost FROM usage WHERE ${where}`,args],[`SELECT * FROM usage WHERE ${where} AND id ${asc ? ">" : "<"} ? ORDER BY id ${asc ? "ASC" : "DESC"} LIMIT ${limit}`,[...args,cursor]]]);
+    const total=arkTotalV60[0];
     return json({ rows, total: total.n, totalCost: total.cost, next: rows.length === limit ? rows[rows.length - 1].id : null });
   }
 
@@ -95,41 +99,32 @@ export async function onRequestGet({ request, env }) {
   }
 
   // summary
-  const totals = (await all(
-    `SELECT COUNT(*) AS n,
+  const [arkTotalsV60, series, arkModelsV60, byTask, byHour, byStatus] = await arkReadBatchV60([
+    [`SELECT COUNT(*) AS n,
             COALESCE(SUM(tok_in), 0) AS tin, COALESCE(SUM(tok_cr), 0) AS tcr,
             COALESCE(SUM(tok_cw), 0) AS tcw, COALESCE(SUM(tok_out), 0) AS tout,
             COALESCE(SUM(cost_vnd), 0) AS cost,
             COALESCE(SUM(CASE WHEN ok = 0 THEN 1 ELSE 0 END), 0) AS errors,
             COUNT(DISTINCT user_email) AS users,
             COALESCE(SUM(ms), 0) AS ms
-     FROM usage WHERE ${where}`, args))[0];
-
-  const series = await all(
-    `SELECT ${BUCKET[bk]} AS t, COUNT(*) AS n,
+     FROM usage WHERE ${where}`, args],
+    [`SELECT ${BUCKET[bk]} AS t, COUNT(*) AS n,
             COALESCE(SUM(COALESCE(tok_in,0) + COALESCE(tok_cr,0) + COALESCE(tok_cw,0) + COALESCE(tok_out,0)), 0) AS tok,
             COALESCE(SUM(cost_vnd), 0) AS cost
-     FROM usage WHERE ${where} GROUP BY t ORDER BY t`, args);
-
-  const byModel = (await all(
-    `SELECT model, COUNT(*) AS n, COALESCE(SUM(calls), 0) AS calls,
+     FROM usage WHERE ${where} GROUP BY t ORDER BY t`, args],
+    [`SELECT model, COUNT(*) AS n, COALESCE(SUM(calls), 0) AS calls,
             COALESCE(SUM(COALESCE(tok_in,0) + COALESCE(tok_cr,0) + COALESCE(tok_cw,0) + COALESCE(tok_out,0)), 0) AS tok,
             COALESCE(SUM(cost_vnd), 0) AS cost
-     FROM usage WHERE ${where} GROUP BY model ORDER BY cost DESC, n DESC LIMIT 30`, args))
-    .map((r) => ({ ...r, mode: billingMode(env, r.model) || "chưa có giá" }));
-
-  const byTask = await all(
-    `SELECT task, COUNT(*) AS n, COALESCE(SUM(COALESCE(tok_in,0) + COALESCE(tok_cr,0) + COALESCE(tok_cw,0) + COALESCE(tok_out,0)), 0) AS tok,
+     FROM usage WHERE ${where} GROUP BY model ORDER BY cost DESC, n DESC LIMIT 30`, args],
+    [`SELECT task, COUNT(*) AS n, COALESCE(SUM(COALESCE(tok_in,0) + COALESCE(tok_cr,0) + COALESCE(tok_cw,0) + COALESCE(tok_out,0)), 0) AS tok,
             COALESCE(SUM(cost_vnd), 0) AS cost
-     FROM usage WHERE ${where} GROUP BY task ORDER BY n DESC LIMIT 30`, args);
-
-  // Giờ trong ngày theo giờ Việt Nam (UTC+7)
-  const byHour = await all(
-    `SELECT ((ts + 25200000) / 3600000) % 24 AS h, COUNT(*) AS n, COALESCE(SUM(cost_vnd), 0) AS cost
-     FROM usage WHERE ${where} GROUP BY h ORDER BY h`, args);
-
-  const byStatus = await all(
-    `SELECT (status / 100) * 100 AS g, COUNT(*) AS n FROM usage WHERE ${where} GROUP BY g ORDER BY g`, args);
+     FROM usage WHERE ${where} GROUP BY task ORDER BY n DESC LIMIT 30`, args],
+    [`SELECT ((ts + 25200000) / 3600000) % 24 AS h, COUNT(*) AS n, COALESCE(SUM(cost_vnd), 0) AS cost
+     FROM usage WHERE ${where} GROUP BY h ORDER BY h`, args],
+    [`SELECT (status / 100) * 100 AS g, COUNT(*) AS n FROM usage WHERE ${where} GROUP BY g ORDER BY g`, args]
+  ]);
+  const totals=arkTotalsV60[0];
+  const byModel=arkModelsV60.map((r)=>({...r, mode: billingMode(env,r.model) || "chưa có giá"}));
 
   return json({ totals, series, byModel, byTask, byHour, byStatus, bucket: bk });
 }

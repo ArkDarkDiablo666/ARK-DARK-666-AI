@@ -1,3 +1,4 @@
+import { recordSkillMetricsV63 } from "../../lib/gen/ark-skill-metrics-v63.js"; // ARK_SKILL_METRICS_V63
 // ARK_MODEL_REQUEST_SYSTEM_V20
 // ARK_REVIEW_REFERENCES_V2
 // Cloudflare Pages Function: POST /api/generate
@@ -41,6 +42,7 @@ import { generateImage } from "../../lib/gen/image.js";
 import { withExecRules, withAgentPersona } from "../../lib/gen/context.js";
 import { callClaude } from "../../lib/gen/client.js";
 import { resolveAgent, globalSkillIds } from "../../lib/gen/agents.js";
+import { prepareTaskSkills } from "../../lib/gen/auto-task-skills-v61.js"; // ARK_WORKSPACE_SKILLS_V61
 
 export async function onRequestGet({ request, env }) {
   return json({ ok: true });
@@ -48,7 +50,7 @@ export async function onRequestGet({ request, env }) {
 
 // Mỗi request: xác thực Google, đếm token/chi phí từ usage của nhà cung cấp, ghi một dòng vào bảng usage (D1).
 // Không lưu nội dung câu hỏi hay prompt.
-export async function onRequestPost(ctx) {
+async function arkSuiteOriginalPost(ctx) {
   const t0 = Date.now();
   const meta = await ctx.request.clone().json().catch(() => ({}));
   const user = await verifyGoogle(ctx.request.headers.get("x-google-id"), ctx.env).catch(() => null);
@@ -56,7 +58,8 @@ export async function onRequestPost(ctx) {
   if (user) await touchUser(ctx.env, user).catch(() => {});
 
   const sink = newSink();
-  const env = { ...ctx.env, _sink: sink, _user: user ? user.email : "" };   // _user: để công cụ ghi nhớ (memory) và nhật ký agent biết người dùng nào
+  const arkSkillMetricV63 = {};
+  const env = { ...ctx.env, _arkSkillMetricV63: arkSkillMetricV63, _sink: sink, _user: user ? user.email : "" };   // _user: để công cụ ghi nhớ (memory) và nhật ký agent biết người dùng nào
   let res;
   try { res = await handlePost({ request: ctx.request, env }); }
   catch (e) { res = json({ error: String((e && e.message) || e) }, 500); }
@@ -94,6 +97,7 @@ export async function onRequestPost(ctx) {
       info.stream, res.status, res.status < 400 ? 1 : 0, Date.now() - t0, items.length,
       t.in, t.cr, t.cw, t.out, priced ? cost : null
     ).run();
+    if (ctx.env.ARK_SKILL_METRICS !== "0") await recordSkillMetricsV63(ctx.env.DB, arkSkillMetricV63, {task:info.task,model,calls:items.length,t,ms:Date.now()-t0,ok:res.status<400});
     // Ghi tác vụ đã được server xử lý, không ghi prompt/URL/file/secret.
     const modeName = String(meta.mode || info.task || 'chat').slice(0,40);
     const helperModes = new Set(['summarize','route','site-intent','frame-note','video-poll','video-plan']);
@@ -209,18 +213,18 @@ async function handlePost({ request, env }) {
   if (body.mode === "film-script") {
     const agent = await resolveAgent(env, "film", String(body.agentId || "").slice(0, 60)).catch(() => null);
     const cp = await resolveModel(env, (agent && agent.model) || body.model, "chat");
-    return filmScript({ script: String(body.script || "").trim().slice(0, 12000), secs: (Array.isArray(body.secs) ? body.secs : []).slice(0, 30).map((x) => Number(x) || 0), prompt: String(body.prompt || "").trim().slice(0, 4000), n: Math.min(30, Math.max(1, Number(body.n) || 4)), sec: Math.max(2, Number(body.sec) || 8), aspect: String(body.aspect || "16:9").slice(0, 12), pics: Math.min(12, Number(body.pics) || 0), notes: (Array.isArray(body.notes) ? body.notes : []).slice(0, 12).map((x) => String(x || "").slice(0, 300)), files: cleanFiles(body.files), env: { ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format, AGENT_PERSONA: agent ? agent.persona : "" } });
+    return filmScript({ script: String(body.script || "").trim().slice(0, 12000), secs: (Array.isArray(body.secs) ? body.secs : []).slice(0, 30).map((x) => Number(x) || 0), prompt: String(body.prompt || "").trim().slice(0, 4000), n: Math.min(30, Math.max(1, Number(body.n) || 4)), sec: Math.max(2, Number(body.sec) || 8), aspect: String(body.aspect || "16:9").slice(0, 12), pics: Math.min(12, Number(body.pics) || 0), notes: (Array.isArray(body.notes) ? body.notes : []).slice(0, 12).map((x) => String(x || "").slice(0, 300)), files: cleanFiles(body.files), env: await prepareTaskSkills({ ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format, AGENT_PERSONA: agent ? agent.persona : "", AGENT_ID: agent ? agent.id : "" }, "film", body, agent?.skills || "", null, agent?.id || "") });
   }
   if (body.mode === "video-plan") {
     // Model đang chọn là model video nên dùng model chat mặc định để chia cảnh
     const agent = await resolveAgent(env, "video", String(body.agentId || "").slice(0, 60)).catch(() => null);
     const cp = await resolveModel(env, (agent && agent.model) || "", "chat");
-    return planVideo({ files: cleanFiles(body.files), secs: (Array.isArray(body.secs) ? body.secs : []).slice(0, 12).map((x) => Number(x) || 0), prompt: String(body.prompt || "").trim().slice(0, 4000), n: Math.min(12, Math.max(2, Number(body.n) || 2)), sec: Math.max(2, Number(body.sec) || 8), aspect: String(body.aspect || "16:9").slice(0, 12), env: { ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format, AGENT_PERSONA: agent ? agent.persona : "" } });
+    return planVideo({ files: cleanFiles(body.files), secs: (Array.isArray(body.secs) ? body.secs : []).slice(0, 12).map((x) => Number(x) || 0), prompt: String(body.prompt || "").trim().slice(0, 4000), n: Math.min(12, Math.max(2, Number(body.n) || 2)), sec: Math.max(2, Number(body.sec) || 8), aspect: String(body.aspect || "16:9").slice(0, 12), env: await prepareTaskSkills({ ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format, AGENT_PERSONA: agent ? agent.persona : "", AGENT_ID: agent ? agent.id : "" }, "video", body, agent?.skills || "", null, agent?.id || "") });
   }
   if (body.mode === "frame-note") {
     // Mô tả khung hình thật mà model video đã dựng ở cảnh 1, để các cảnh sau bám theo hình thật chứ không chỉ bám "bible" do Claude viết
     const cp = await resolveModel(env, "", "chat");
-    return frameNote({ files: cleanFiles(body.files).filter((f) => f.kind === "image").slice(0, 1), env: { ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format } });
+    return frameNote({ files: cleanFiles(body.files).filter((f) => f.kind === "image").slice(0, 1), env: await prepareTaskSkills({ ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format, AGENT_ID: "" }, "video", body) });
   }
   if (body.mode === "route") {
     const cp = await resolveModel(env, env.MODEL_ROUTE || "", "chat");
@@ -233,7 +237,7 @@ async function handlePost({ request, env }) {
   if (body.mode === "review") {
     // Review code vừa sinh bằng model rẻ (MODEL_REVIEW), không tính vào model người dùng đang chọn
     const cp = await resolveModel(env, env.MODEL_REVIEW || env.MODEL_ROUTE || "", "chat");
-    return reviewCode({ files: cleanCodeFiles(body.codeFiles), prompt: String(body.prompt || "").slice(0, 16000), referenceFiles: cleanFiles(body.files), env: { ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format } });
+    return reviewCode({ files: cleanCodeFiles(body.codeFiles), prompt: String(body.prompt || "").slice(0, 16000), referenceFiles: cleanFiles(body.files), env: await prepareTaskSkills({ ...env, CLAUDE_MODEL: cp.id, MODEL_FORMAT: cp.format, AGENT_ID: "" }, "review", body) });
   }
   if (body.mode === "video-poll") return pollVideo({ id: String(body.id || "").slice(0, 200), env });
   const task = ["chat", "code", "image"].includes(body.mode) ? body.mode : ["summarize", "ui", "studio-analyze", "studio-build"].includes(body.mode) ? "chat" : "video";
@@ -264,6 +268,10 @@ async function handlePost({ request, env }) {
     AGENT_MAX_STEPS: arkUserTask ? Math.max(1, Math.min(8, Math.floor(Number(agent?.maxSteps) || 5))) : (agent ? agent.maxSteps : 0),                             // 0 = không giới hạn vòng công cụ
     AGENT_DEPTH: 0, AGENT_CHAIN: "",
   };
+
+  if (body.mode !== "summarize") {
+    env = await prepareTaskSkills(env, agentTask, body, agSkills, gSkills, env.AGENT_ID);
+  }
 
   // Đội agent: agent điều phối có agent con thì các agent chuyên trách (mỗi agent MỘT việc) chạy trước cho MỌI tác vụ (code, ảnh, giao diện, video, phim...)
   // rồi kết quả được gắn vào chỉ dẫn của lượt tạo kết quả. Riêng Chat/Code dạng stream có công cụ: agent điều phối tự giao việc trong vòng lặp agent, nên không chạy trước (tránh chạy đôi).
@@ -318,4 +326,22 @@ async function handlePost({ request, env }) {
   }
   if (!script) return json({ error: "Không đọc được kịch bản từ AI", detail: lastErr }, 502);
   return json({ script, truncated: r.truncated, usedModel: r.usedModel });
+}
+
+// ARK_ADMIN_SUITE_FIX_20261201
+import { userFromAdminCookie as arkSuiteCookie, rawSessionCookie as arkSuiteRaw } from '../../lib/admin-session.js';
+import { isAdmin as arkSuiteIsAdmin } from '../../lib/auth.js';
+export async function onRequestPost(ctx){
+ const request=ctx.request;
+ if(request.headers.get('x-ark-admin-suite')!=='1')return arkSuiteOriginalPost(ctx);
+ const reply=(message,status)=>new Response(JSON.stringify({error:message}),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+ const url=new URL(request.url);
+ if(request.headers.get('origin')!==url.origin||request.headers.get('sec-fetch-site')==='cross-site')return reply('Origin không hợp lệ',403);
+ try{
+  const user=await arkSuiteCookie(request,ctx.env);
+  if(!user||!arkSuiteIsAdmin(user,ctx.env))return reply('Phiên Admin hết hạn hoặc không đủ quyền',401);
+  const raw=arkSuiteRaw(request);if(!/^[a-f0-9]{64}$/.test(raw))return reply('Phiên Admin không hợp lệ',401);
+  const headers=new Headers(request.headers);headers.set('x-google-id','ark7d.'+raw);headers.delete('x-ark-admin-suite');
+  return arkSuiteOriginalPost({...ctx,request:new Request(request,{headers})});
+ }catch(e){console.error('ARK suite session validation:',e?.name||'Error');return reply('Không xác minh được phiên Admin',503);}
 }

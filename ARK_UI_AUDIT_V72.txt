@@ -1,0 +1,23 @@
+ARK UI AUDIT V72
+
+Các vị trí còn dùng dialog trình duyệt hoặc cần kiểm tra thủ công:
+ark-browser-assets-v9\pyodide\pyodide.asm.js :: contains prompt(
+ark-browser-assets-v9\pyodide\pyodide.js :: contains prompt(
+js\admin-self-review.js :: contains confirm(
+js\api.js :: contains confirm(
+js\ark-completion-ui-v1.js :: contains confirm(
+js\ark-ecc-studio-v1.js :: contains alert(
+js\ark-memory-panel-v13.js :: contains confirm(
+js\ark-notebook-v2.js :: contains confirm(
+js\ark-office-ui-v69.js :: contains prompt(
+js\ark-self-review-fix-packages-v2.js :: contains confirm(
+js\chat-memory.js :: contains confirm(
+js\code-mode.js :: contains confirm(
+js\connections-hub.js :: contains confirm(
+js\figma-live-panel.js :: contains confirm(
+js\film.js :: contains confirm(
+js\history.js :: contains confirm(
+js\video-ai.js :: contains confirm(
+admin.html :: contains confirm(
+admin.html :: contains prompt(
+figma-plugin-live\ui.html :: contains confirm(

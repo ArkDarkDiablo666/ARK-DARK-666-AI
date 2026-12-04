@@ -96,7 +96,7 @@
   #arkMobileNavV6 > button[aria-pressed=true]{background:var(--accent,#3478ee)!important;color:var(--on-accent,#fff)!important}
   #arkMobileNavV6 > button:disabled{opacity:.5!important;cursor:default}
   #arkMobileNavV6 > button:focus-visible{outline:2px solid var(--accent,#3478ee);outline-offset:1px}
-  html[data-ark-mobile-safe].ark-mobile-safe:not(.ark-quiz-open):not(.ark-connections-active) #shell:not([hidden]) {
+  html[data-ark-mobile-safe].ark-mobile-safe:not(.ark-connections-active) #shell:not([hidden]) {
     display:flex!important; flex-direction:column!important; gap:0!important;
     position:relative!important; inset:auto!important; transform:none!important;
     min-width:0!important; width:100%!important; max-width:100%!important;
@@ -104,7 +104,7 @@
     overflow:visible!important; touch-action:auto!important; margin:0!important;
     box-sizing:border-box!important;
   }
-  html[data-ark-mobile-safe].ark-mobile-safe:not(.ark-quiz-open):not(.ark-connections-active) #shell:not([hidden]) > :is(.side,#workspace) {
+  html[data-ark-mobile-safe].ark-mobile-safe:not(.ark-connections-active) #shell:not([hidden]) > :is(.side,#workspace) {
     position:relative!important; inset:auto!important; transform:none!important;
     width:100%!important; min-width:0!important; max-width:100%!important;
     height:auto!important; min-height:0!important; max-height:none!important;
@@ -116,10 +116,8 @@
   html[data-ark-mobile-safe].ark-mobile-safe #shell :is(pre,table) {max-width:100%;overflow-x:auto;}
   html[data-ark-mobile-safe].ark-mobile-safe #shell :is(img,video,canvas) {max-width:100%;}
   html[data-ark-mobile-safe].ark-mobile-safe #shell #heading {margin-top:0!important;}
-  html[data-ark-mobile-safe].ark-mobile-safe #arkQuizPanel:not([hidden]) {width:100%!important;min-width:0!important;max-width:100%!important;scroll-margin-top:0!important;}
-  html[data-ark-mobile-safe].ark-mobile-safe.ark-quiz-open #shell,
   html[data-ark-mobile-safe].ark-mobile-safe.ark-connections-active #shell,
-  html[data-ark-mobile-safe].ark-mobile-safe :is(#shell,#arkQuizPanel,#arkIndexConnectionsPanel)[hidden],
+  html[data-ark-mobile-safe].ark-mobile-safe :is(#shell,#arkIndexConnectionsPanel)[hidden],
   html[data-ark-mobile-safe] body > header.top #modesBox > :is([hidden],[aria-hidden="true"],[data-ark-tab-hidden-v2="1"]),
   html[data-ark-mobile-safe] body > header.top :is(#arkFileToolsOpen,#acct,.hdr-tools)[hidden] {display:none!important;}
   html[data-ark-mobile-safe] body > header.top #modesBox[hidden] {display:none!important;}
@@ -127,7 +125,6 @@
   html[data-ark-mobile-safe].ark-mobile-safe.ark-mobile-v6-flow {overflow-y:auto!important;scroll-behavior:auto!important;overscroll-behavior-y:auto!important;touch-action:auto!important;}
   html[data-ark-mobile-safe].ark-mobile-safe.ark-mobile-v6-flow > body {overflow-y:visible!important;overscroll-behavior-y:auto!important;touch-action:auto!important;}
   html[data-ark-mobile-safe].ark-mobile-v6-flow #shell:not([hidden]) > :is(.side,#workspace) {overscroll-behavior-y:auto!important;}
-  html[data-ark-mobile-safe].ark-mobile-v6-flow #arkQuizPanel:not([hidden]) {overflow:visible!important;}
 
 }
 /* /ARK_MOBILE_FLOW_V6 */

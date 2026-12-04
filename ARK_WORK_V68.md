@@ -1,0 +1,9 @@
+# ARK Work V68 — không có trần số lượt cố định
+
+1. Cần V67. Chạy `python t.py --check`, `python t.py` tại root.
+2. Trước deploy Worker, chạy `npx wrangler d1 execute ark-ai --remote --file=migrations/0068_unbounded_work.sql` (đổi tên DB nếu cần; thử local trước).
+3. Deploy Worker `ark66-worker` và Pages theo luồng hiện tại. Không cần tạo binding mới, không cần cài local sandbox. Chỉ update JS/HTML; bundle Yjs giữ nguyên. Hãy tạm dừng và đợi các Work V67 đang chạy/đang gọi tool kết thúc checkpoint trước khi deploy và migrate.
+4. Job V67 có status `limit`: mở lại và chọn Tiếp tục. Job mới: bật Sandbox tự mở, chọn runtime (hoặc nhập ID cũ). Agent tự mở phiên cloud khi có thao tác Sandbox được duyệt. Sandbox tự mở có idle lease 20 phút, gia hạn khi dùng. Nếu container mất, Agent phải xin duyệt mở lại; file tạm không được khôi phục tự động. Phiên thủ công vẫn theo V67. Network tắt, timeout lệnh và quyền duyệt giữ nguyên.
+5. Work không có trần lượt tổng; Workflow nối tiếp mỗi 64 checkpoint. Tối đa 8 sự kiện gần nhất ở job row, archive D1 theo lượt, AI có history tool và checkpoint tóm tắt. Tải Markdown dùng pagination. Không tạo lại công việc khi hết segment. Các công việc đang chạy không được bảo đảm phục hồi tự động nếu Cloudflare lỗi hoặc công cụ có kết quả chưa xác minh. Nếu cần, tiếp tục từ trạng thái paused.
+
+Quotas giữ an toàn: `ARK68_WORK_RUNS_PER_DAY` mặc định 0 (không giới hạn số lần khởi chạy/tiếp tục); nếu >0 sẽ dùng quota V67. `ARK68_SANDBOX_OPENS_PER_DAY` mặc định 4, `ARK68_SANDBOX_COMMANDS_PER_DAY` mặc định 100; đặt 0 nếu Admin chủ động muốn bỏ quota app tương ứng. Quota tạo job, Browser, MCP, nhà cung cấp, CPU, thời gian chạy lệnh, tài nguyên và chi phí Cloudflare vẫn tồn tại. Không tự bypass chúng. Model và tham số reasoning giữ nguyên. Cần thực hiện smoke test production.

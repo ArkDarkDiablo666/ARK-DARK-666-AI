@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head>
+<html lang="vi" data-ark-ui-sync-v57="1"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Kết nối ứng dụng · ARK AI V4</title>
@@ -404,7 +404,7 @@ html.ark-conn-embedded dialog[open] {
 <link rel="stylesheet" href="/css/ark-ui-unified.css" data-sync="ARK-UI-UNIFIED-CSS-V7">
 <link rel="stylesheet" href="/css/ark-connector-v11.css?v=11">
 
-<link rel="stylesheet" href="/css/ark-multi-connectors.css?v=1">
+
 <link rel="stylesheet" href="/css/ark-scrollbars-thin.css?v=2" data-ark-scrollbars="thin-no-arrows">
 <link rel="stylesheet" href="/css/ark-motion-v26.css?v=26">
 <link rel="stylesheet" href="/css/ark-connector-setup-wizard-v1.css?v=1" data-ark-setup-wizard="v1">
@@ -433,6 +433,21 @@ html.ark-admin-embed-v4 main.wrap > section.hero {
 <!-- ARK_SCROLL_TOP_V33 -->
 <link rel="stylesheet" href="/css/ark-ui-consistency-v33.css?v=33">
 <script src="/js/ark-scroll-to-top-v33.js?v=33" defer></script>
+<link rel="stylesheet" href="/css/ark-ui-sync-v57.css?v=20261201-v57" data-ark-ui-sync-v57="css">
+<script src="/js/ark-perf-v58.js?v=58" defer></script>
+<style id="arkConnectionsV59">
+/* ARK_CONNECTIONS_V59: one catalog, native cards/actions retained. */
+#platforms.board{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;min-width:0}
+#platforms>.platform{min-width:0;overflow-wrap:anywhere;content-visibility:auto;contain-intrinsic-size:auto 235px}
+#platforms>.platform .row{flex-wrap:wrap;min-width:0}
+.filters{min-width:0;max-width:100%}
+.filters input,.filters select{min-width:0;max-width:100%}
+@media(max-width:600px){.filters{display:grid;grid-template-columns:minmax(0,1fr)}.filters>*{width:100%}}
+</style>
+
+<!-- ARK_UI_REPAIR_V71 -->
+<link rel="stylesheet" href="/css/ark-ui-v71.css?v=71">
+<script defer src="/js/ark-ui-v71.js?v=71"></script>
 </head><body>
 <header class="top"><a href="/" class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/></svg>ARK AI <small>Kết nối ứng dụng</small></a>
 <nav class="nav"><a href="/">Trang chính</a><a class="on" href="/connections.html">Kết nối ứng dụng</a><a id="adminNav" href="/admin.html" hidden>Quản trị</a></nav>
@@ -449,9 +464,9 @@ html.ark-admin-embed-v4 main.wrap > section.hero {
 <dialog id="askDialog"><h2 id="askTitle">Xác nhận</h2><p id="askBody" class="msg"></p><div class="form-foot"><button id="askNo" class="ghost">Hủy</button><button id="askYes" class="danger">Xác nhận</button></div></dialog>
 <dialog id="readDialog"><h2 id="readTitle">Kiểm tra đọc dữ liệu</h2><div class="form-grid" id="readFields"></div><div class="form-foot"><button id="readClose" class="ghost">Đóng</button><button id="readRun" class="primary">Gọi API đọc</button></div><pre id="readOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto"></pre></dialog>
 <div id="toasts" aria-live="polite"></div>
-<script src="/js/connections-hub.js?v=ark-catalog-cookie-real-v4" defer></script>
+<script src="/js/connections-hub.js?v=connections-v59" defer></script>
 <script src="/js/figma-bridge-ui.js" defer></script>
-<script src="/js/ark-connections-enhance.js" defer></script>
+<script src="/js/ark-connections-enhance.js?v=connections-v59" defer></script>
 <!-- ARK-CONN-CONTROLS-V6-JS-START -->
 <script>
 (() => {
@@ -630,14 +645,17 @@ html.ark-admin-embed-v4 main.wrap > section.hero {
 </style>
 
 
-<script defer src="/js/ark-connector-v11.js?v=11"></script>
+<script defer src="/js/ark-connector-v11.js?v=connections-v59"></script>
 <script defer src="/js/figma-live-panel.js"></script>
-<script defer src="/js/ark-multi-connectors.js?v=1"></script>
-<script defer src="/js/ark-connector-visibility-v5.js?v=5"></script>
+<!-- V59: duplicate chooser retired; primary catalog retained -->
+<script defer src="/js/ark-connector-visibility-v5.js?v=connections-v59"></script>
 <script defer src="/js/ark-connector-audit-v4.js?v=4" data-build="ARK_CONNECTOR_AUDIT_V4"></script>
 <script defer src="/js/ark-motion-v26.js?v=26"></script>
 <script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
 <script defer src="/js/ark-direct-connectors.js"></script>
 <script defer src="/js/ark-connector-setup-wizard-v1.js?v=1" data-ark-setup-wizard="v1"></script>
 <script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
+<script defer src="/js/ark-ui-sync-v57.js?v=20261201-v57" data-ark-ui-sync-v57="js"></script>
+
+
 </body></html>

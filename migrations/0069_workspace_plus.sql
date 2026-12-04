@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS ark69_index_settings(owner TEXT NOT NULL,project_id TEXT NOT NULL,enabled INTEGER NOT NULL DEFAULT 1,updated INTEGER NOT NULL,PRIMARY KEY(owner,project_id));
+CREATE TABLE IF NOT EXISTS ark69_index_state(owner TEXT NOT NULL,project_id TEXT NOT NULL,file_id TEXT NOT NULL,rev INTEGER NOT NULL,status TEXT NOT NULL,updated INTEGER NOT NULL,error TEXT NOT NULL DEFAULT '',PRIMARY KEY(owner,project_id,file_id));
+CREATE TABLE IF NOT EXISTS ark69_job_files(owner TEXT NOT NULL,job_id TEXT NOT NULL,name TEXT NOT NULL,content TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(owner,job_id,name));
+CREATE TABLE IF NOT EXISTS ark69_snapshots(id TEXT PRIMARY KEY,owner TEXT NOT NULL,language TEXT NOT NULL,files TEXT NOT NULL,created INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ark69_snapshots_owner ON ark69_snapshots(owner,created DESC);
+CREATE TABLE IF NOT EXISTS ark69_automations(id TEXT PRIMARY KEY,owner TEXT NOT NULL,name TEXT NOT NULL,query TEXT NOT NULL,kinds TEXT NOT NULL,interval_ms INTEGER NOT NULL,channel TEXT NOT NULL,enabled INTEGER NOT NULL DEFAULT 1,next_at INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'ready',lease TEXT,updated INTEGER NOT NULL,result TEXT NOT NULL DEFAULT '{}');
+CREATE INDEX IF NOT EXISTS ark69_auto_due ON ark69_automations(enabled,next_at);
+CREATE TABLE IF NOT EXISTS ark69_browser_sessions(id TEXT PRIMARY KEY,owner TEXT NOT NULL,origin TEXT NOT NULL,url TEXT NOT NULL,visited TEXT NOT NULL DEFAULT '[]',updated INTEGER NOT NULL);

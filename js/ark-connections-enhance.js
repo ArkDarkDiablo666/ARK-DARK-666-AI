@@ -400,7 +400,7 @@
         );
       }
 
-      const p = (data.platforms || [])
+      const p = (Array.isArray(data.platforms)?data.platforms:[])
         .find(x => x.id === select.value && !x.hidden &&
           (window.ARKConnector?.admin || x.enabled));
 
@@ -667,3 +667,5 @@
     }
   );
 })();
+
+// ARK_CONNECTIONS_V59_ARRAY

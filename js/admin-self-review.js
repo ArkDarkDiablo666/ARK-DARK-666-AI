@@ -1,3 +1,4 @@
+/* ARK_UI_REPAIR_V71 */
 // ARK AI - tab "Kiểm tra hệ thống" trong admin.html
 // Không dùng GitHub; không thay đổi file trên máy hoặc Cloudflare.
 // Sử dụng /api/admin/self-review thông qua apiSend() của admin.html.
@@ -70,6 +71,7 @@
     return notice(message, kind);
   }
   async function askAction(message, opts = {}) {
+    if (window.ARKUIV71) return !!(await window.ARKUIV71.ask(message, opts));
     if (typeof window.ARKAdminAsk === "function")
       return !!(await window.ARKAdminAsk(message, opts));
     // Fail closed instead of showing an unstyled browser confirm.
@@ -1608,6 +1610,8 @@
   window.ARKSRFixExportV2=Object.freeze({version:'ARK_SR_FIX_BRIDGE_V2',summary:srFixSummaryV2,generate:srFixGenerateV2});
 
   window.ARKSelfReview = {
+    getRepairSnapshotV71(){return (Array.isArray(state.files)?state.files:[]).filter(f=>f&&typeof f.path==='string'&&typeof f.content==='string').map(f=>({path:f.path,content:f.content}));},
+
     // ARK_SR_CODE_WORKSPACE_SNAPSHOT_V3: browser-only, no server endpoint or auto apply.
     workspaceSnapshot(path = '') {
       if(state.busy && !path)return {files:[],patches:[],findings:[],busy:true,stop:state.stop};

@@ -1,0 +1,22 @@
+# Append these blocks once to the real wrangler.toml (or run installer --containers).
+# Native policy requires account support. Node/TypeScript use the managed cloudflare/debian-trixie image.
+# For Python, Rust, C/C++, Java, Go, supply real digest-pinned Cloudflare registry images.
+[[containers]]
+class_name = "ArkSandbox67"
+scheduling_policy = "durable_object"
+# [containers.images.python]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.rust]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.gcc]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.java]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.go]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+[[durable_objects.bindings]]
+name = "SANDBOX67"
+class_name = "ArkSandbox67"
+[exports.ArkSandbox67]
+type = "durable-object"
+storage = "sqlite"

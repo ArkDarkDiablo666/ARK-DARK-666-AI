@@ -1,0 +1,26 @@
+{
+  "name": "ark-cloud-v66",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "check": "node --check worker.js",
+    "build:v67": "esbuild yjs-entry67.js --bundle --format=esm --platform=browser --outfile=../js/ark-yjs-v67.js",
+    "test:v67": "node test-v67-crdt.mjs",
+    "build:v69": "node build69.mjs",
+    "test:v69": "node test-v69.mjs"
+  },
+  "dependencies": {
+    "@cloudflare/puppeteer": "1.4.0",
+    "yjs": "13.6.27",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "sql.js": "^1.14.1",
+    "hyparquet": "^1.17.0",
+    "docx": "^9.16.2",
+    "pptxgenjs": "4.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.141.0",
+    "esbuild": "0.25.12"
+  }
+}

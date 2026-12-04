@@ -541,9 +541,7 @@
 
       const previous = provider.value;
 
-      platforms = (
-        snapshot.platforms || []
-      ).filter(
+      platforms = (Array.isArray(snapshot.platforms)?snapshot.platforms:[]).filter(
         p =>
           p.enabled &&
           !p.hidden &&
@@ -991,3 +989,5 @@
     init();
   }
 })();
+
+// ARK_CONNECTIONS_V59_ARRAY

@@ -8,7 +8,7 @@
   function allowed(){
     const api=window.ARKConnector;
     if(!api || api.admin)return [];
-    return (api.platforms||[]).filter(p=>p&&p.enabled===true&&!p.hidden);
+    return (Array.isArray(api.platforms)?api.platforms:[]).filter(p=>p&&p.enabled===true&&!p.hidden);
   }
   function sync(){
     const f=$('filter');
@@ -50,3 +50,4 @@
     }
   },true);
 })();
+// ARK_CONNECTIONS_V59_ARRAY

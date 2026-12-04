@@ -33,7 +33,9 @@
   const crcTab=(()=>{const a=new Uint32Array(256);for(let k=0;k<256;k++){
     let x=k;for(let i=0;i<8;i++)x=x&1?0xedb88320^(x>>>1):x>>>1;a[k]=x>>>0;
   }return a;})();
-  const crc32=a=>{let c=0xffffffff;for(const b of a)c=crcTab[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+  const arkPerfOriginalCrc32=a=>{let c=0xffffffff;for(const b of a)c=crcTab[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
+  // ARK_PERF_V58_CRC
+  const crc32 = a => globalThis.ARKPerfV58 ? globalThis.ARKPerfV58.crc32(a,arkPerfOriginalCrc32) : arkPerfOriginalCrc32(a);
   function zip(items) {
     if(items.length>65535)throw new Error('Quá nhiều file xuất.');
     const blocks=[],central=[];let off=0,bytes=0;

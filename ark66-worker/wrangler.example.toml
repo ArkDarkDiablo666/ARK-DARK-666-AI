@@ -1,0 +1,82 @@
+name = "ark-cloud-v66"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+[vars]
+# Set 1 only after binding/images are configured.
+ARK67_ENABLE_SANDBOX = "0"
+# ARK67_FORM_POST_URLS = "https://your-approved-site.example/contact"
+
+# Public URLs only; exactly these HTTPS origins are allowed. No query strings or login.
+ARK66_BROWSER_ORIGINS = "https://example.com"
+ARK66_ENABLE_SANDBOX = "0"
+# Voice disabled unless a valid provider key is supplied. Set to the real realtime model ID you use.
+ARK66_VOICE_MODELS = ""
+# Copy gateway ENV settings used by the existing Pages app (no secrets here).
+# MODEL_LIST = "..."
+# ANTHROPIC_BASE_URL = "..."
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_EXISTING_DATABASE_NAME"
+database_id = "REPLACE_WITH_EXISTING_DATABASE_ID"
+[[workflows]]
+binding = "WORK"
+name = "ark-background-v66"
+class_name = "ArkWork66"
+[ai]
+binding = "AI"
+[[vectorize]]
+binding = "VECTOR"
+index_name = "ark-knowledge-v66"
+[browser]
+binding = "BROWSER"
+# Native durable_object container policy (Cloudflare Containers feature availability required).
+# If the account cannot deploy Containers, remove this block and SANDBOX binding/exports and keep ENABLE=0.
+[[containers]]
+class_name = "ArkSandbox66"
+scheduling_policy = "durable_object"
+[[durable_objects.bindings]]
+name = "SANDBOX"
+class_name = "ArkSandbox66"
+[exports.ArkSandbox66]
+type = "durable-object"
+storage = "sqlite"
+
+# ARK V67 agent loop
+[[workflows]]
+binding = "WORK67"
+name = "ark-background-agent-v67"
+class_name = "ArkAgent67"
+
+# Append these blocks once to the real wrangler.toml (or run installer --containers).
+# Native policy requires account support. Node/TypeScript use the managed cloudflare/debian-trixie image.
+# For Python, Rust, C/C++, Java, Go, supply real digest-pinned Cloudflare registry images.
+[[containers]]
+class_name = "ArkSandbox67"
+scheduling_policy = "durable_object"
+# [containers.images.python]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.rust]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.gcc]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.java]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+# [containers.images.go]
+# image = "registry.cloudflare.com/ACCOUNT/REPO@sha256:REAL_DIGEST"
+[[durable_objects.bindings]]
+name = "SANDBOX67"
+class_name = "ArkSandbox67"
+[exports.ArkSandbox67]
+type = "durable-object"
+storage = "sqlite"
+
+# ARK69_COLLAB_BINDING
+[[durable_objects.bindings]]
+name = "COLLAB69"
+class_name = "ArkCollab69"
+[[migrations]]
+tag = "ark69-collab-v1"
+new_sqlite_classes = ["ArkCollab69"]

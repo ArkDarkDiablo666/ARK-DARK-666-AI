@@ -11,19 +11,22 @@
   let requireLoginOn = false, gInit = false, tokenClient = null;
 
   const gUser = () => {
+    // ARK_ADMIN_SUITE_FIX_20261201
+    if(window.ARKSuiteSession)return window.ARKSuiteSession.user;
     try {
       if (Date.now() > Number(localStorage.getItem("ptv_gexp") || 0)) return null;   // phiên đã hết hạn
       return JSON.parse(localStorage.getItem("ptv_guser") || "null");
     } catch { return null; }
   };
 
-  const hasLogin = () => !!localStorage.getItem("ptv_gid") && !!gUser();
+  const hasLogin = () => (window.ARKSuiteSession ? !!window.ARKSuiteSession.user : (!!localStorage.getItem("ptv_gid") && !!gUser()));
 
   const clearLogin = () => { ["ptv_gid", "ptv_gexp", "ptv_guser"].forEach((k) => localStorage.removeItem(k)); };
 
   function closeLogin() { $("loginOv").hidden = true; }
 
   function openLogin(msg) {
+    if(window.ARKSuiteSession){window.ARKSuiteSession.refresh().then(u=>{if(!u)window.ARKSuiteSession.warn();});return;}
     const text = msg || "Dùng tài khoản Google để gửi câu hỏi và tạo nội dung.";
     $("loginOvMsg").textContent = text;
     if ($("loginOv").hidden) Toast.notify(text, "warn");   // hộp đã mở thì chỉ cập nhật chữ, không bắn thêm toast trùng
@@ -68,12 +71,14 @@
   const signOutGoogle = () => { clearLogin(); window.dispatchEvent(new Event("ark:logout")); renderAcct(); Toast.notify("Đã đăng xuất.", "info"); };
 
   function onAuthExpired() {
+    if(window.ARKSuiteSession){window.ARKSuiteSession.expired();return;}
     clearLogin(); renderAcct();
     openLogin("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
   }
 
   // Lệnh tạo nội dung đi qua đây: chặn khi chưa đăng nhập, xử lý khi phiên hết hạn
   async function fetchGen(url, init) {
+    if(window.ARKSuiteSession && !await window.ARKSuiteSession.refresh())throw new Error(window.ARKSuiteSession.warn());
     if (requireLoginOn && !hasLogin()) {
       openLogin("Vui lòng đăng nhập Google để gửi câu hỏi và tạo nội dung.");
       throw new Error("Cần đăng nhập Google để tiếp tục.");

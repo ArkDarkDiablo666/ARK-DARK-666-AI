@@ -1,0 +1,35 @@
+/* ARK_UI_V71: shared appearance, scoped to toast hosts, never global buttons. */
+html body #toasts {position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;z-index:2147483000!important;width:min(390px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+html body #toasts :is(.toast.ask,.ark71-toast) {--ark71-surface:var(--surface,var(--panel,#1b1b1d));--c1:#3b82f6;--c2:#06b6d4;--c3:#8b5cf6;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;position:relative!important;display:grid!important;grid-template-columns:26px minmax(0,1fr) auto auto!important;grid-template-areas:'ti tk tt tx' 'ti tm tm tm'!important;align-items:start!important;gap:4px 12px!important;padding:14px!important;pointer-events:auto!important;overflow:hidden!important;border:2px solid transparent!important;border-radius:12px!important;background:linear-gradient(var(--ark71-surface),var(--ark71-surface)) padding-box,conic-gradient(from var(--ang,0deg),var(--c1),var(--c2),var(--c3),var(--c1)) border-box!important;box-shadow:0 14px 40px #0005,0 0 18px color-mix(in srgb,var(--c1) 22%,transparent)!important;color:var(--ink,var(--text,#f1f1f1))!important;font-family:inherit!important;font-size:14px!important;line-height:1.45!important;}
+html body #toasts :is(.toast.ask,.ark71-toast).warn{--c1:#f59e0b;--c2:#fbbf24;--c3:#ef4444}
+html body #toasts :is(.toast.ask,.ark71-toast):is(.danger,.err){--c1:#ff3b30;--c2:#ff9f1c;--c3:#e11d2e}
+html body #toasts .ark71-toast:is(.ok,.save){--c1:#22c55e;--c2:#2dd4bf;--c3:#a3e635}
+html body #toasts :is(.toast.ask,.ark71-toast) .ti{grid-area:ti;width:26px;height:26px;display:grid;place-items:center;color:var(--c1)}
+html body #toasts :is(.toast.ask,.ark71-toast) .ti svg{width:24px;height:24px}
+html body #toasts :is(.toast.ask,.ark71-toast) .tk{grid-area:tk;color:var(--c1)!important;font-size:11px!important;font-weight:800!important;letter-spacing:.08em;text-transform:uppercase;align-self:center}
+html body #toasts :is(.toast.ask,.ark71-toast) .tm{grid-area:tm;font-size:14px!important;color:inherit!important;font-weight:400!important;overflow-wrap:anywhere;white-space:pre-wrap;max-height:45vh;overflow:auto}
+html body #toasts :is(.toast.ask,.ark71-toast) .tt{grid-area:tt}
+html body #toasts :is(.toast.ask,.ark71-toast) .tx{grid-area:tx!important;position:static!important;float:none!important;align-self:start!important;border:0!important;background:transparent!important;color:var(--muted,#999)!important;padding:0 5px!important;min-width:22px!important;height:24px!important;font-size:20px!important;line-height:1!important;cursor:pointer!important}
+html body #toasts .toast.ask{grid-template-areas:'ti tk tt tx' 'ti tm tm tm' 'ti dl dl dl'!important}
+html body #toasts .toast.ask .tbar{display:none!important}
+html body #toasts .toast.ask .dl{grid-area:dl;min-width:0}
+html body #toasts .toast.ask .dlg-b{display:flex!important;justify-content:flex-end;gap:8px;margin-top:9px;flex-wrap:wrap}
+html body #toasts .toast.ask .dlg-b button{height:auto!important;min-height:34px!important;padding:7px 12px!important;border-radius:8px!important;font-family:inherit!important;font-size:13px!important;font-weight:600!important;cursor:pointer}
+html body #toasts .toast.ask .dlg-ok{background:var(--accent,#e11d2e)!important;border:1px solid var(--accent,#e11d2e)!important;color:#fff!important}
+html body #toasts .toast.ask .dlg-c{background:transparent!important;border:1px solid var(--line,#444)!important;color:inherit!important}
+html body #toasts .toast.ask .dlg-i{width:100%;margin-top:8px}
+html body #toasts .toast.ask .dlg-i[hidden]{display:none!important}
+html body #toasts .toast.ask.out{pointer-events:none!important}
+#arkFixV71{display:grid;gap:12px;min-width:0;margin:14px 0}
+#arkFixV71 [hidden]{display:none!important}
+#arkFixV71 .ark71-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#arkFixV71 label{display:grid;gap:6px;min-width:0}
+#arkFixV71 :is(input,textarea,select,pre){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+#arkFixV71 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto}
+#arkFixV71 .ark71-actions{display:flex;gap:8px;flex-wrap:wrap}
+#arkFixV71 img{max-width:100%;max-height:280px;object-fit:contain;object-position:left}
+@media(max-width:700px){#arkFixV71 .ark71-grid{grid-template-columns:1fr}}
+
+#arkFixV71 .ark71-file{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px}
+#arkFixV71 .ark71-file input{width:auto!important;flex:0 0 auto}
+#v-studio[data-ark-workflow]:not([data-ark-workflow="github"]) #arkFixV71{display:none!important}
