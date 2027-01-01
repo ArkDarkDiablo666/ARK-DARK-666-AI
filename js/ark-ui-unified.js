@@ -237,12 +237,15 @@
     }
 
     stackHosts();
+    scheduleSpin();
   }
 
   let queued = false;
 
   const observer = new MutationObserver(
-    () => {
+    (records) => {
+      const relevant=records.some(record=>record.target.closest?.('#toasts,#arkHostToasts')||[...record.addedNodes,...record.removedNodes].some(n=>n.nodeType===1&&(n.matches?.('#toasts,#arkHostToasts')||n.querySelector?.('#toasts,#arkHostToasts'))));
+      if(!relevant)return;
       if (queued) {
         return;
       }
@@ -264,13 +267,11 @@
     }
   );
 
-  scan();
-
   // Hieu ung vien gradient cho toast cu.
   // Toast moi da co animation rieng.
-  let lastTick = 0;
-
-  function spin(now) {
+  let lastTick = 0, frame=0;
+  function scheduleSpin(){if(!frame&&!document.hidden&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches&&document.querySelector(toastSelector))frame=requestAnimationFrame(spin);}
+  function spin(now) {frame=0;if(document.hidden||!document.querySelector(toastSelector))return;
     if (now - lastTick > 40) {
       lastTick = now;
 
@@ -284,7 +285,7 @@
 
       for (const el of list) {
         if (
-          !el.querySelector(".ti")
+          el._bar || !el.querySelector(".ti")
         ) {
           continue;
         }
@@ -315,8 +316,8 @@
       }
     }
 
-    requestAnimationFrame(spin);
+    scheduleSpin();
   }
-
-  requestAnimationFrame(spin);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}else scheduleSpin();});
+  scan();
 })();

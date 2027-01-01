@@ -296,36 +296,17 @@
               approve ? "primary" : "ghost";
 
             button.onclick = async () => {
-              if (
-                approve &&
-                !confirm(
-                  "Xác nhận cho Plugin sửa node Figma?"
-                )
-              ) {
-                return;
-              }
-
-              try {
-                await api(
-                  "approve",
-                  {
-                    jobId: job.id,
-                    approve
-                  }
-                );
-
-                notify(
-                  approve
-                    ? "Đã duyệt lệnh."
-                    : "Đã từ chối.",
-                  "ok"
-                );
-
+              if(row.dataset.ark87Busy)return;
+              row.dataset.ark87Busy='1';const buttons=[...row.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+              let progress;try {
+                if(!window.ARKUIV71)throw Error('Chưa nạp hộp xác nhận ARK.');
+                if(!await window.ARKUIV71.ask(approve?'Xác nhận cho Plugin sửa node Figma?':'Từ chối lệnh Figma này?')){window.ARKUIV71.notify('Đã hủy thao tác.','info');return;}
+                progress=window.ARKUIV71.notify('Đang gửi quyết định…','run',0);
+                await api("approve",{jobId:job.id,approve});
+                progress.finish(approve?'Đã duyệt lệnh.':'Đã từ chối.','ok');
                 refresh.click();
-
-              } catch (error) {
-                notify(error.message, "err");
-              }
+              } catch(error){if(progress)progress.finish(error.message,'err');else notify(error.message,'err');}
+              finally{delete row.dataset.ark87Busy;buttons.forEach(b=>b.disabled=false);}
             };
 
             row.append(button);

@@ -1,0 +1,14 @@
+{
+  "schema": "ark105-canary",
+  "account": "REPLACE_ACCOUNT",
+  "worker": "REPLACE_WORKER",
+  "job": "REPLACE_COMPLETED_JOB",
+  "candidateSha": "REPLACE_SHA",
+  "stableSha": "REPLACE_SHA",
+  "stableVersion": "REPLACE_UUID",
+  "candidateVersion": "REPLACE_UUID",
+  "currentDeployment": "REPLACE_DEPLOYMENT",
+  "schemaCompatible": false,
+  "pagesCompatible": false,
+  "bindingsCompatible": false
+}

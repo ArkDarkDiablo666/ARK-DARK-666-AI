@@ -1,0 +1,17 @@
+/* Dùng cùng biến màu, nút và khoảng cách của Workspace hiện tại. */
+.ark74-virtual-table{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface,var(--panel));color:var(--ink)}
+.ark74-table-tools{padding:10px;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.ark74-table-tools .muted{margin-right:auto}
+.ark74-table-tools label{display:flex;align-items:center;gap:6px;margin:0}
+.ark74-table-tools input{width:100px;min-width:0;margin:0}
+.ark74-grid-head-clip{overflow:hidden;background:var(--raise,var(--panel));border-bottom:1px solid var(--line)}
+.ark74-grid-viewport{height:420px;max-height:60vh;overflow:auto;position:relative;overscroll-behavior:contain}
+.ark74-grid-viewport:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ark74-grid-sizer{position:relative;min-width:var(--ark74-grid-width);width:100%}
+.ark74-grid-row{display:grid;grid-template-columns:var(--ark74-grid-columns);min-width:var(--ark74-grid-width);width:100%;height:var(--ark74-row-height,38px);box-sizing:border-box}
+.ark74-grid-virtual{position:absolute;top:0;left:0}
+.ark74-grid-cell{padding:8px 10px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font:inherit;box-sizing:border-box;line-height:21px}
+.ark74-grid-head{font-weight:600}
+.ark74-grid-row [role=rowheader]{color:var(--muted);background:var(--raise,var(--panel))}
+.ark74-grid-row:hover{background:var(--raise,var(--panel))}
+@media(max-width:600px){.ark74-grid-viewport{height:340px}.ark74-table-tools .muted{flex-basis:100%}}

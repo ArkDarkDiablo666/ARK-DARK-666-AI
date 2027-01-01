@@ -1,5 +1,6 @@
 // ARK_ADMIN_SESSION_7D_V1 - Cloudflare Pages Functions /api/admin/session
 import { verifyGoogle, isAdmin } from "../../../lib/auth.js";
+import {isAccountLocked} from "../../../lib/account-locks.js";
 import {
   userFromAdminCookie, createAdminSession, revokeAdminSession,
   cookieHeader, clearCookieHeader
@@ -18,6 +19,7 @@ export async function onRequestGet({request,env}) {
   try {
     const user = await userFromAdminCookie(request,env);
     if (!isAdmin(user,env)) return j({error:"Chưa đăng nhập Admin"},401);
+    if (await isAccountLocked(env,user.email)) return j({error:"Tài khoản Admin đã bị khóa"},403);
     return j({ok:true, email:user.email, days:7});
   } catch { return j({error:"Chưa cấu hình phiên Admin trong D1"},503); }
 }

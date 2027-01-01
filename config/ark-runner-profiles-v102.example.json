@@ -1,0 +1,9 @@
+{
+  "python": {"image":"REPLACE_WITH_APPROVED_PYTHON_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && python3 main.py"],"memory_mb":512,"timeout":60},
+  "node": {"image":"REPLACE_WITH_APPROVED_NODE_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && node main.js"],"memory_mb":512,"timeout":60},
+  "rust": {"image":"REPLACE_WITH_APPROVED_RUST_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && rustc main.rs -o /work/app && /work/app"],"memory_mb":1024,"timeout":120},
+  "go": {"image":"REPLACE_WITH_APPROVED_GO_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && GOCACHE=/work/cache GO111MODULE=off GOPROXY=off go run main.go"],"memory_mb":1024,"timeout":120},
+  "cpp": {"image":"REPLACE_WITH_APPROVED_CPP_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && g++ main.cpp -o /work/app && /work/app"],"memory_mb":1024,"timeout":120},
+  "java": {"image":"REPLACE_WITH_APPROVED_JAVA_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && javac Main.java && java Main"],"memory_mb":1024,"timeout":120},
+  "fullstack-test": {"image":"REPLACE_WITH_PROJECT_CI_IMAGE@sha256:REPLACE_WITH_REAL_DIGEST","argv":["/bin/sh","-c","cp -R /input/. /work/ && /opt/ark-ci/test-project.sh"],"memory_mb":2048,"timeout":300}
+}

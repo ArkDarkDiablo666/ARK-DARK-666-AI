@@ -4,7 +4,7 @@
 'use strict';
 if(window.ARKAdminUserSuiteV1) return;
 const $=id=>document.getElementById(id);
-const modes=['chat','image','video','code','film'];
+const modes=['chat','image','video','code','film','documents','data','marketing','audio','research','library'];
 let active='chat', frameReady=false, runnerBusy=false, localId=0, currentRun=null;
 const frame=()=> $('arkUsFrame');
 const sandbox=()=> $('arkUsSandbox');
@@ -48,7 +48,7 @@ const examples={
   swift:'print("Hello ARK AI!")'
 };
 /* ARK_ADMIN_MODE_SYNC_V2_20261117 */
-let modeSeq=0, confirmedMode='chat', modeTimer=null;
+let modeSeq=0, confirmedMode='chat', modeTimer=null, pendingMode=false;
 function paint(mode){
  document.querySelectorAll('#arkUsTabs [data-us-mode]').forEach(b=>{
   const on=b.dataset.usMode===mode;
@@ -58,15 +58,15 @@ function paint(mode){
 function sendMode(mode){
  if(mode==='quick')return;
  const f=frame();if(!f?.contentWindow)return;
- const seq=++modeSeq;
+ const seq=++modeSeq;pendingMode=true;
  if(modeTimer)clearTimeout(modeTimer);
  modeTimer=setTimeout(()=>{
   if(modeSeq!==seq||active!==mode)return;
-  active=confirmedMode;paint(confirmedMode);
+  pendingMode=false;modeTimer=null;active=confirmedMode;paint(confirmedMode);
   notice('Không nhận được xác nhận chuyển chế độ '+mode+' từ Index.','warn');
  },7000);
  try{f.contentWindow.postMessage({type:'ARK_ADMIN_USER_MODE_V1',mode,seq},location.origin);}
- catch(_){clearTimeout(modeTimer);active=confirmedMode;paint(confirmedMode);notice('Không gửi được yêu cầu chuyển tab.','err');}
+ catch(_){clearTimeout(modeTimer);modeTimer=null;pendingMode=false;active=confirmedMode;paint(confirmedMode);notice('Không gửi được yêu cầu chuyển tab.','err');}
 }
 function select(mode){
  if(!modes.includes(mode))return;
@@ -82,7 +82,7 @@ function select(mode){
  if(!f)return;
  if(!f.getAttribute('src')){
   frameReady=false;
-  f.src='/?ark_admin_embed=1&ark_mode='+encodeURIComponent(mode);
+  f.src='/?ark_admin_embed=1&ark_mode='+encodeURIComponent(mode)+'&ark_suite_v=81';
  }else if(frameReady)sendMode(mode);
 }
 function activate(){select(active);}
@@ -167,11 +167,16 @@ function setupTabs() {
 
   // An iframe may be restricted by User policy: never mark its tab selected until ACK.
   window.addEventListener('message', ev => {
-    if(ev.origin!==location.origin||ev.source!==frame()?.contentWindow||
-       ev.data?.type!=='ARK_ADMIN_USER_MODE_ACK_V2')return;
+    if(ev.origin!==location.origin||ev.source!==frame()?.contentWindow)return;
     const d=ev.data;
+    if(d?.type==='ARK_ADMIN_USER_MODE_CHANGED_V81'){
+      if(!pendingMode&&d.seq===modeSeq&&modes.includes(d.actual)){active=confirmedMode=d.actual;paint(active);}
+      return;
+    }
+    if(d?.type!=='ARK_ADMIN_USER_MODE_ACK_V2')return;
     if(d.seq!==modeSeq || d.requested!==active)return;
     if(modeTimer){clearTimeout(modeTimer);modeTimer=null;}
+    pendingMode=false;
     if(d.ok===true && d.actual===active){confirmedMode=active;paint(active);}
     else {
       const rejected=active;
@@ -188,6 +193,6 @@ function setupTabs() {
   }
 }
 
-function boot(){if(!$('arkUsTabs'))return;setupTabs();if($('arkUsCode'))setupEditor();window.ARKAdminUserSuiteV1=Object.freeze({activate,select,version:'ARK_ADMIN_USER_SUITE_V1'});}
+function boot(){if(!$('arkUsTabs'))return;setupTabs();if($('arkUsCode'))setupEditor();window.ARKAdminUserSuiteV1=Object.freeze({activate,select,version:'ARK_ADMIN_USER_SUITE_V81'});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

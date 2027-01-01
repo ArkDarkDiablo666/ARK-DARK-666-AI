@@ -38,10 +38,12 @@ function rtf(s){let out='';for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);if(
 const table = Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?(0xedb88320^(n>>>1)):(n>>>1);return n>>>0;});
 function crc32(a){let c=0xffffffff;for(const b of a)c=(c>>>8)^table[(c^b)&255];return (c^0xffffffff)>>>0;}
 function validPath(s){return typeof s==='string'&&s.length>0&&s.length<=180&&!/[\\:\x00-\x1f]/.test(s)&&!s.startsWith('/')&&s.split('/').every(p=>p&&p!=='.'&&p!=='..'&&!/[. ]$/.test(p)&&!/[<>"|?*]/.test(p)&&! /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p));}
-function zip(entries){
+function zip(entries,opts={}){
  if(!entries.length||entries.length>200)throw new Error('ZIP cần 1–200 file.');
+ const limit=opts.maxBytes===undefined?MAX:Number(opts.maxBytes);
+ if(!Number.isSafeInteger(limit)||limit<1||limit>64*1024*1024)throw new Error('Giới hạn ZIP không hợp lệ (tối đa 64 MiB).');
  let off=0,centralSize=0,total=0;const local=[],central=[],seen=new Set();
- for(const [name,source] of entries){if(!validPath(name)||seen.has(name.toLowerCase()))throw new Error('Tên file ZIP không an toàn hoặc trùng: '+name);seen.add(name.toLowerCase());const n=bytes(name),b=source instanceof Uint8Array?source:bytes(source);total+=b.length;if(total>MAX)throw new Error('ZIP vượt 8 MiB.');const crc=crc32(b);
+ for(const [name,source] of entries){if(!validPath(name)||seen.has(name.toLowerCase()))throw new Error('Tên file ZIP không an toàn hoặc trùng: '+name);seen.add(name.toLowerCase());const n=bytes(name),b=source instanceof Uint8Array?source:bytes(source);total+=b.length;if(total>limit)throw new Error('ZIP vượt '+Math.round(limit/1024/1024)+' MiB.');const crc=crc32(b);
  const l=new Uint8Array(30),v=new DataView(l.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);local.push(l,n,b);
  const c=new Uint8Array(46),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,b.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,off,true);central.push(c,n);off+=30+n.length+b.length;centralSize+=46+n.length;
  }
@@ -86,7 +88,7 @@ async function build(ext,title,raw,opts={}){
  if(ext==='ipynb')out=notebook(raw);if(f.type==='cues')out=cues(raw,ext);if(ext==='svg')out=svg(title,raw);
  if(bytes(out).length>MAX)throw new Error('File đầu ra vượt 8 MiB.');return new Blob([out],{type:(textMime[ext]||'text/plain')+';charset=utf-8'});
 }
-window.ARKFileExportV64=Object.freeze({groups,formats,build,rowsOf,parseCSV});
+window.ARKFileExportV64=Object.freeze({groups,formats,build,rowsOf,parseCSV,zipEntries:zip,validPath});
 })();
 
 /* ARK_FILE_EXPORT_UI_V64 */

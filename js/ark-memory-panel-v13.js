@@ -6,14 +6,14 @@
 
   const start = () => {
     const info = document.getElementById('memInfo');
-    if (!info || document.getElementById('arkMemoryManageBtn')) return;
+    if (!info || document.getElementById('arkMemoryManageBtn') || window.ARKSuiteSession) return;
 
     // Toasts live outside <dialog> and use high-contrast, theme-neutral colors.
     // A modal dialog is in the browser top layer; toasts are displayed INSIDE
     // the dialog while it is open to avoid being hidden behind its backdrop.
     const dialog = document.createElement('dialog');
     dialog.id = 'arkMemoryDialog';
-    dialog.style.cssText = 'width:min(700px,94vw);max-height:86vh;overflow:auto;background:var(--surface,#18181b);color:var(--ink,#f4f1f1);border:1px solid var(--line,#2f2a2b);border-top:3px solid var(--accent,#e11d2e);border-radius:16px;padding:18px;box-sizing:border-box';
+    dialog.style.cssText = 'width:min(700px,94vw);max-height:86vh;overflow:visible;background:var(--surface,#18181b);color:var(--ink,#f4f1f1);border:1px solid var(--line,#2f2a2b);border-top:3px solid var(--accent,#e11d2e);border-radius:16px;padding:18px;box-sizing:border-box';
     dialog.setAttribute('aria-label', 'Bộ nhớ ARK AI');
 
     const style = document.createElement('style');
@@ -32,79 +32,15 @@
       #arkMemoryDialog .ark-memory-actions button[data-primary="true"] {background:var(--accent,#e11d2e);color:white;border-color:var(--accent,#e11d2e)}
       #arkMemoryDialog .ark-memory-actions button[data-danger="true"] {color:var(--bad,#ff6b6b)}
       #arkMemoryDialog .ark-memory-results {white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;color:var(--muted,#a3999a);font:12px/1.6 "JetBrains Mono",monospace}
-      #arkMemoryDialog .ark-memory-toast-area {position:fixed;right:16px;bottom:16px;z-index:2147483647;display:grid;gap:9px;width:min(390px,calc(100vw - 32px));pointer-events:none}
-      #arkMemoryDialog .ark-memory-toast {--tc:var(--accent,#e11d2e);position:relative;pointer-events:auto;display:flex;align-items:flex-start;gap:11px;padding:13px 38px 17px 14px;border:2px solid var(--tc);border-radius:14px;background:var(--surface,#18181b);color:var(--ink,#f4f1f1);box-shadow:0 14px 42px #0007;font:13px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden;animation:arkMemoryToastIn .18s ease-out}
-      #arkMemoryDialog .ark-memory-toast[data-type="success"] {--tc:#34d399}
-      #arkMemoryDialog .ark-memory-toast[data-type="error"] {--tc:#ff5555}
-      #arkMemoryDialog .ark-memory-toast[data-type="warning"] {--tc:#f59e0b}
-      #arkMemoryDialog .ark-memory-toast[data-type="info"] {--tc:#3b82f6}
-      #arkMemoryDialog .ark-memory-toast .toast-icon {color:var(--tc);flex:0 0 21px;width:21px;height:21px}
-      #arkMemoryDialog .ark-memory-toast .toast-icon svg {width:21px;height:21px}
-      #arkMemoryDialog .ark-memory-toast .toast-body {min-width:0;flex:1;overflow-wrap:anywhere}
-      #arkMemoryDialog .ark-memory-toast .toast-body strong {display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
-      #arkMemoryDialog .ark-memory-toast .toast-close {position:absolute;top:4px;right:6px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer;padding:2px 6px}
-      #arkMemoryDialog .ark-memory-toast .toast-progress {position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--tc);transform-origin:left;animation:arkMemoryProgress var(--duration,6s) linear forwards}
-      #arkMemoryDialog .ark-memory-toast:hover .toast-progress {animation-play-state:paused}
-      @keyframes arkMemoryToastIn {from {opacity:0;transform:translateY(12px)}to {opacity:1;transform:none}}
-      @keyframes arkMemoryProgress {to {transform:scaleX(0)}}
-      @media(max-width:600px){#arkMemoryDialog .ark-memory-toast-area {right:10px;bottom:10px;width:calc(100vw - 20px)}}
     `;
     document.head.appendChild(style);
 
-    const toastArea = document.createElement('div');
-    toastArea.className = 'ark-memory-toast-area';
-    toastArea.setAttribute('aria-live', 'polite');
-    toastArea.setAttribute('aria-relevant', 'additions');
-
-    const toastIcons = {
-      success:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
-      error:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/>',
-      warning:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v4M12 17h.01"/>',
-      info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
-    };
-    function toast(message, type = 'info', duration = 4800) {
-      const element = document.createElement('div');
-      element.className = 'ark-memory-toast';
-      element.dataset.type = type;
-      element.setAttribute('role', type === 'error' ? 'alert' : 'status');
-      const icon = document.createElement('span');
-      icon.className = 'toast-icon';
-      icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${toastIcons[type] || toastIcons.info}</svg>`;
-      const body = document.createElement('div');
-      body.className = 'toast-body';
-      const title = document.createElement('strong');
-      title.textContent = ({success:'Thành công',error:'Có lỗi',warning:'Cảnh báo',info:'Thông báo'})[type] || 'Thông báo';
-      const content = document.createElement('div');
-      content.textContent = String(message).slice(0,650);
-      body.append(title, content);
-      const close = document.createElement('button');
-      close.type = 'button';
-      close.className = 'toast-close';
-      close.textContent = '×';
-      close.setAttribute('aria-label','Đóng thông báo');
-      const progress = document.createElement('div');
-      progress.className = 'toast-progress';
-      const remove = () => { clearTimeout(timerId); element.remove(); };
-      close.addEventListener('click', remove);
-      element.append(icon, body, close, progress);
-      toastArea.appendChild(element);
-      while (toastArea.children.length > 4) toastArea.firstChild.remove();
-      let timerId = null;
-      if (duration > 0) {
-        element.style.setProperty('--duration', duration + 'ms');
-        let remaining = duration;
-        let started = performance.now();
-        const resume = () => {started=performance.now();timerId=setTimeout(remove,remaining);};
-        element.addEventListener('mouseenter', () => {
-          clearTimeout(timerId);
-          remaining=Math.max(0,remaining-(performance.now()-started));
-        });
-        element.addEventListener('mouseleave',resume);
-        resume();
-      } else progress.style.display = 'none';
-      return remove;
-    }
-
+    function toast(message,type='info',duration=4800){return window.ARKUIV71.notify(message,duration===0?'run':type,duration);}
+    let toastHost=null,anchor=null;
+    function moveHost(){const h=document.getElementById('toasts');if(!h)return;toastHost=h;anchor=document.createComment('ARK toast host');h.before(anchor);dialog.append(h);}
+    function restoreHost(){if(toastHost&&anchor?.isConnected)anchor.replaceWith(toastHost);toastHost=null;anchor=null;}
+    dialog.addEventListener('close',restoreHost);
+    dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
     const opener = document.createElement('button');
     opener.id = 'arkMemoryManageBtn';
     opener.type = 'button';
@@ -147,13 +83,12 @@
         const dismiss = toast('Đang thực hiện: ' + label, 'info', 0);
         try {
           const outcome = await action();
-          if (outcome?.message) toast(outcome.message, outcome.type || 'success');
+          if (outcome?.message) dismiss.finish(outcome.message, outcome.type || 'success');else dismiss.close();
         } catch (error) {
           const msg = String(error?.message || error);
           results.textContent = 'Lỗi: ' + msg;
-          toast('Không thể ' + label.toLowerCase() + ': ' + msg, 'error', 7500);
+          dismiss.finish('Không thể ' + label.toLowerCase() + ': ' + msg, 'error', 7500);
         } finally {
-          dismiss();
           el.textContent = label;
           busy = false;
           allButtons.forEach(b => { b.disabled = false; });
@@ -213,8 +148,8 @@
       return {message:'Đã tạo file xuất ký ức JSON.'};
     });
     button('Xóa tất cả (D1 + máy này)', async () => {
-      const accepted = window.confirm('XÓA VĨNH VIỄN hội thoại và ký ức của tài khoản này trên D1 và trình duyệt đang dùng?');
-      if (!accepted) return null;
+      const accepted = await window.ARKUIV71.ask('XÓA VĨNH VIỄN hội thoại và ký ức của tài khoản này trên D1 và trình duyệt đang dùng?');
+      if (!accepted) return {message:'Đã hủy xóa dữ liệu.',type:'info'};
       await window.ARKMemory.clearAll();
       const email = window.ARKMemoryIdentity?.current?.() || 'guest';
       localStorage.removeItem('ptv_convs');
@@ -228,13 +163,13 @@
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.textContent = 'Đóng';
-    closeButton.addEventListener('click', () => dialog.close());
+    closeButton.addEventListener('click', () => {if(!busy)dialog.close();else toast('Đang xử lý bộ nhớ.','info');});
     actions.append(closeButton);
 
-    dialog.append(heading, description, search, results, note, actions, toastArea);
+    dialog.append(heading, description, search, results, note, actions);
     document.body.appendChild(dialog);
     opener.addEventListener('click', () => {
-      dialog.showModal();
+      if(dialog.open)return;dialog.showModal();moveHost();
       if (!localStorage.getItem('ptv_gid')) {
         toast('Hãy đăng nhập Google để sử dụng bộ nhớ D1.', 'warning', 5200);
       }

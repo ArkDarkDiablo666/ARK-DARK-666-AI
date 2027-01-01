@@ -1,0 +1,43 @@
+{
+  "version": "V73",
+  "date": "2026-12-25",
+  "source": "ARK-DARK-666-AI (2).zip",
+  "modified": [
+    "README.md",
+    "RULES.md",
+    "functions/api/generate.js",
+    "index.html",
+    "js/ark-file-export-v64.js",
+    "js/chat-memory.js",
+    "js/chat-stream.js",
+    "js/modes.js",
+    "lib/gen/chat.js",
+    "lib/gen/site.js"
+  ],
+  "added": [
+    "README_FIX_V73.md",
+    "css/chat-artifacts.css",
+    "css/chat-images.css",
+    "docs/ARK_AI_V73_REPORT.md",
+    "docs/V73_SOURCE_CHECK.json",
+    "js/chat-artifacts.js",
+    "js/chat-images.js",
+    "js/chat-scroll.js",
+    "lib/gen/deliverable-intent.js",
+    "scripts/chat_artifacts_regression.py",
+    "scripts/chat_artifacts_test.mjs",
+    "scripts/chat_scroll_regression.py",
+    "scripts/chat_scroll_state_test.mjs",
+    "scripts/test-chat-media-v73.mjs",
+    "scripts/test-chat-orchestration-v73.mjs",
+    "scripts/validate_chat_artifacts.py"
+  ],
+  "excluded": [
+    ".git/",
+    ".dev.vars",
+    ".wrangler/",
+    "__pycache__/",
+    "*.bak*"
+  ],
+  "validation": "See README_FIX_V73.md and docs/ARK_AI_V73_REPORT.md. No live deployment/provider tests."
+}

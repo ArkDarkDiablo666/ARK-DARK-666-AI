@@ -70,16 +70,17 @@
       if (!s.el || s.busy || s.kind !== "progress") return;
       render(s, "ok", DONE.test(s.last) ? s.last : (Toast.doneMsg ? Toast.doneMsg(s.name) : "Đã xử lý xong"));   // nhãn đã ghi "Hoàn tất" nên nội dung nói rõ việc gì đã xong
     }
-    setInterval(() => { for (const s of Object.values(ch)) if (s.busy && s.el && s.kind === "progress") s.el.querySelector(".tt").textContent = mmss(Date.now() - s.t0); }, 1000);
-    // Viền màu chạy, vòng quay và thanh đếm do JS điều khiển (requestAnimationFrame): không phụ thuộc CSS animation,
-    // nên vẫn chạy khi hệ điều hành bật "giảm chuyển động" hoặc trình duyệt không hỗ trợ @property.
-    (function frame(now) {
-      if (!host.children.length || document.hidden) { requestAnimationFrame(frame); return; }
+    let frameId=0,lastClock=0,lastPaint=0;
+    function scheduleToastFrame(){if(!frameId&&host.childElementCount&&!document.hidden)frameId=requestAnimationFrame(frame);}
+    function frame(now){frameId=0;if(!host.childElementCount||document.hidden)return;
+      if(now-lastClock>=1000){lastClock=now;for(const s of Object.values(ch))if(s.busy&&s.el&&s.kind==='progress')s.el.querySelector('.tt').textContent=mmss(Date.now()-s.t0);}
+      const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if(now-lastPaint>=(reduced?250:32)){lastPaint=now;
       for (const el of host.children) {
         const err = el.classList.contains("err");
-        el.style.setProperty("--ang", ((now / (err ? 1400 : 2600)) % 1 * 360).toFixed(1) + "deg");
+        if(!reduced)el.style.setProperty("--ang", ((now / (err ? 1400 : 2600)) % 1 * 360).toFixed(1) + "deg");
         const sp = el.querySelector(".sp");
-        if (sp) sp.style.transform = "rotate(" + ((now / 800) % 1 * 360).toFixed(1) + "deg)";
+        if (sp && !reduced) sp.style.transform = "rotate(" + ((now / 800) % 1 * 360).toFixed(1) + "deg)";
         const b = el._bar, bar = el.querySelector(".tbar");
         if (b && bar) {
           const p = Math.min(1, Math.max(0, ((b.paused || now) - b.t0) / b.ms));
@@ -88,8 +89,11 @@
           bar.style.opacity = run ? (0.775 + 0.225 * Math.cos(now / 1400 * 2 * Math.PI)).toFixed(3) : "1";
         }
       }
-      requestAnimationFrame(frame);
-    })(performance.now());
+      }
+      scheduleToastFrame();
+    }
+    new MutationObserver(scheduleToastFrame).observe(host,{childList:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&frameId){cancelAnimationFrame(frameId);frameId=0;}else scheduleToastFrame();});
     let openAsk = null;   // hộp xác nhận đang mở (nếu có)
     return {
       // Thông báo độc lập (xếp chồng): kind = ok | err | info | warn
@@ -157,6 +161,7 @@
         if (!msg) return;
         s.last = msg;
         if (isErr) { clearTimeout(s.fin); s.fin = 0; render(s, "err", msg); return; }
+        if (/^Đã (?:tạm dừng|dừng|hủy|huỷ)\b/u.test(msg)) { clearTimeout(s.fin); s.fin = 0; render(s, "info", msg); return; }
         if (s.fin) { clearTimeout(s.fin); s.fin = 0; render(s, "ok", msg); return; }   // kết quả đến ngay sau khi tác vụ kết thúc
         render(s, s.busy || /(…|\.\.\.)\s*$/.test(msg) ? "progress" : "ok", msg);
       },

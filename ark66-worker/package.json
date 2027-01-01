@@ -8,19 +8,35 @@
     "build:v67": "esbuild yjs-entry67.js --bundle --format=esm --platform=browser --outfile=../js/ark-yjs-v67.js",
     "test:v67": "node test-v67-crdt.mjs",
     "build:v69": "node build69.mjs",
-    "test:v69": "node test-v69.mjs"
+    "test:v69": "node test-v69.mjs",
+    "build:v74": "node build74.mjs",
+    "build:all": "node build-all74.mjs",
+    "test:v74": "node test-all74.mjs",
+    "test:v75": "node test-all74.mjs",
+    "test:v76": "node test-all74.mjs",
+    "deploy:pages": "node deploy-pages74.mjs"
   },
   "dependencies": {
     "@cloudflare/puppeteer": "1.4.0",
     "yjs": "13.6.27",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-    "sql.js": "^1.14.1",
-    "hyparquet": "^1.17.0",
-    "docx": "^9.16.2",
-    "pptxgenjs": "4.0.1"
+    "sql.js": "1.17.0",
+    "hyparquet": "1.35.3",
+    "docx": "9.20.0",
+    "pptxgenjs": "4.0.1",
+    "@cloudflare/sandbox": "1.0.3",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@tanstack/virtual-core": "3.22.2",
+    "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+    "apache-arrow": "17.0.0",
+    "hyparquet-compressors": "1.1.5"
   },
   "devDependencies": {
-    "wrangler": "^4.141.0",
-    "esbuild": "0.25.12"
+    "wrangler": "4.177.0",
+    "esbuild": "0.25.12",
+    "happy-dom": "21.0.4"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

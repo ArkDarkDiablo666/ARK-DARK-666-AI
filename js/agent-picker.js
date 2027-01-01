@@ -13,7 +13,7 @@
   const hint = document.getElementById("agentHint");
   if (!select) return;
 
-  const TASKS = new Set(["chat", "code", "image", "ui", "video", "film"]);
+  const TASKS = new Set(["chat", "code", "image", "ui", "video", "film", "image-plan", "video-plan"]);
   const NAMES = {
     chat: "Chat", code: "Code", image: "Ảnh", ui: "Giao diện",
     video: "Video", film: "Phim"
@@ -25,7 +25,7 @@
   let requestVersion = 0;
   let currentAgents = [];
 
-  const storageKey = (task) => "ptv_agent_" + task;
+  const storageKey = (task) => "ptv_agent_" + (window.ARKSuiteSession?"admin-user-":"") + task;
 
   function savedAgent(task) {
     try {
@@ -85,7 +85,7 @@
       const response = await fetch("/api/agents?task=" + encodeURIComponent(task), {
         method: "GET",
         cache: "no-store",
-        headers: { Accept: "application/json" }
+        headers: { Accept: "application/json", ...(window.ARKSuiteSession?{"x-ark-admin-suite":"1"}:{}) }
       });
 
       if (!response.ok) {
@@ -119,7 +119,7 @@
     // Backend hiểu agentId="" là chọn Agent mặc định (nếu có).
     const automatic = document.createElement("option");
     automatic.value = "";
-    automatic.textContent = "Tự động (Agent mặc định nếu có)";
+    automatic.textContent = "ARK Agent (mặc định)";
     select.appendChild(automatic);
 
     for (const agent of agents) {
@@ -134,13 +134,12 @@
 
     const defaultAgent = agents.find((agent) => agent.isDefault);
     if (!agents.length) {
-      setHint("Chưa có Agent cho tab " + (NAMES[task] || task) +
-        ". Bạn có thể tạo và bật Agent trong trang Admin.");
+      setHint("ARK Agent sử dụng luồng mặc định của hệ thống. Admin có thể cấu hình Agent chuyên trách.");
     } else if (chosenId) {
       const agent = agents.find((item) => item.id === chosenId);
       setHint("Đang chọn: " + agent.name + ". Agent có thể dùng model và skill riêng.");
     } else if (defaultAgent) {
-      setHint("Tự động dùng Agent mặc định: " + defaultAgent.name + ".");
+      setHint("ARK Agent đang dùng cấu hình mặc định của hệ thống.");
     } else {
       setHint("Có " + agents.length + " Agent. Chọn một Agent hoặc để máy chủ xử lý mặc định.");
     }
@@ -168,7 +167,7 @@
       select.replaceChildren();
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "Tự động (chưa tải được danh sách)";
+      option.textContent = "ARK Agent (chưa tải được danh sách)";
       select.appendChild(option);
       select.disabled = false;
       setHint(error.message || "Không thể tải danh sách Agent.", true);

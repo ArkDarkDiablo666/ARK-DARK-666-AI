@@ -1,0 +1,53 @@
+/* V94: use the Admin design tokens, scoped only to notebook. */
+#arkNotebookV2 #nbProjectRunBarV94{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;padding:10px 12px;min-width:0;background:var(--surface);border-block:1px solid var(--line)}
+#arkNotebookV2 #nbProjectRunBarV94 label{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 155px;font-size:11px;color:var(--muted);font-weight:600}
+#arkNotebookV2 #nbProjectRunBarV94 label:first-child{flex:2 1 260px}
+#arkNotebookV2 #nbProjectRunBarV94 select,#arkNotebookV2 #nbProjectRunBarV94 button{box-sizing:border-box;height:38px!important;min-height:38px!important;max-width:100%;font:inherit;font-size:12px;border-radius:8px;padding:0 10px;min-width:0}
+#arkNotebookV2 #nbProjectRunBarV94 button{flex:0 0 auto;white-space:normal}
+#arkNotebookV2 #nbRunProjectV94{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:700}
+#arkNotebookV2 #nbRuntimeStateV94{flex:1 0 100%;font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+#arkNotebookV2 .nb-docbar,#arkNotebookV2 .nb-toolbar,#arkNotebookV2 .nb-exitbar{flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+#arkNotebookV2 .nb-docbar>button,#arkNotebookV2 .nb-toolbar>button,#arkNotebookV2 .nb-exitbar>button,#arkNotebookV2 .nb-docbar>select,#arkNotebookV2 .nb-toolbar>select{box-sizing:border-box;min-height:38px!important;height:38px!important;max-width:100%;padding-block:0;min-width:0}
+#arkNotebookV2 .nb-docbar #nbLang{max-width:min(300px,100%);width:auto}
+#arkNotebookV2 #nbDocName{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:620px){#arkNotebookV2 #nbProjectRunBarV94 label,#arkNotebookV2 #nbProjectRunBarV94 label:first-child{flex:1 1 100%}#arkNotebookV2 #nbProjectRunBarV94 button{flex:1 1 130px}#arkNotebookV2 #nbProjectRunBarV94{padding:8px}}
+
+/* V98: separate creation language; retain the current toolbar size. */
+#arkNotebookV2 #nbNewFileLang98{box-sizing:border-box;height:38px!important;min-height:38px!important;max-width:min(200px,100%);width:auto;min-width:0;padding:0 8px;}
+
+/* V99: layout tokens, independent creation controls, no global toast overrides. */
+/* V100: one atomic toolbar group. Only the parent toolbar may wrap it. */
+#arkNotebookV2 .nb-toolbar > .nb-create-file99{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:6px;flex:0 0 auto;width:min(100%,320px);min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:0}
+#arkNotebookV2 .nb-create-file99 label{display:block;align-self:center;font:inherit;color:var(--muted);white-space:nowrap;margin:0;padding:0}
+#arkNotebookV2 .nb-create-file99 #nbNewFile{width:auto;min-width:0;white-space:nowrap;margin:0;justify-self:end}
+#arkNotebookV2 .nb-create-file99 :is(button,select),#arkNotebookV2 #arkExplorerV14 .ark-v14-tree-actions button,#arkNotebookV2 #ark20Modes button,#arkNotebookV2 #nbProject,#arkNotebookV2 .nb-modal-actions button,#arkNotebookV2 #arkTreeV14Filter{box-sizing:border-box;min-height:38px!important;height:38px!important;padding-block:0!important;max-width:100%;border-radius:8px!important}
+#arkNotebookV2 .nb-create-file99 #nbNewFileLang98{width:100%;min-width:0!important;max-width:100%;margin:0;text-overflow:ellipsis}
+#arkNotebookV2 #nbLang{flex:0 1 180px;min-width:112px;max-width:100%}
+#arkNotebookV2 :is(.nb-toolbar,.nb-docbar,.nb-exitbar,#nbProjectRunBarV94){align-items:center;gap:8px}
+#arkNotebookV2 #nbProjectRunBarV94{align-items:flex-end}
+#arkNotebookV2 .nb-docbar #nbStatus{min-width:0;overflow-wrap:anywhere}
+#arkNotebookV2 #nbDocName{overflow-wrap:anywhere}
+#arkNotebookV2 :is(#ark20Modes,#arkTreeV14,#arkTreeV14Filter){background:var(--field);color:var(--ink);border-color:var(--line)}
+#arkNotebookV2 #ark20Modes button{background:var(--raise);color:var(--ink);border-color:var(--line)}
+#arkNotebookV2 #ark20Modes button.active{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+#arkNotebookV2 :is(.nb-modal,.nb-exit-modal){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#arkNotebookV2 :is(.ark-v14-tree-actions,.nb-modal-actions,.nb-exit-actions){flex-wrap:wrap}
+#arkNotebookV2 .nb-foot{flex-wrap:wrap}
+#arkNotebookV2 #nbRunnerInfo{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #arkNotebookV2.ark20-ide .nb-main{flex-direction:column!important;height:auto!important;max-height:none!important;overflow:visible!important}
+ #arkNotebookV2.ark20-ide .nb-explorer{flex:0 0 auto!important;min-width:0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:300px!important;border-right:0;border-bottom:1px solid var(--line)}
+ #arkNotebookV2.ark20-ide .nb-workbench{height:auto!important;max-height:none!important;min-height:560px!important;overflow:visible!important}
+ #arkNotebookV2.ark20-ide .ark20-panes{flex:0 0 420px!important;min-height:420px!important;max-height:none!important}
+ #arkNotebookV2 .nb-toolbar > .nb-create-file99{width:100%;flex:0 0 100%}
+ #arkNotebookV2 .nb-toolbar #nbProject{min-width:0!important;max-width:100%;flex:1 1 160px}
+ #arkNotebookV2 #nbDocName{flex:1 0 100%;max-width:100%!important}
+ #arkNotebookV2 #nbStatus{flex:1 0 100%;max-width:100%;margin-left:0}
+ #arkNotebookV2 #nbProjectRunBarV94 label,#arkNotebookV2 #nbProjectRunBarV94 label:first-child{flex:1 1 100%}
+ #arkNotebookV2 #nbProjectRunBarV94 button{flex:1 1 130px}
+}
+@media(max-width:700px){
+ #arkNotebookV2 .nb-exitbar button{flex:1 1 135px!important;min-width:0!important;white-space:normal}
+ #arkNotebookV2 .nb-export-state{min-width:0;flex:1 1 100%;overflow-wrap:anywhere}
+}
+@media(max-width:390px){#arkNotebookV2 .nb-exitbar button{flex-basis:100%!important}}

@@ -1,7 +1,7 @@
 // Route: /api/admin/agents — CRUD agent cho admin (GET danh sách đầy đủ, POST tạo, PUT sửa, DELETE xoá).
 // Đặt tại functions/api/admin/agents.js
 import { verifyGoogle, isAdmin, logEvent } from "../../../lib/auth.js";
-import { listAll, createAgent, updateAgent, deleteAgent } from "../../../lib/gen/agents.js";
+import { availableAgents, createAgent, updateAgent, deleteAgent } from "../../../lib/gen/agents.js";
 import { validateAgent } from "../../../lib/ark-v45-guard.js"; // ARK_V45_AGENT_VALIDATION
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json; charset=utf-8" } });
@@ -14,7 +14,7 @@ async function requireAdmin(request, env) {
 export async function onRequestGet({ request, env }) {
   const user = await requireAdmin(request, env);
   if (!user) return json({ error: "Không có quyền" }, 403);
-  return json({ agents: await listAll(env) });
+  return json({ agents: await availableAgents(env) });
 }
 
 export async function onRequestPost({ request, env }) {

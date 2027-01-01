@@ -1,0 +1,9 @@
+/* V93 scoped: same ARK tokens and component height. */
+#s-agents .card-h,#s-skills .card-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;min-width:0}
+#s-agents .ag-btnrow,#s-skills .ag-btnrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+#s-agents .ag-btnrow>button,#s-skills .ag-btnrow>button,#s-skills #tSkills button,#s-agents #tAgents button{min-height:38px;max-width:100%;white-space:normal}
+#ark93SkillFind,#agFind,#ark93SkillMode{min-height:38px;max-width:100%;min-width:0}
+#skTabs[hidden]{display:none!important}#skTabs{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+#tSkills td,#tAgents td{overflow-wrap:anywhere;vertical-align:middle}#tSkills td:last-child,#tAgents td:last-child{min-width:120px}
+#ark93AgentCount,#ark93SkillCount{margin:8px 0;color:var(--muted)}
+@media(max-width:680px){#s-agents .card-h,#s-skills .card-h{align-items:stretch}#s-skills .ag-btnrow,#s-agents .ag-btnrow{width:100%}#ark93SkillFind,#agFind{flex:1 1 100%;width:100%}}

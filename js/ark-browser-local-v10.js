@@ -94,6 +94,7 @@
   }
   function boot(){
     const notebook=$('arkNotebookV2');if(!notebook)return false;
+    if(window.ARKProjectRuntimeV94)return true;
     $('arkUniversalPanel')?.remove();$('nbV7Diag')?.remove();
     $('arkBrowserV9Button')?.remove();$('arkBrowserV9Use')?.closest('label')?.remove();
     let btn=$('arkLocalCompilerBtn');
@@ -109,7 +110,7 @@
     const info=$('nbRunnerInfo');if(info)info.textContent='Notebook chạy trực tiếp Python/JavaScript; các runtime khác tùy assets được cài.';
     return true;
   }
-  window.addEventListener('click',intercept,true);
+  if(!window.ARKProjectRuntimeV94)window.addEventListener('click',intercept,true);
   // Set early to disable older popup bridge capture logic.
   window.ARKBrowserLocalV10=Object.freeze({launch,abort,version:'V39-single-workspace'});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();

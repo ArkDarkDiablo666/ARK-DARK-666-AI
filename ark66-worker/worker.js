@@ -1,3 +1,7 @@
+import {cron103} from '../lib/platform-v103.js';
+import {cron102} from '../lib/autonomy-v102.js';
+import {cron101} from '../lib/evolution-v101.js';
+import {integrations74} from './integrations74.js';
 // ARK_WORKSPACE_PLUS_V69
 import {plus69,cron69} from './plus69.js';
 import {ArkCollab69} from './collab69.js';
@@ -14,10 +18,11 @@ import {extension67} from './extension67.js';
 import {ArkAgent67} from './agent67.js';
 import {ArkSandbox67,sandbox67} from './sandbox67.js';
 export {ArkWork66,ArkSandbox66,ArkAgent67,ArkSandbox67};
-export default {scheduled(event,env,ctx){ctx.waitUntil(Promise.allSettled([tick(env),cron69(env)]))},async fetch(request,env){try{if(new URL(request.url).pathname==='/collab69'){
- const secret=request.headers.get('x-ark66-secret')||'';if(request.method!=='GET'||!env.COLLAB69||String(env.ARK66_SERVICE_SECRET||'').length<32||!secret||await hash(secret)!==await hash(env.ARK66_SERVICE_SECRET))return new Response('Forbidden',{status:403});const id=ident(request.headers.get('x-ark-document'));return env.COLLAB69.getByName(id).fetch(new Request('https://ark69.internal/ws',{headers:{upgrade:'websocket','x-ark-owner':email(request.headers.get('x-ark-owner')),'x-ark-document':id}}));
+export default {scheduled(event,env,ctx){ctx.waitUntil(Promise.allSettled([tick(env),cron69(env),cron101(env),cron102(env),cron103(env)]))},async fetch(request,env,ctx){if(ctx?.waitUntil)env={...env,_arkWaitUntil74:ctx.waitUntil.bind(ctx)};try{if(new URL(request.url).pathname==='/collab69'){
+ const secret=request.headers.get('x-ark66-secret')||'';if(request.method!=='GET'||!env.COLLAB69||String(env.ARK66_SERVICE_SECRET||'').length<32||!secret||await hash(secret)!==await hash(env.ARK66_SERVICE_SECRET))return new Response('Forbidden',{status:403});const id=ident(request.headers.get('x-ark-document'));return env.COLLAB69.getByName(id).fetch(new Request('https://ark69.internal/ws',{headers:{upgrade:'websocket','x-ark-owner':email(request.headers.get('x-ark-owner')),'x-ark-document':id,'x-ark-collab-expiry':request.headers.get('x-ark-collab-expiry')||''}}));
  }if(request.method!=='POST'||new URL(request.url).pathname!=='/api'||String(env.ARK66_SERVICE_SECRET||'').length<32)return j({error:'Không được phép.'},403);const key=request.headers.get('x-ark66-secret')||'';if(!key||await hash(key)!==await hash(env.ARK66_SERVICE_SECRET))return j({error:'Không được phép.'},403);const raw=await request.text();if(raw.length>230000)return j({error:'Body quá lớn.'},413);const x=JSON.parse(raw),o=email(x.owner),b=x.body;if(!b||typeof b!=='object'||Array.isArray(b))return j({error:'Body không hợp lệ.'},400);
  if(b.action==='health'){let schema=false;try{await first(env.DB,'SELECT COUNT(*) AS n FROM ark66_jobs');schema=true}catch{}return j({schema,work:!!env.WORK&&!!env.ANTHROPIC_API_KEY,vector:!!env.AI&&!!env.VECTOR,graph:schema,artifacts:schema,browser:!!env.BROWSER&&!!env.ARK66_BROWSER_ORIGINS,sandbox:!!env.SANDBOX&&env.ARK66_ENABLE_SANDBOX==='1',voice:!!env.OPENAI_REALTIME_API_KEY&&!!env.ARK66_VOICE_MODELS,voiceModels:String(env.ARK66_VOICE_MODELS||'').split(',').filter(Boolean),note:'Đây là kiểm tra binding/cấu hình, không phải kiểm tra live provider.'})}
+ if(b.action==='v74-health')return j(integrations74(env,o,x.admin===true));
  if(!env.DB)return j({error:'Thiếu D1.'},503);
  if(typeof b.action==='string'&&b.action.startsWith('v69-'))return j(await plus69(env,o,b));
  if(typeof b.action==='string'&&b.action.startsWith('v67-'))return j(await extension67(env,o,b));

@@ -5,7 +5,7 @@
   if (window.ARKStudioV29) return;
   const $ = id => document.getElementById(id);
   const BASE = 'http://127.0.0.1:8765';
-  let result = null, draft = '', pendingCode = null, active = false;
+  let result = null, draft = '', proposalMeta=null, proposalOwner=null, pendingCode = null, active = false;
   let lastNotice = '', lastNoticeAt = 0, oncePending = false;
   const gid = () => sessionStorage.getItem('adm_gid') || '';
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,15 +133,16 @@
       ensureRights();
       await requireAdmin();
       const url = parseGithub(), requirement = $('arkStRequirement').value.trim();
+      draft='';proposalMeta=null;proposalOwner=null;$('arkStProposalZip').disabled=true;$('arkStDownloadPy').disabled=true;
       const running = begin();
-      const data = await api(mode, {url, requirement, output: $('arkStTarget').value});
+      const owner=gid();const data = await api(mode, {url, requirement, output: $('arkStTarget').value});if(!owner||owner!==gid())throw Error('Phiên Admin đã thay đổi.');
       result = null;
       if (mode === 'inspect') {
         details(`REPO: ${data.full_name}\nBranch: ${data.branch}\nNgôn ngữ: ${data.language || 'không rõ'}\n\n${data.description || ''}\n\nFILES:\n${(data.files || []).map(f => ' • ' + f.path).join('\n')}\n\nLƯU Ý:\n${(data.warnings || []).join('\n')}`);
         const warning = Array.isArray(data.warnings) && data.warnings.length;
         running.finish(warning ? 'Đã đọc repo; có lưu ý cần xem' : 'Đã đọc cấu trúc GitHub', warning ? 'warn' : 'ok');
       } else {
-        draft = data.text || '';
+        draft = data.text || '';proposalOwner=owner;proposalMeta={url,requirement,truncated:!!data.truncated,created:new Date().toISOString()};$('arkStProposalZip').disabled=!draft.trim();
         details(draft);
         $('arkStDownloadPy').disabled = !/```(?:python|py)|^#!|^import /m.test(draft);
         running.finish(data.truncated ? 'Bản thảo AI có thể bị cắt; cần kiểm tra trước khi sử dụng' : 'AI đã tạo bản thảo source/script; cần duyệt trước khi chạy', data.truncated ? 'warn' : 'ok');
@@ -236,7 +237,8 @@
       running.finish('Đã gửi ZIP tới trình duyệt để tải', 'ok');
     });
   }
-  function downloadPython() {
+  async function downloadPython() {
+    try{await requireAdmin();if(!proposalOwner||proposalOwner!==gid())throw Error('Phiên Admin đã thay đổi.');}catch(e){notify(e.message,'err');return;}
     const match = draft.match(/```(?:python|py)\s*\n([\s\S]*?)```/i);
     const py = match?.[1] || (draft.startsWith('#!') ? draft : '');
     if (!py) {
@@ -248,6 +250,12 @@
     status('Đã gửi script Python tới trình duyệt; hãy kiểm tra trước khi chạy', 'ok');
     notify('Đã chuẩn bị script Python để tải', 'ok');
   }
+  async function downloadProposal(){return withActivity($('arkStProposalZip'),'Đang đóng gói bản đề xuất…',async begin=>{
+    await requireAdmin();if(!proposalOwner||proposalOwner!==gid())throw Error('Phiên Admin đã thay đổi.');if(!draft.trim()||!proposalMeta)throw Error('Chưa có đề xuất AI.');const running=begin();const zip=window.ARKFileExportV64?.zipEntries;if(!zip)throw Error('Chưa nạp bộ ZIP dùng chung.');
+    const files=[['PROPOSAL.md',draft],['manifest.json',JSON.stringify({schema:'ark-studio-proposal-v87',verification:'proposed_not_executed',...proposalMeta},null,2)],['README.txt','Bản đề xuất do AI tạo, chưa chạy hoặc xác minh. Không tự áp dụng/deploy. Đọc diff và dùng ARK Evolution để review trước khi áp dụng.']];
+    const match=draft.match(/```(?:python|py)\s*\n([\s\S]*?)```/i);if(match?.[1])files.push(['proposal.py',match[1]]);
+    saveBlob(zip(files),'ARK-studio-proposal.zip');running.finish('Đã chuẩn bị ZIP bản đề xuất (chưa kiểm thử).','ok');
+  });}
   async function copy() {
     try {
       const text = $('arkStDetail').textContent;
@@ -296,6 +304,7 @@
       ['arkStBuild', build],
       ['arkStDownload', downloadPackage],
       ['arkStDownloadPy', downloadPython],
+      ['arkStProposalZip', downloadProposal],
       ['arkStCopy', copy],
       ['arkStCheck', checkLocal]
     ];

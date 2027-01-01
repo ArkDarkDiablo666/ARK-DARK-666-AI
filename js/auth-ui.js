@@ -151,7 +151,9 @@
 
   const applyTabs = () => {
     TAB_KEYS.forEach((k) => { $(TAB_BTN[k]).hidden = !tabOn(k); });
-    $("modeMenu").hidden = visibleTabs().length <= 1;
+    const policy=window.ARKUserTabPolicyV2;
+    const extra=['connections','documents','data','marketing','audio','research','library'].filter(k=>policy?.tabs?.[k]===true);
+    $("modeMenu").hidden = visibleTabs().length+extra.length <= 1;
   };
 
   applyTabs();
@@ -159,6 +161,7 @@
   // The legacy auth-ui preferences are separate from ark-user-tabs-policy-v2.
   // Recompute them after a real server-side Admin confirmation.
   document.addEventListener('ark-admin-embed-ready', () => applyTabs());
+  document.addEventListener('ark-user-tabs-updated', () => applyTabs());
   document.addEventListener('ark-admin-embed-denied', () => {
     applyTabs();
     if (!tabOn(mode)) setMode(visibleTabs()[0] || 'chat');

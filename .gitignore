@@ -42,3 +42,7 @@ local.properties
 /ARK_ALL_TOAST_AUDIT.json
 /ARK_DISPLAY_AUDIT_*.md
 /ARK_TOAST_AUDIT_*.md
+# ARK V74 build/runtime (not backups)
+.ark74-tools/
+.ark74-dist/
+.ark74-build/

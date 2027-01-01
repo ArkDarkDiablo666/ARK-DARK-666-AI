@@ -1,0 +1,9 @@
+{
+  "schema": "ark105-d1-recovery",
+  "account": "REPLACE_ACCOUNT",
+  "database": "REPLACE_D1_ID",
+  "currentBookmark": "REPLACE_BOOKMARK",
+  "targetBookmark": "REPLACE_BOOKMARK",
+  "writesFrozen": false,
+  "lossReviewed": false
+}

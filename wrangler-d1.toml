@@ -5,3 +5,17 @@ compatibility_date = "2026-11-06"
 binding = "DB"
 database_name = "ark-ai"
 database_id = "f50d9962-c415-44d1-85fd-6e6062c977fc"
+
+
+name = "ark-cloud-v66"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = false
+preview_urls = false
+keep_vars = true
+
+[vars]
+ARK66_ENABLE_SANDBOX = "0"
+ARK67_ENABLE_SANDBOX = "0"

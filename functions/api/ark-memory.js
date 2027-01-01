@@ -9,7 +9,7 @@ export async function onRequest({request,env,waitUntil}){
  if(request.method==='POST' && request.headers.get('origin')!==new URL(request.url).origin) return response({error:'Origin không hợp lệ'},403);
  const user=await verifyGoogle(request.headers.get('x-google-id')||'',env).catch(()=>null);
  if(!user?.email) return response({error:'Cần đăng nhập Google để sử dụng bộ nhớ'},401);
- const owner=user.email.toLowerCase(); const url=new URL(request.url);
+ const owner=user.email.toLowerCase(); const memoryEnv={...env,_user:owner}; const url=new URL(request.url);
  let body={};
  if(request.method==='POST'){
   const len=Number(request.headers.get('content-length')||0);
@@ -21,31 +21,31 @@ export async function onRequest({request,env,waitUntil}){
  if(request.method==='GET'&&!['conversations','project','search','memories','export','read_archive','identity'].includes(op))return response({error:'Thao tác yêu cầu POST'},405);
  if(op==='identity')return response({owner});
  try{
-  if(op==='sync'){const r=await saveConversation(env,owner,body.conversation,{fullIndex:body.fullIndex===true});if(env.AI&&env.ARK_MEMORY_VECTOR&&waitUntil)waitUntil(indexRecentVectors(env,owner,4));return response(r);}
-  if(op==='conversations') return response({conversations:await listConversations(env,owner)});
-  if(op==='delete_conversation') return response(await deleteConversation(env,owner,body.convId));
+  if(op==='sync'){const r=await saveConversation(memoryEnv,owner,body.conversation,{fullIndex:body.fullIndex===true});if(env.AI&&env.ARK_MEMORY_VECTOR&&waitUntil)waitUntil(indexRecentVectors(memoryEnv,owner,4));return response(r);}
+  if(op==='conversations') return response({conversations:await listConversations(memoryEnv,owner)});
+  if(op==='delete_conversation') return response(await deleteConversation(memoryEnv,owner,body.convId));
   if(op==='remember'){
-   const r=await remember(env,owner,body);
+   const r=await remember(memoryEnv,owner,body);
    // Vectorize optional. D1 commit is authoritative even if vector indexing fails.
    if(env.AI&&env.ARK_MEMORY_VECTOR){
     const row=await env.DB.prepare('SELECT id FROM ark_mem_docs WHERE owner=? AND doc_key=?').bind(owner,'memory:'+r.id).first();
-    if(row) await indexVector(env,owner,row.id,body.content).catch(e=>console.warn('Vector index',String(e)));
+    if(row) await indexVector(memoryEnv,owner,row.id,body.content).catch(e=>console.warn('Vector index',String(e)));
    }
    return response(r);
   }
-  if(op==='forget') return response(await forget(env,owner,body.id));
-  if(op==='project') return response(await getProject(env,owner,body.project||url.searchParams.get('project')));
-  if(op==='project_save') return response(await saveProject(env,owner,body));
-  if(op==='task_update') return response(await taskUpdate(env,owner,body));
-  if(op==='search') return response({matches:await searchMemory(env,owner,body.query||url.searchParams.get('q'),{project:body.project||'',limit:body.limit||8})});
-  if(op==='index'){if(!env.AI||!env.ARK_MEMORY_VECTOR)return response({error:'Cần AI và ARK_MEMORY_VECTOR binding'},400);return response(await indexRecentVectors(env,owner,8));}
-  if(op==='memories') return response({memories:await listMemories(env,owner)});
-  if(op==='archive') return response(await archiveText(env,owner,body));
-  if(op==='read_archive') return response(await readArchive(env,owner,body));
-  if(op==='export') return response({conversations:await listConversations(env,owner,80),memories:await listMemories(env,owner,200)});
+  if(op==='forget') return response(await forget(memoryEnv,owner,body.id));
+  if(op==='project') return response(await getProject(memoryEnv,owner,body.project||url.searchParams.get('project')));
+  if(op==='project_save') return response(await saveProject(memoryEnv,owner,body));
+  if(op==='task_update') return response(await taskUpdate(memoryEnv,owner,body));
+  if(op==='search') return response({matches:await searchMemory(memoryEnv,owner,body.query||url.searchParams.get('q'),{project:body.project||'',limit:body.limit||8})});
+  if(op==='index'){if(!env.AI||!env.ARK_MEMORY_VECTOR)return response({error:'Cần AI và ARK_MEMORY_VECTOR binding'},400);return response(await indexRecentVectors(memoryEnv,owner,8));}
+  if(op==='memories') return response({memories:await listMemories(memoryEnv,owner)});
+  if(op==='archive') return response(await archiveText(memoryEnv,owner,body));
+  if(op==='read_archive') return response(await readArchive(memoryEnv,owner,body));
+  if(op==='export') return response({conversations:await listConversations(memoryEnv,owner,80),memories:await listMemories(memoryEnv,owner,200)});
   if(op==='delete_all') {
    if(body.confirm!=='DELETE MY ARK MEMORY') return response({error:'Yêu cầu xác nhận xóa'},400);
-   return response(await deleteAll(env,owner));
+   return response(await deleteAll(memoryEnv,owner));
   }
   return response({error:'Operation không hỗ trợ'},400);
  }catch(e){return fail(e)}

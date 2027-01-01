@@ -1,11 +1,11 @@
 // ARK V63 — Admin only; pinned public skill review; no executable attachments.
 import { userFromAdminCookie } from '../../../lib/admin-session.js';
 import { isAdmin, logEvent } from '../../../lib/auth.js';
-import { invalidateMarketSkillsV63 } from '../../../lib/gen/agents.js';
+import { invalidateMarketSkillsV63, validateSkillScope93 } from '../../../lib/gen/agents.js';
 import { searchMarket,scanRepo,previewSkill,digest,tasks } from '../../../lib/gen/ark-market-v63.js';
 import { ensureMarketSchema } from '../../../lib/gen/ark-skill-metrics-v63.js';
 const J=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
-const scope=x=>{const s=[...new Set(Array.isArray(x)?x:[])];if(!s.length||s.some(t=>!tasks.includes(t)))throw Error('Chọn ít nhất một tác vụ hợp lệ.');return s.join(',');};
+const scope=x=>validateSkillScope93(Array.isArray(x)&&x.length?x:'auto');
 const idOK=x=>typeof x==='string'&&/^sk_m63_[a-f0-9]{24}$/.test(x);
 const all=async(db,q,...a)=>(await db.prepare(q).bind(...a).all()).results||[];
 const first=(db,q,...a)=>db.prepare(q).bind(...a).first();

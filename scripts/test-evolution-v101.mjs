@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import {status101,create101,advance101,cancel101,get101,list101,attachAudit101,cron101,validateAudit101,advise101,validateAdvice101} from '../lib/evolution-v101.js';
+import {remoteAudit101} from '../lib/evolution-audit-bridge-v101.js';
+const db=new DatabaseSync(':memory:');
+const DB={prepare(sql){const wrap=args=>({async first(){return db.prepare(sql).get(...args)||null},async all(){return {results:db.prepare(sql).all(...args)}},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}}}});return {...wrap([]),bind(...a){return wrap(a)}};}};
+const env={DB,ADMIN_EMAILS:'admin@example.com',ARK101_MONITOR_OWNER:'admin@example.com',ARK101_AUTO_MONITOR:'1'},o='admin@example.com',other='other@example.com';
+const now=Date.now(),day=86400000;
+assert.equal((await status101(env)).schema,false);
+const sql=readFileSync(new URL('../migrations/0101_evolution.sql',import.meta.url),'utf8');db.exec(sql);db.exec(sql);
+assert.equal((await status101(env)).schema,true);
+db.exec('CREATE TABLE usage(ts INTEGER, task TEXT,ok INTEGER,status INTEGER,ms INTEGER);CREATE TABLE ark_account_locks(email TEXT PRIMARY KEY,locked INTEGER);');
+const insert=db.prepare('INSERT INTO usage VALUES (?,?,?,?,?)');
+for(let i=0;i<20;i++){insert.run(now-day,'chat',i<8?0:1,i<8?500:200,2000);insert.run(now-8*day,'chat',1,200,1000);}insert.run(now-day,'secret user string',1,200,10);
+const id=crypto.randomUUID();await create101(env,o,id);await create101(env,o,id);assert.equal((await list101(env,o)).length,1);assert.equal((await list101(env,other)).length,0);await assert.rejects(get101(env,other,id),e=>e.status===404);
+const race=await Promise.allSettled([advance101(env,o,id),advance101(env,o,id)]);assert.equal(race.filter(x=>x.status==='fulfilled').length,1);assert.equal((await get101(env,o,id)).stage,1);
+// Fresh call resumes persisted stage, not local state.
+await advance101(env,o,id);let job=await advance101(env,o,id);assert.equal(job.status,'review');assert.equal(job.stage,3);assert.equal(job.checkpoint.findings.find(x=>x.key==='error:chat').severity,'high');assert(job.checkpoint.findings.some(x=>x.key==='latency:chat'));assert(!JSON.stringify(job).includes('secret user string'));assert.equal(job.checkpoint.plan.automaticDeployment,false);
+const audit={schema:'ark-source-audit-v101',commit:'a'.repeat(40),files:8,bytes:1234,syntaxChecked:5,syntaxFailed:1,syntaxSkipped:2,failures:[{path:'js/test.js',kind:'js',content:'do not persist'}],extra:'do not persist'};
+job=await attachAudit101(env,o,id,audit);assert(job.checkpoint.findings.some(x=>x.key==='syntax'));assert(!JSON.stringify(job).includes('do not persist'));assert.throws(()=>validateAudit101({...audit,failures:[{path:'../.env',kind:'js'}]}));
+let adviceCalls=0;const adv=await advise101(env,o,id,async findings=>{adviceCalls++;assert(findings.some(x=>x.key==='error:chat'));return {model:'fixture',suggestions:[{finding:'error:chat',hypothesis:'Possible regression',investigation:'Compare tests',acceptance:'Reproduce and rerun'},{finding:'invented',hypothesis:'bad',investigation:'bad',acceptance:'bad'}]};});assert.equal(adv.checkpoint.advice.suggestions.length,1);assert.equal(adv.checkpoint.advice.verification,'unverified_ai_suggestions');await advise101(env,o,id,async()=>{throw Error('must dedup');});assert.equal(adviceCalls,1);
+const id2=crypto.randomUUID();await create101(env,o,id2);await cancel101(env,o,id2);assert.equal((await advance101(env,o,id2)).status,'cancelled');
+// Simulate stale lease recovery and bounded failure retries.
+const id3=crypto.randomUUID();await create101(env,o,id3);db.prepare("UPDATE ark101_evolution_runs SET status='running',lease_until=? WHERE id=?").run(now-1,id3);assert.equal((await advance101(env,o,id3)).stage,1);
+const id4=crypto.randomUUID();await create101(env,o,id4);db.exec('ALTER TABLE usage RENAME TO old_usage');for(let i=0;i<3;i++)await assert.rejects(advance101(env,o,id4),e=>e.status===503);await assert.rejects(advance101(env,o,id4),e=>e.status===409);assert.equal((await get101(env,o,id4)).attempts,3);db.exec('ALTER TABLE old_usage RENAME TO usage');
+assert.equal((await cron101({...env,ARK101_AUTO_MONITOR:'0'})).skipped,'disabled');assert.equal((await cron101({...env,ARK101_MONITOR_OWNER:other})).skipped,'invalid admin configuration');db.prepare('INSERT INTO ark_account_locks VALUES(?,1)').run(o);assert.equal((await cron101(env)).skipped,'locked');db.exec('DELETE FROM ark_account_locks');const cron=await cron101(env);assert.equal(cron.status,'review');assert.equal((await cron101(env)).id,cron.id);assert.equal((await list101(env,o)).filter(x=>x.origin==='cron').length,1);
+const e={ARK101_AUDIT_URL:'https://audit.example.com',ARK101_AUDIT_TOKEN:'x'.repeat(40)};let called=0;
+const fetcher=async(url,opts)=>{called++;assert.equal(url,'https://audit.example.com/v1/audit');assert.equal(opts.redirect,'error');assert.equal(opts.headers.authorization,'Bearer '+e.ARK101_AUDIT_TOKEN);return Response.json(audit);};
+assert.equal((await remoteAudit101(e,'audit',fetcher)).commit,audit.commit);assert.equal(called,1);await assert.rejects(remoteAudit101({...e,ARK101_AUDIT_URL:'http://localhost:8741'},'audit',fetcher));assert.equal(called,1);
+console.log('PASS V101 SQLite: idempotent migration, auth ownership, CAS concurrency, durable stages, cancel, lease recovery, bounded retry, cron locked owner/dedup, aggregate privacy, audit validation, HTTPS bridge contract. No remote DB or model call.');

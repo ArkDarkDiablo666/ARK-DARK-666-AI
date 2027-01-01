@@ -1,4 +1,11 @@
 {
-  "name": "ark-dark-666-ai",
-  "compatibility_date": "2026-11-16"
+	"name": "ark-dark-666-ai",
+	"compatibility_date": "2026-11-16",
+	"vectorize": [
+		{
+			"binding": "VECTORIZE",
+			"index_name": "ark-knowledge-v66",
+			"remote": true
+		}
+	]
 }

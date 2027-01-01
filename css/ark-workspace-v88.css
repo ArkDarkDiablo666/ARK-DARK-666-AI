@@ -1,0 +1,44 @@
+/* Workspace V88. One content scroll surface; responsive grids; all 11 tabs visible. */
+html body main{padding:12px!important;gap:12px!important;min-width:0!important;width:100%!important}
+html body main>aside{display:grid!important;grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:6px!important;padding:6px!important;overflow:visible!important;align-items:stretch!important}
+html body main>aside>button[data-view]{width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;white-space:normal!important;overflow:visible!important;padding:4px 6px!important;line-height:1.25!important}
+html body main>aside>button[data-view] span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+html body .content{padding:0 0 10px!important;min-width:0;max-width:none!important}
+html body .content>section:not([hidden]){display:grid;gap:12px;align-content:start;min-width:0}
+html body .content>section> :is(h1,h2,p){margin:0}
+html body .content>section> :is(article,details,.grid){margin:0!important;min-width:0;max-width:100%}
+html body .content article{padding:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+html body .content article> :first-child{margin-top:0}
+html body .content article> :last-child{margin-bottom:0}
+html body .content .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;align-items:start}
+html body .content .grid>article{min-width:0!important}
+html body .content .grid:not(:has(>article:not([hidden]) ~ article:not([hidden])))>article:not([hidden]){grid-column:1/-1}
+@media(min-width:1301px){html body .content #ark67Cloud{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html body .content button[aria-busy=true]{opacity:.65;cursor:progress}
+/* Project list is always visible in the right column, details below when selected. */
+html body .content #projectDetail{grid-column:1/-1}
+html body .content :is(label.check,label.ark88-check){display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap}
+html body .content label:has(>input:is([type=checkbox],[type=radio])){display:flex!important;align-items:center!important;gap:8px!important;flex-direction:row!important;justify-content:flex-start!important;flex-wrap:wrap}
+html body .content input:is([type=checkbox],[type=radio]){width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px!important;min-height:16px!important;padding:0!important;margin:0!important;accent-color:var(--accent)}
+html body .content :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select){height:38px!important;min-height:38px!important;line-height:1.2!important;padding:7px 10px!important;max-width:100%;width:100%;min-width:0}
+html body .content :is(input[type=file],textarea){max-width:100%;min-width:0;width:100%;box-sizing:border-box}
+html body .content input[type=file]{height:auto!important;padding:7px;min-height:38px}
+html body .content input[type=file]::file-selector-button{font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--panel);color:var(--ink);margin-right:8px}
+html body .content textarea{line-height:1.5;min-height:72px;resize:vertical}
+html body .content :is(.actions,.ark69-actions){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;margin:8px 0}
+html body .content :is(.actions,.ark69-actions) > button{flex:0 1 auto!important;width:auto!important;min-width:0!important;min-height:38px!important;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html body .content .list{min-height:48px;max-height:360px;min-width:0;overflow:auto;overscroll-behavior:contain}
+html body .content .list:empty::before{content:'Chưa có dữ liệu. Tải danh sách hoặc tạo mới.';display:block;color:var(--muted);font-size:12px;padding:10px;border:1px dashed var(--line);border-radius:8px}
+html body .content :is(pre,.rich){min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere}
+html body .content pre:empty{display:none}
+html body .content :is(.tablewrap,.sheet){max-width:100%;min-width:0;overflow:auto;overscroll-behavior:contain}
+html body .content :is(.row2,.row3){min-width:0;align-items:start}
+html body .content .ark67-legacy{padding:12px!important;margin:0!important}
+html body .content .ark67-legacy>summary{padding:6px 0!important;line-height:1.4;overflow-wrap:anywhere}
+html body .content .ark67-legacy[open]>:not(summary){margin-top:12px}
+html body .content .ark88-heading{margin:0!important;padding:2px 0;line-height:1.35}
+html body .content .ark88-heading+article{margin:0!important}
+@media(max-width:1500px){html body main>aside{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:1000px){html body main>aside{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:700px){html body main{padding:8px!important;gap:10px!important}html body main>aside{grid-template-columns:repeat(3,minmax(0,1fr))!important}html body main>aside>button[data-view]{height:48px!important;min-height:48px!important}html body .content .grid{grid-template-columns:minmax(0,1fr)!important}html body .content :is(.row2,.row3){grid-template-columns:minmax(0,1fr)!important}html body .content article{padding:12px}html body .content :is(.actions,.ark69-actions)>button{flex:1 1 130px!important}}
+@media(max-width:370px){html body main>aside{grid-template-columns:repeat(2,minmax(0,1fr))!important}}

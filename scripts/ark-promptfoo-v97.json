@@ -1,0 +1,59 @@
+{
+  "description": "ARK V97 local routing evaluation (no AI calls)",
+  "prompts": [
+    "{{fixture}}"
+  ],
+  "providers": [
+    "file://./ark-eval-provider-v97.mjs"
+  ],
+  "tests": [
+    {
+      "description": "DAG independent branches",
+      "vars": {
+        "fixture": "{\"kind\":\"graph\",\"members\":[\"alpha\",\"beta\",\"gamma\"],\"dependencies\":{\"gamma\":[\"alpha\"]}}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "[[\"alpha\",\"beta\"],[\"gamma\"]]"
+        }
+      ]
+    },
+    {
+      "description": "Cycle rejected",
+      "vars": {
+        "fixture": "{\"kind\":\"graph\",\"members\":[\"alpha\",\"beta\"],\"dependencies\":{\"alpha\":[\"beta\"],\"beta\":[\"alpha\"]}}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "INVALID_GRAPH"
+        }
+      ]
+    },
+    {
+      "description": "Relevant skill only, private and disabled excluded",
+      "vars": {
+        "fixture": "{\"kind\":\"skills\",\"input\":{\"profile\":\"chat\",\"brief\":\"Create Word docx document\",\"rows\":[{\"id\":\"doc\",\"name\":\"docx\",\"enabled\":true,\"description\":\"Word document\",\"instructions\":\"docx instructions\"},{\"id\":\"sheet\",\"name\":\"xlsx\",\"enabled\":true,\"description\":\"Excel\",\"instructions\":\"sheet instructions\"},{\"id\":\"private\",\"name\":\"word\",\"enabled\":true,\"description\":\"Word\",\"instructions\":\"private\"},{\"id\":\"off\",\"name\":\"word\",\"enabled\":false,\"description\":\"Word\",\"instructions\":\"disabled\"}],\"tabs\":{\"private\":\"admin-analysis\"}}}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "[\"doc\"]"
+        }
+      ]
+    },
+    {
+      "description": "Greeting does not load unrelated skills",
+      "vars": {
+        "fixture": "{\"kind\":\"skills\",\"input\":{\"profile\":\"chat\",\"brief\":\"Xin chào\",\"rows\":[{\"id\":\"doc\",\"name\":\"docx\",\"enabled\":true,\"description\":\"Word document\",\"instructions\":\"docx instructions\"},{\"id\":\"sheet\",\"name\":\"xlsx\",\"enabled\":true,\"description\":\"Excel\",\"instructions\":\"sheet instructions\"},{\"id\":\"private\",\"name\":\"word\",\"enabled\":true,\"description\":\"Word\",\"instructions\":\"private\"},{\"id\":\"off\",\"name\":\"word\",\"enabled\":false,\"description\":\"Word\",\"instructions\":\"disabled\"}],\"tabs\":{\"private\":\"admin-analysis\"}}}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "[]"
+        }
+      ]
+    }
+  ]
+}

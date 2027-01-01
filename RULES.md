@@ -77,3 +77,31 @@ c) Tự review khi đưa code vào
 | `RESEARCH_READ` | Số trang đọc sâu mỗi lần tham khảo (0 đến 3) | 2 |
 
 Các biến cũ (`CLAUDE_MODEL`, `MODEL_*`, `MAX_TOKENS_*`, `PRICE_JSON`, `USD_VND`...) giữ nguyên, xem khối chú thích đầu `functions/api/generate.js`.
+
+## 8. Chat đa đầu ra (V73)
+
+- `lib/gen/deliverable-intent.js` dùng chung cho router server và trình duyệt. Xác định sản phẩm người dùng yêu cầu; từ “dashboard/giao diện” xuất hiện trong brief ảnh không tự chuyển thành web.
+- `js/chat-images.js` nối ảnh vào Chat qua API/gateway ảnh hiện có. Chỉ tạo ảnh khi có yêu cầu rõ; không giả SVG là ảnh chụp. Blob nằm trong IndexedDB, metadata trong hội thoại; lỗi ảnh phải hiển thị riêng và giữ phần văn bản đã hoàn thành. Không đặt API key ở frontend.
+- `js/chat-artifacts.js` dùng engine `ARKFileExportV64.zipEntries` để xuất ZIP/Markdown/TXT/HTML/DOCX thực. Tên file được kiểm tra; nội dung mã nguồn không tự chạy. Chỉ gói câu trả lời đã chọn hoặc phạm vi người dùng yêu cầu rõ. Định dạng chưa hỗ trợ phải báo đúng, không chỉ đổi phần mở rộng.
+- Metadata import/localStorage phải qua `ARKChatImages.clean` và `ARKChatArtifacts.cleanMetadata`; không tin trực tiếp JSON do người dùng tải vào.
+- Thứ tự nạp trước `chat-memory.js`: engine xuất file → chat-artifacts → chat-images → chat-scroll. Các hàm chỉ đọc API module nạp sau tại thời điểm gọi, không lúc khởi tạo.
+- `js/chat-scroll.js` giữ vị trí đang đọc; `renderChat` tái sử dụng DOM không đổi. Không thêm wrapper tự scroll lên đầu sau khi hoàn tất hoặc ép xuống cuối khi người dùng đang đọc tin cũ.
+- Bản này không thêm biến môi trường bắt buộc. Lựa chọn model ảnh Chat lưu ở `ark_chat_image_model`; đây chỉ là ID model, không phải secret.
+
+## 9. Tích hợp thống nhất (V74)
+
+- Script cập nhật một file chạy tại gốc dự án; không tạo `.bak`, thư mục backup hoặc bản sao file cũ. Kiểm tra toàn bộ thay đổi trước khi ghi; giữ secret và cấu hình triển khai của người dùng.
+- Tích hợp repo qua package chính thức đã chốt phiên bản và adapter có đường gọi thực tế; không chỉ thêm tên tính năng vào menu. Các dịch vụ chưa có cấu hình phải báo đúng trạng thái, không báo kết nối thành công.
+- Giữ bộ nhận diện và cuộn V73. Virtual hóa bảng dữ liệu dùng TanStack; không thay đổi hành vi cuộn Chat để phù hợp một thư viện mới.
+- Giao diện mới dùng CSS variables, thành phần và `ARKUIV71`/`ARKWorkspaceV65.toast` hiện có. Mọi thao tác bất đồng bộ cần trạng thái chạy/kết quả/lỗi/hủy và chống gửi lặp. Không dùng thông báo native thay toast của hệ thống.
+- Event đồng bộ chỉ mang metadata cần làm mới, không gửi khóa, nội dung tài liệu hoặc dữ liệu đăng nhập qua BroadcastChannel. Không tự ghi đè nội dung editor người dùng chưa lưu.
+- Browser Data chạy parse/thống kê/SQL trong Web Worker; Docling/Polars chạy trong dịch vụ riêng với token server-side. Không gửi file ra dịch vụ khi người dùng chưa yêu cầu thao tác đó.
+- Langfuse chỉ bật khi có cấu hình, không chặn streaming; mặc định không xuất raw prompt, phản hồi, email hoặc secret. MCP dùng SDK chính thức, giữ allowlist theo user/tool và quota.
+- Sandbox giữ quyền/chính sách hiện có; Files SDK dùng helper đúng phiên bản trong image. Không tự tạo backup/snapshot cho thao tác cập nhật mã nguồn.
+
+### Cấu hình V74
+
+- Pages/Worker: `LANGFUSE_SECRET_KEY`, `LANGFUSE_PROJECT_ID`; tùy chọn `LANGFUSE_BASE_URL`, `LANGFUSE_ENABLED`, `LANGFUSE_ENVIRONMENT`. OTLP/HTTP v4, không legacy ingestion.
+- Pages + dịch vụ riêng: `ARK74_DATA_SERVICE_URL`, secret `ARK74_DATA_SERVICE_TOKEN`. Chuyển file chỉ khi user yêu cầu.
+- Worker: MCP config và per-server secret giữ tên hiện có; preset GitHub dùng `ARK67_MCP_TOKEN_GITHUB`. `ARK74_SANDBOX_FILES=auto|1|0` mặc định auto.
+- Build/deploy qua `.ark74-dist`, không public hóa source server, secret, script cài đặt hoặc node_modules.

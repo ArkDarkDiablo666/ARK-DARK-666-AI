@@ -1,0 +1,136 @@
+/* ARK V85: neutral navigation, per-mode accent ONLY in the user content.
+   Retain V83 full-width wrapping and locked controls; do not change auth or toast. */
+html[data-ark83-tabs][data-mode]{--accent:#e11d2e;--accent-hover:#ff3b4a;--on-accent:#fff}
+html[data-ark83-tabs][data-mode][data-theme="light"]{--accent:#c8102e;--accent-hover:#a50d26;--on-accent:#fff}
+/* Mode tokens describe the content, not each navigation item. The extra suite wins
+   over data-mode, which intentionally retains the previous legacy mode. */
+html[data-ark83-tabs][data-mode="chat"]:not([data-ark80-tab]){--ark85-content:#2563eb;--ark85-content-hover:color-mix(in srgb,#2563eb 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-mode="chat"]:not([data-ark80-tab]){--ark85-content:#1d4ed8;--ark85-content-hover:#1e40af}
+html[data-ark83-tabs][data-mode="image"]:not([data-ark80-tab]){--ark85-content:#7e22ce;--ark85-content-hover:color-mix(in srgb,#7e22ce 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-mode="image"]:not([data-ark80-tab]){--ark85-content:#7e22ce;--ark85-content-hover:#6b21a8}
+html[data-ark83-tabs][data-mode="video"]:not([data-ark80-tab]){--ark85-content:#047857;--ark85-content-hover:color-mix(in srgb,#047857 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-mode="video"]:not([data-ark80-tab]){--ark85-content:#047857;--ark85-content-hover:#065f46}
+html[data-ark83-tabs][data-mode="code"]:not([data-ark80-tab]){--ark85-content:#e11d2e;--ark85-content-hover:color-mix(in srgb,#e11d2e 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-mode="code"]:not([data-ark80-tab]){--ark85-content:#c8102e;--ark85-content-hover:#a50d26}
+html[data-ark83-tabs][data-mode="film"]:not([data-ark80-tab]){--ark85-content:#a16207;--ark85-content-hover:color-mix(in srgb,#a16207 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-mode="film"]:not([data-ark80-tab]){--ark85-content:#b45309;--ark85-content-hover:#92400e}
+html[data-ark83-tabs][data-ark80-tab="documents"]{--ark85-content:#0369a1;--ark85-content-hover:color-mix(in srgb,#0369a1 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="documents"]{--ark85-content:#0369a1;--ark85-content-hover:#075985}
+html[data-ark83-tabs][data-ark80-tab="data"]{--ark85-content:#4338ca;--ark85-content-hover:color-mix(in srgb,#4338ca 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="data"]{--ark85-content:#4338ca;--ark85-content-hover:#3730a3}
+html[data-ark83-tabs][data-ark80-tab="marketing"]{--ark85-content:#be185d;--ark85-content-hover:color-mix(in srgb,#be185d 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="marketing"]{--ark85-content:#be185d;--ark85-content-hover:#9d174d}
+html[data-ark83-tabs][data-ark80-tab="audio"]{--ark85-content:#0f766e;--ark85-content-hover:color-mix(in srgb,#0f766e 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="audio"]{--ark85-content:#0f766e;--ark85-content-hover:#115e59}
+html[data-ark83-tabs][data-ark80-tab="research"]{--ark85-content:#4d7c0f;--ark85-content-hover:color-mix(in srgb,#4d7c0f 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="research"]{--ark85-content:#4d7c0f;--ark85-content-hover:#3f6212}
+html[data-ark83-tabs][data-ark80-tab="library"]{--ark85-content:#c2410c;--ark85-content-hover:color-mix(in srgb,#c2410c 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="library"]{--ark85-content:#c2410c;--ark85-content-hover:#9a3412}
+html[data-ark83-tabs][data-mode="connections"]:not([data-ark80-tab]){--ark85-content:#475569;--ark85-content-hover:color-mix(in srgb,#475569 85%,#000)}
+html[data-ark83-tabs][data-theme="light"][data-mode="connections"]:not([data-ark80-tab]){--ark85-content:#475569;--ark85-content-hover:#334155}
+
+/* The content consumes the existing ARK design tokens. Child controls, progress,
+   checkboxes, focus, selected text and nested scrolling use the same accent. */
+html[data-ark83-tabs][data-mode] body > :is(#shell,#ark80Suite,#arkIndexConnectionsPanel){
+  --accent:var(--ark85-content,#e11d2e);
+  --accent-hover:var(--ark85-content-hover,var(--accent));
+  --on-accent:#fff;
+  --ark57-accent:var(--accent);
+  --ark-ui-scroll:var(--accent);
+  accent-color:var(--accent);
+}
+/* Preserve the original dark/light surfaces; tint only the content separators,
+   subtle header background and new tool-card borders. No geometry changes. */
+html[data-ark83-tabs][data-mode] body > #shell{
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 60%,var(--line));
+}
+html[data-ark83-tabs][data-mode] #shell > .side{
+  border-right-color:color-mix(in srgb,var(--accent) 65%,var(--line));
+  border-bottom-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+}
+html[data-ark83-tabs][data-mode] #ark80Suite{
+  background-image:radial-gradient(900px 220px at 50% 0,color-mix(in srgb,var(--accent) 8%,transparent),transparent);
+  background-repeat:no-repeat;
+}
+html[data-ark83-tabs][data-mode] #ark80Suite .ark80-card{
+  border-color:color-mix(in srgb,var(--accent) 24%,var(--line));
+  border-top-color:color-mix(in srgb,var(--accent) 60%,var(--line));
+}
+html[data-ark83-tabs][data-mode] :is(#shell,#ark80Suite,#arkIndexConnectionsPanel) :is(button,a,input,select,textarea,[role="button"],[role="tab"]):focus-visible{
+  outline-color:var(--accent);
+}
+/* V80 panels scroll the page itself; keep the content scrollbar in its mode color
+   without changing the header or toast tokens. */
+html[data-ark83-tabs][data-ark80-tab],html[data-ark83-tabs][data-ark80-tab] body{
+  scrollbar-color:var(--ark85-content) transparent!important;
+}
+@supports selector(::-webkit-scrollbar){
+ html[data-ark83-tabs][data-ark80-tab],html[data-ark83-tabs][data-ark80-tab] body{scrollbar-color:auto!important}
+ html[data-ark83-tabs][data-ark80-tab]::-webkit-scrollbar-thumb,html[data-ark83-tabs][data-ark80-tab] body::-webkit-scrollbar-thumb{background:var(--ark85-content)!important}
+}
+/* Dedicated full-width navigation row: no 720px cap, no horizontal scrollbar. */
+@media(min-width:901px){
+ html[data-ark83-tabs]:not([data-ark57-embedded="suite"]) body > header.top:has(#modesBox){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto!important;grid-template-areas:"brand account tools" "modes modes modes"!important;grid-auto-rows:auto!important;gap:8px 12px!important;align-items:center!important;justify-content:stretch!important;padding:10px clamp(12px,2vw,28px)!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;}
+ html[data-ark83-tabs] body > header.top:has(#modesBox) > .brand{grid-area:brand!important;min-width:0!important;max-width:100%!important;margin:0!important;justify-self:start!important;}
+ html[data-ark83-tabs] body > header.top > .nav-group:has(#modesBox){display:contents!important;}
+ html[data-ark83-tabs] body > header.top #acct{grid-area:account!important;justify-self:end!important;min-width:0!important;max-width:325px!important;margin:0!important;}
+ html[data-ark83-tabs] body > header.top:has(#modesBox) .hdr-tools{grid-area:tools!important;justify-self:end!important;margin:0!important;}
+ html[data-ark83-tabs] body > header.top > .nav-group > #modesBox{grid-area:modes!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))!important;align-items:stretch!important;justify-content:stretch!important;gap:6px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:4px!important;white-space:normal!important;box-sizing:border-box!important;}
+ html[data-ark83-tabs] body > header.top #modesBox > [data-ark83-mode]:not([hidden]):not([data-ark83-locked]):not([data-ark-tab-hidden-v2="1"]){display:flex!important;}
+ html[data-ark83-tabs] body > header.top #modesBox > :is([hidden],[data-ark-tab-hidden-v2="1"],[aria-hidden="true"]){display:none!important;}
+ html[data-ark83-tabs] body > header.top #modesBox > [data-ark83-locked]{display:none!important;}
+ html[data-ark83-tabs] body > header.top #modesBox > :is([hidden],[data-ark-tab-hidden-v2="1"],[aria-hidden="true"]) + [data-ark83-locked]{display:flex!important;}
+ html[data-ark83-tabs] body > header.top:has(#modesBox) #modeMenu{display:none!important;}
+}
+/* Same 38px control, same font and shape across both pages. Mobile uses existing proxy. */
+html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs) > :is([data-ark83-mode],[data-us-mode]){
+ box-sizing:border-box!important;min-width:0!important;width:100%!important;min-height:38px!important;height:38px!important;max-height:38px!important;margin:0!important;padding:4px 6px!important;align-items:center!important;justify-content:center!important;gap:5px!important;white-space:normal!important;line-height:1.15!important;font-size:12px!important;font-weight:600!important;border-radius:9px!important;transform:none!important;text-align:center!important;letter-spacing:normal!important;transition:none!important;
+ color:var(--muted,var(--ink))!important;border:1px solid var(--line)!important;background:var(--raise)!important;box-shadow:none!important;
+}
+html[data-ark83-tabs][data-theme="light"] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs) > :is([data-ark83-mode],[data-us-mode]){background:var(--raise)!important;}
+html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs) > :is([data-ark83-mode],[data-us-mode]) > svg{width:15px!important;height:15px!important;flex:0 0 15px!important;margin:0!important;}
+html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs) > :is([data-ark83-mode],[data-us-mode]):not(:disabled):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important;}
+html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs) > :is([data-ark83-mode],[data-us-mode]):not(:disabled):hover{background:var(--surface,var(--raise))!important;color:var(--ink)!important;filter:none;}
+html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6) > [data-ark83-locked],html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs) > :is([data-ark83-mode],[data-us-mode]):disabled{opacity:.75!important;cursor:not-allowed!important;}
+html[data-ark83-tabs] body #v-user-suite #arkUsTabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(106px,1fr))!important;gap:6px!important;min-width:0!important;max-width:100%!important;overflow:visible!important;}
+@media(max-width:900px){
+ html[data-ark83-tabs][data-ark-mobile-safe] body > header.top > #arkMobileNavV6{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))!important;overflow:visible!important;}
+ html[data-ark83-tabs][data-ark-mobile-safe] body > header.top > #arkMobileNavV6 > button{min-height:44px!important;height:44px!important;max-height:44px!important;}
+}
+
+
+/* All active navigation items use ONE shared brand color. Inactive/disabled
+   items remain neutral. Icons inherit the same color as the label. */
+html[data-ark83-tabs] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs){--ark85-nav-active:#e11d2e;--ark85-nav-active-hover:#c8102e;--ark85-nav-ink:#fff;}
+html[data-ark83-tabs][data-theme="light"] body :is(#modesBox,#arkMobileNavV6,#arkUsTabs){--ark85-nav-active:#c8102e;--ark85-nav-active-hover:#a50d26;}
+html[data-ark83-tabs][data-mode="chat"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="chat"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-mode="image"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="image"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-mode="video"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="video"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-mode="code"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="code"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-mode="film"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="film"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-ark80-tab="documents"] body #modesBox > [data-ark83-mode="documents"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-ark80-tab="data"] body #modesBox > [data-ark83-mode="data"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-ark80-tab="marketing"] body #modesBox > [data-ark83-mode="marketing"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-ark80-tab="audio"] body #modesBox > [data-ark83-mode="audio"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-ark80-tab="research"] body #modesBox > [data-ark83-mode="research"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-ark80-tab="library"] body #modesBox > [data-ark83-mode="library"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-mode="connections"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="connections"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs] body #v-user-suite #arkUsTabs > button[data-us-mode][aria-selected="true"]:not(:disabled),
+html[data-ark83-tabs] body #arkMobileNavV6 > button[data-ark83-mode][aria-pressed="true"]:not(:disabled),
+html[data-ark83-tabs][data-theme="light"][data-mode="chat"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="chat"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-mode="image"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="image"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-mode="video"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="video"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-mode="code"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="code"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-mode="film"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="film"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="documents"] body #modesBox > [data-ark83-mode="documents"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="data"] body #modesBox > [data-ark83-mode="data"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="marketing"] body #modesBox > [data-ark83-mode="marketing"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="audio"] body #modesBox > [data-ark83-mode="audio"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="research"] body #modesBox > [data-ark83-mode="research"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-ark80-tab="library"] body #modesBox > [data-ark83-mode="library"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"][data-mode="connections"]:not([data-ark80-tab]) body #modesBox > [data-ark83-mode="connections"]:not(:disabled):not([data-ark83-locked]),
+html[data-ark83-tabs][data-theme="light"] body #v-user-suite #arkUsTabs > button[data-us-mode][aria-selected="true"]:not(:disabled),
+html[data-ark83-tabs][data-theme="light"] body #arkMobileNavV6 > button[data-ark83-mode][aria-pressed="true"]:not(:disabled){background:var(--ark85-nav-active)!important;color:var(--ark85-nav-ink)!important;border-color:var(--ark85-nav-active)!important;filter:none!important}
+
+/* Do not unhide the verified Admin iframe header. */
+html[data-ark83-tabs]:is([data-ark57-embedded="suite"],.ark-index-admin-embed,.ark-suite-fix) body > header.top:has(#modesBox){display:none!important}

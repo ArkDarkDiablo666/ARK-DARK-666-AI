@@ -16,7 +16,7 @@ ARK66_ENABLE_SANDBOX = "0"
 ARK66_VOICE_MODELS = ""
 # Copy gateway ENV settings used by the existing Pages app (no secrets here).
 # MODEL_LIST = "..."
-# ANTHROPIC_BASE_URL = "..."
+# API_BASE_URL = "..."
 [[d1_databases]]
 binding = "DB"
 database_name = "REPLACE_WITH_EXISTING_DATABASE_NAME"
@@ -80,3 +80,23 @@ class_name = "ArkCollab69"
 [[migrations]]
 tag = "ark69-collab-v1"
 new_sqlite_classes = ["ArkCollab69"]
+
+# ARK V74: optional integrations (secrets are set using your secret manager)
+# LANGFUSE_PROJECT_ID = "your-project-id"
+# LANGFUSE_BASE_URL = "https://cloud.langfuse.com"
+# LANGFUSE_ENVIRONMENT = "production"
+# LANGFUSE_ENABLED = "1"
+# Secret: LANGFUSE_SECRET_KEY (set on Pages and/or this Worker where tracing is used)
+# ARK74_SANDBOX_FILES = "auto"  # auto detects sandbox-shim, 1 requires it, 0 uses existing exec
+# ARK67_MCP_SERVERS: see config/mcp-v74.example.json
+# Secret: ARK67_MCP_TOKEN_GITHUB
+# ARK74_DATA_SERVICE_URL and ARK74_DATA_SERVICE_TOKEN belong to Pages, not this Worker.
+
+# V102 optional flags: actual Wrangler config is never overwritten.
+# Set ARK102_AUTO_DAG="1" in [vars] after 0102 migration and a recurring Cron Trigger.
+# Reuse ARK101_MONITOR_OWNER and ADMIN_EMAILS; no background model calls.
+# Set ARK102_MODEL_HEALTH="1" on Pages/Worker where gateway is called after migration.
+# V103: ARK103_AUTO_SCAN="1" in [vars] enables daily aggregate scan via existing Cron.
+# Requires 0103_platform.sql, ADMIN_EMAILS and ARK101_MONITOR_OWNER. Default disabled.
+# Pages only, after review: ARK103_FEED_ENABLED="1", secret ARK103_FEED_TOKEN.
+# Controller: exact HTTPS feed, separate token and source consent; never set these in browser code.

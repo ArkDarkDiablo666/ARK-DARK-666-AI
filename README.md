@@ -1,3 +1,13 @@
+# Bản cập nhật V76 — sửa import trên Windows, giữ ảnh trong bài viết
+
+Xem [README_FIX_V76.md](README_FIX_V76.md) để sửa lỗi `ERR_UNSUPPORTED_ESM_URL_SCHEME` khi chạy script ở ổ đĩa Windows và dùng lệnh deploy đúng thư mục `.ark74-dist`. V76 bao gồm các bản sửa V75/V74, không tạo file backup và không thêm migration database.
+
+Xem [README_FIX_V75.md](README_FIX_V75.md) cho bản sửa nhận diện yêu cầu ảnh, chèn ảnh giữa nội dung, dùng lại bài/ảnh và giữ bố cục khi xuất file. V75 giữ toàn bộ phần tích hợp V74; output triển khai vẫn là `.ark74-dist`.
+
+Xem [README_FIX_V74.md](README_FIX_V74.md) cho bản sửa Chat, tích hợp repo, đồng bộ, toast, key/binding và cách build/triển khai. Quy trình V74 dùng output `.ark74-dist`; hướng dẫn deploy gốc dự án trong tài liệu cũ phía dưới đã được thay thế.
+
+> **Cập nhật V73 (25/12/2026):** hướng dẫn bản sửa Chat/tạo ảnh/xuất file/cuộn ở [README_FIX_V73.md](README_FIX_V73.md); cấu hình Workspace và lộ trình Rust/GitHub ở [báo cáo V73](docs/ARK_AI_V73_REPORT.md). Phần README phía dưới là tài liệu nền của các phiên bản trước.
+
 # Prompt → Video & Code
 
 Web app có 4 chế độ:
@@ -42,21 +52,17 @@ npx wrangler pages dev .
 # mở http://localhost:8788
 ```
 
-## Deploy miễn phí lên Cloudflare Pages
-Cách 1 – upload trực tiếp (không cần Git):
-```powershell
-npx wrangler login
-npx wrangler pages deploy . --project-name=prompt-to-video
-npx wrangler pages secret put ANTHROPIC_API_KEY --project-name=prompt-to-video
-# (tuỳ chọn) chống người lạ dùng ké quota:
-npx wrangler pages secret put ACCESS_CODE --project-name=prompt-to-video
-# (tuỳ chọn) dùng model rẻ hơn:
-npx wrangler pages secret put CLAUDE_MODEL --project-name=prompt-to-video
-```
-Sau khi đặt secret, chạy lại lệnh `deploy` một lần để áp dụng.
+## Triển khai lên Cloudflare Pages
 
-Cách 2 – kết nối repo GitHub/GitLab.com trong Cloudflare Dashboard → Workers & Pages → Create → Pages. Build command để trống, output directory là `/`. Thêm biến môi trường ở Settings → Variables and Secrets.
-(GitLab tự host như gitlab.paptech.co không kết nối trực tiếp được, hãy dùng Cách 1 hoặc mirror sang GitHub.)
+Chạy `python FIX_ARK_FULL_V76.py` tại thư mục dự án. Sau khi source, build và toàn bộ kiểm thử hoàn tất, deploy bằng Wrangler đã cài trong dự án:
+
+```powershell
+npm --prefix ark66-worker run deploy:pages -- --project-name=ark-dark-666-ai --branch=production
+```
+
+Lệnh sử dụng `.ark74-dist`, gồm tài nguyên công khai và Pages Functions đã build. `production` là nhánh trong log triển khai hiện tại; nếu dự án Pages đặt nhánh production khác thì dùng đúng tên đó. Không thêm dấu `.` vào lệnh trên. Giữ API key/binding hiện có; hướng dẫn cấu hình dịch vụ nằm trong [README_FIX_V74.md](README_FIX_V74.md).
+
+Nếu dùng CI, chạy bước cài dependency/build/test tương ứng và đặt output là `.ark74-dist`; xem quy trình đầy đủ trong [README_FIX_V76.md](README_FIX_V76.md).
 
 ## Dùng gateway / API trung gian (base URL tuỳ chỉnh)
 Đặt thêm các biến môi trường (xem `.dev.vars.example`):

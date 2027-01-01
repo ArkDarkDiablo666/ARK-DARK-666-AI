@@ -3,3 +3,8 @@
 html[data-ark66-workspace] #app:not([hidden]){max-width:none!important;padding-bottom:0!important;margin-bottom:0!important;min-height:0!important}
 html[data-ark66-workspace] #app>#v-workspace-v66:not([hidden]){display:block!important;width:100%;max-width:none!important;margin:0!important;padding:0!important;min-height:0!important;overflow:hidden!important}
 #ark66WorkspaceFrame{display:block;width:100%;height:var(--ark66-height,calc(100dvh - 100px));min-height:260px;border:1px solid var(--line,#353538);border-radius:10px;margin:0;box-sizing:border-box;background:var(--bg,#101010)}
+/* V77: Admin Workspace uses the existing Admin navigation + toast components. */
+html[data-ark66-workspace] #tabs{overflow-x:auto;scrollbar-width:thin}
+html[data-ark66-workspace] #tabs>button[data-v]{box-sizing:border-box;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;line-height:1.2}
+html[data-ark66-workspace] #tabs>button[data-v] svg{flex:0 0 15px;width:15px;height:15px}
+html[data-ark66-workspace] #toasts .toast{font-family:inherit}

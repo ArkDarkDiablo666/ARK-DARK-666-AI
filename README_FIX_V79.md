@@ -1,0 +1,5 @@
+# V79 — sửa bộ kiểm thử cuộn Chat của V78
+
+Lỗi ReferenceError: recoverableDraft is not defined xuất hiện trong scripts/chat_scroll_state_test.mjs, vì bộ VM chỉ nạp thân hàm renderChat và bỏ qua hàm phụ V78. Bản sửa nạp hàm thật và hai module ảnh/nguồn bài từ source, không giả lập kết quả và không bỏ bất cứ test nào. Bổ sung kiểm tra phục hồi bài cũ, giữ DOM và vị trí đọc, nút bấm khi đang xử lý hoặc có nội dung chưa gửi, và các yêu cầu không tạo ảnh. Không sửa runtime Chat hay các tích hợp V78. Không thêm migration, binding hoặc secret. Không tạo .bak/backup.
+
+Chạy `python FIX_ARK_FULL_V79.py` tại thư mục gốc. Script lũy kế V78, giữ file cấu hình và thay đổi riêng không xung đột. Chỉ deploy sau thông báo HOÀN TẤT SOURCE + BUILD + KIỂM TRA. Dùng `npm --prefix ark66-worker run deploy:pages -- --project-name=ark-dark-666-ai --branch=production`. Nếu V78 đã deploy đúng build thì bản V79 chỉ thay test/README, không bắt buộc deploy lại; nếu V78 chưa hoàn thành build/test/deploy thì nên deploy sau khi V79 qua test.

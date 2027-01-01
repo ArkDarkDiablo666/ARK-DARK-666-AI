@@ -86,7 +86,6 @@
  flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:auto!important;
 }
 /* Common dialog design for Admin's ask-toast and Notebook's built-in modal. */
-body:has(#arkNotebookV2.ark20-ide) #toasts .toast.ask,
 body:has(#arkNotebookV2.ark20-ide) .ark-v14-modal,
 body:has(#arkNotebookV2.ark20-ide) .ark-v13-dialog,
 body:has(#arkNotebookV2.ark20-ide) .nb-modal,
@@ -95,8 +94,6 @@ body:has(#arkNotebookV2.ark20-ide) .nb-modal,
  border:1px solid #464957!important;border-radius:12px!important;
  box-shadow:0 22px 60px rgba(0,0,0,.55)!important;
 }
-body:has(#arkNotebookV2.ark20-ide) #toasts .toast.ask{border-color:#464957!important;outline:0!important;}
-body:has(#arkNotebookV2.ark20-ide) #toasts .toast.ask .ti{color:#e2e6ee!important;}
 body:has(#arkNotebookV2.ark20-ide) :is(.ark-v14-modal,.ark-v13-dialog,.nb-modal) :is(input[type=text],input:not([type])) ,
 .ark20-dialog input{background:#101116!important;color:#fff!important;border:1px solid #717586!important;
  border-radius:8px!important;min-height:40px;box-sizing:border-box;outline-offset:2px;}

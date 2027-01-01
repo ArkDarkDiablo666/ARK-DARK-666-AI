@@ -1,0 +1,13 @@
+{
+  "schema": "ark105-rollback",
+  "account": "REPLACE_ACCOUNT",
+  "worker": "REPLACE_WORKER",
+  "currentDeployment": "REPLACE_DEPLOYMENT",
+  "stableVersion": "REPLACE_UUID",
+  "stableSha": "REPLACE_SHA",
+  "currentPages": "REPLACE_DEPLOYMENT",
+  "stablePages": "REPLACE_DEPLOYMENT",
+  "pagesProject": "REPLACE_PROJECT",
+  "schemaCompatible": false,
+  "maintenanceReviewed": false
+}

@@ -96,6 +96,7 @@ function hasFolder(s,path){return (s.folders||[]).includes(path)||(s.files||[]).
 async function createNewFile(parent){
   const b=bridge();if(!b){toast('Chưa kết nối được Workspace.','err');return;}
   if(typeof b.add!=='function'){const native=$('nbNewFile');if(!native){toast('Notebook chưa hỗ trợ tạo file.','err');return;}native.click();return;}
+  if(typeof b.createFile98==='function'){const path=await b.createFile98(parent);if(path){expandTo(parent);render(true);}return;}
   const raw=await askText('Tạo file mới'+(parent?' trong '+parent:''),'new-file.txt');if(raw===null)return;
   const name=String(raw).trim();if(!validLeaf(name)){toast('Tên file không hợp lệ. Chỉ nhập tên, không nhập đường dẫn.','warn');return;}
   const dest=joinPath(parent,name);
@@ -318,15 +319,15 @@ function dialogShell(title,desc,buttons,inputValue){return new Promise(resolve=>
 // Reuse exactly the same confirm/input toast that Admin uses in other modules.
 // dialogShell is fallback ONLY if the current Admin build has no ARKAdminAsk.
 const askText=async(title,initial)=>{
-  if(typeof window.ARKAdminAsk==='function'){
-    const v=await window.ARKAdminAsk('Nhập tên mới cho '+String(title).replace(/^Đổi tên\s*/,'')+'.',
+  if((window.ARKUIV71?.ask||typeof window.ARKAdminAsk==='function')){
+    const v=await (window.ARKUIV71?.ask||window.ARKAdminAsk)('Nhập tên mới cho '+String(title).replace(/^Đổi tên\s*/,'')+'.',
       {input:true,def:initial,ok:'Lưu',label:title});
     return typeof v==='string'?v:null;
   }
   return dialogShell(title,'Nhập tên mới:',[{label:'Hủy',value:null},{label:'Lưu',value:'input',className:'primary'}],initial);
 };
 const askConfirm=async(title,desc,danger=false)=>{
-  if(typeof window.ARKAdminAsk==='function')return (await window.ARKAdminAsk(title+' '+desc,
+  if((window.ARKUIV71?.ask||typeof window.ARKAdminAsk==='function'))return (await (window.ARKUIV71?.ask||window.ARKAdminAsk)(title+' '+desc,
     {ok:danger?'Xóa':'Xác nhận',danger,label:danger?'Xác nhận xóa':'Xác nhận'}))===true;
   return (await dialogShell(title,desc,[{label:'Hủy',value:false},
     {label:danger?'Xóa':'Xác nhận',value:true,className:danger?'danger':'primary'}]))===true;
@@ -365,12 +366,12 @@ function makeTree(){if($('arkTreeV14'))return;const aside=root.querySelector('.n
   document.addEventListener('ark-nb-v7-changed',()=>render());$('nbProject')?.addEventListener('change',()=>{activePath='';render(true);setTimeout(()=>render(true),200);});
   for(const id of ['nbNewFile','nbNewFolder','nbUpload','nbUploadDir','nbRemove','nbRenameProject','nbDeleteProject'])$(id)?.addEventListener('click',()=>setTimeout(()=>render(true),240));
   tree.addEventListener('dragover',e=>{e.preventDefault();});tree.addEventListener('drop',async e=>{e.preventDefault();const uploads=[...e.dataTransfer.files||[]];if(!uploads.length)return;try{const result=await bridge().add(uploads,'');if(Number(result)>0){toast('Đã thêm '+result+' file vào dự án.','ok');audit('notebook.upload',{kind:'file',files:result});render(true);}else toast('Không có file nào được thêm.','info');}catch(err){toast('Tải file thất bại: '+String(err.message||err),'err');}});
-  setInterval(()=>{if(root.isConnected&&!root.hidden)render();},2500);
+  setInterval(()=>{if(root.isConnected&&!root.hidden&&root.getClientRects().length)render();},2500);
   render(true);
 }
 /* ARK_INLINE_REMOVED_V40 */
 function setupInline(){const host=$('arkInlineHostV14');if(host)host.remove();root.classList.remove('ark-v14-compiler-open');}
-function setupLanguageGuard(){const lang=$('nbLang');if(!lang||lang.dataset.arkGuardV14==='1')return;lang.dataset.arkGuardV14='1';let previous=lang.value,locked=false,lastUserIntent=0;
+function setupLanguageGuard(){if(window.ARKProjectRuntimeV94)return;const lang=$('nbLang');if(!lang||lang.dataset.arkGuardV14==='1')return;lang.dataset.arkGuardV14='1';let previous=lang.value,locked=false,lastUserIntent=0;
   const update=()=>{previous=lang.value;};lang.addEventListener('focus',update,true);lang.addEventListener('pointerdown',e=>{if(e.isTrusted)lastUserIntent=Date.now();update();},true);lang.addEventListener('keydown',e=>{if(e.isTrusted)lastUserIntent=Date.now();if(['ArrowUp','ArrowDown','Home','End','Enter',' '].includes(e.key))previous=lang.value;},true);
   lang.addEventListener('change',async e=>{if(locked){previous=lang.value;return;}if(!e.isTrusted&&Date.now()-lastUserIntent>3000){previous=lang.value;return;}const target=lang.value,old=previous;if(target===old)return;
     let files;try{files=read().files||[];}catch(err){toast(String(err.message||err),'warn');return;}

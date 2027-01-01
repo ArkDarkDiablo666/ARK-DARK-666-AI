@@ -74,7 +74,7 @@
   }
   function syncConversation(conversation) {
     switchOwner();
-    if (!account) return;
+    if (!account || localStorage.getItem('ark_mem_browser_owner')!==account) return;
     try { enqueue(JSON.parse(JSON.stringify(conversation))); }
     catch (e) { console.warn('ARK memory invalid conversation',e); }
   }

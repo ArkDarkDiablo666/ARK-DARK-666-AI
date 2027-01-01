@@ -1,3 +1,4 @@
+import {readSkillStage,writeSkillStage} from "../../../lib/gen/skill-stage-v93.js";
 // Route: POST /api/admin/github-skill (chỉ admin). Nhập skill từ GitHub kèm MỌI tệp đi kèm, không giới hạn số tệp và dung lượng.
 //   {action:"scan",   url}                      -> {repo, ref, truncated, skills:[{path, dir, files}]}   (liệt kê mọi SKILL.md)
 //   {action:"import", url, path, cursor, id}    -> {id, name, done, next, total, saved, binary}
@@ -82,7 +83,8 @@ export async function onRequestPost({ request, env }) {
     if (body.action === "import") {
       const path = String(body.path || "");
       if (!blobs.some((x) => x.path === path) || !isSkillMd(path)) throw new Error("Không có SKILL.md này trong repo");
-      const dir = dirOf(path), files = attachments(blobs, dir, skillDirs), cursor = Math.max(0, Number(body.cursor) || 0);
+      const dir = dirOf(path), files = attachments(blobs, dir, skillDirs), cursor = Number(body.cursor||0);
+      if(!Number.isSafeInteger(cursor)||cursor<0||cursor>files.length)throw Error("Cursor nhập không hợp lệ.");
       let id = String(body.id || ""), name = "";
       if (cursor === 0) {
         const meta = parseSkillMd(new TextDecoder().decode(await readBytes(env, st, p, path)));
@@ -90,12 +92,14 @@ export async function onRequestPost({ request, env }) {
         if (!name) throw new Error("Không đặt được tên skill");
         const data = { name, description: meta.description, instructions: meta.body, enabled: false };
         const suffix = crypto.randomUUID().replace(/-/g, "").slice(0,8);
-        const stageName = (name.slice(0,40) + "_gh_stage_" + suffix).slice(0,60);
+        const stageName = (name.slice(0,20) + "_gh93_stage_" + suffix).slice(0,40);
         id = await createSkill(env,{...data,name:stageName,enabled:false,description:(meta.description||"").slice(0,2000)});
+        await writeSkillStage(env,id,{repo:`${p.o}/${p.r}`,ref:p.ref,path,total:files.length,next:0,done:false});
         // Chỉ tạo bản nháp tắt; không xóa hoặc ghi đè skill đang hoạt động.
       } else {
         const s = (await listSkills(env)).find((x) => x.id === id);
-        if (!s || !String(s.name||"").includes("_gh_stage_") || (s.enabled!==false && s.enabled!==0)) throw new Error("Không tìm thấy bản nháp nhập GitHub hợp lệ");
+        if (!s || !/(?:_gh_stage_|_gh93_stage_)/.test(String(s.name||"")) || (s.enabled!==false && s.enabled!==0)) throw new Error("Không tìm thấy bản nháp nhập GitHub hợp lệ");
+        if(String(s.name).includes("_gh93_stage_")){const stage=await readSkillStage(env,id);if(!stage||stage.done||stage.repo!==`${p.o}/${p.r}`||stage.ref!==p.ref||stage.path!==path||stage.total!==files.length||stage.next!==cursor)throw Error("Checkpoint nhập không khớp; hãy quét và nhập lại.");}
         name = s.name;
       }
       const got = []; let idx = cursor, binary = 0;
@@ -105,6 +109,7 @@ export async function onRequestPost({ request, env }) {
         got.push({ path: f.path.slice(dir ? dir.length + 1 : 0), content: new TextDecoder().decode(u8) });
       }
       if (got.length) await saveSkillFiles(env, id, got, false);
+      const staged=await readSkillStage(env,id);if(staged)await writeSkillStage(env,id,{...staged,next:idx,done:idx>=files.length});
       if (idx >= files.length) await logEvent(env, "skill_github_import", me.email, JSON.stringify({ repo: `${p.o}/${p.r}`, skill: name, files: files.length })).catch(() => {});
       return J({ id, name, done: idx >= files.length, next: idx, total: files.length, saved: got.length, binary, review_required:true });
     }

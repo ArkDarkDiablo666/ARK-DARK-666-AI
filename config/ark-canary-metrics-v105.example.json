@@ -1,0 +1,22 @@
+{
+  "schema": "ark105-canary-metrics",
+  "deployment": "REPLACE_DEPLOYMENT",
+  "versions": {
+    "REPLACE_STABLE_VERSION": 95,
+    "REPLACE_CANDIDATE_VERSION": 5
+  },
+  "start": 0,
+  "end": 0,
+  "stats": {
+    "REPLACE_STABLE_VERSION": {
+      "requests": 0,
+      "errors": 0,
+      "p95_ms": 0
+    },
+    "REPLACE_CANDIDATE_VERSION": {
+      "requests": 0,
+      "errors": 0,
+      "p95_ms": 0
+    }
+  }
+}

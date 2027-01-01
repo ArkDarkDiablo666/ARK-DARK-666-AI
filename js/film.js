@@ -20,23 +20,23 @@
         const d = await fetchModels(task, svg);
         const list = d.models.map((m) => (typeof m === "string" ? { id: m, kind: "text" } : m)).filter((m) => task !== "video" || m.kind === "video");
         const gem = (m) => /gemini/i.test(m.id);
-        if (task === "chat") list.sort((a, b) => gem(b) - gem(a));   // tab Phim: ưu tiên Gemini
+        if (task === "film") list.sort((a, b) => gem(b) - gem(a));   // tab Phim: ưu tiên Gemini
         list.forEach((m) => sel.append(fel("option", { value: m.id, textContent: m.id })));
         if (!list.length) sel.append(fel("option", { value: "", textContent: "(không có model phù hợp)" }));
-        else if (task === "chat" && list.some(gem)) sel.value = list.find(gem).id;
         else if (list.some((m) => m.id === d.default)) sel.value = d.default;
+        else if (task === "film" && list.some(gem)) sel.value = list.find(gem).id;
       } catch { sel.append(fel("option", { value: "", textContent: "Mặc định của máy chủ" })); fLoaded = false; }
     };
     const fillAgents = async () => {
       const sel = $("fAgent"); if (!sel) return; sel.textContent = "";
-      sel.append(fel("option", { value: "", textContent: "Không dùng agent riêng" }));
+      sel.append(fel("option", { value: "", textContent: "ARK Agent (mặc định)" }));
       try {
         const r = await fetch("/api/agents?task=film");
         const d = await r.json().catch(() => ({ agents: [] }));
         (d.agents || []).forEach((a) => sel.append(fel("option", { value: a.id, textContent: a.name + (a.isDefault ? " (mặc định)" : "") })));
       } catch {}
     };
-    await Promise.all([fill("fMText", "chat", false), fLoadImg(), fill("fMVid", "video", false), fillAgents()]);
+    await Promise.all([fill("fMText", "film", false), fLoadImg(), fill("fMVid", "video", false), fillAgents()]);
   }
 
   // Bộ lọc model ảnh giống tab Ảnh: mặc định chỉ model tạo ảnh thật, tick ô để thêm model chat vẽ SVG; có ô tìm và nhóm theo loại.
@@ -139,12 +139,24 @@
 
   // Tải ảnh của người dùng: mỗi ảnh là khung hình của một cảnh theo thứ tự
   async function fAddPics(files) {
-    for (const f of [...files].filter((x) => x.type.startsWith("image/"))) {
-      if (film.pics.length >= 12) { fsay("Tối đa 12 ảnh.", true); break; }
-      try { film.pics.push({ note: "", img: "data:image/jpeg;base64," + (await shrink(f)), up: true }); } catch { fsay(`Không đọc được ${f.name}.`, true); }
+    const policy = await window.ARK88Policy?.refresh();
+    const lim = policy || {batchFiles:20,pendingFiles:60,fileMiB:8,requestMiB:64};
+    const list = [...files].filter(x => x.type.startsWith("image/"));
+    if (!list.length) return;
+    if (list.length > lim.batchFiles) return fsay(`Tối đa ${lim.batchFiles} file mỗi lần chọn.`, true);
+    let added=0, failed=0, reason="";
+    for (const f of list) {
+      if (film.pics.length >= Math.min(12,lim.pendingFiles-(fScriptPdf?1:0))) { failed++; reason="Đã đạt giới hạn số ảnh."; continue; }
+      try {
+        if(f.size>lim.fileMiB*1048576)throw Error(`File ${f.name} vượt ${lim.fileMiB} MiB.`);
+        const data=await shrink(f), refs=film.pics.filter(p=>p.img?.startsWith("data:image/jpeg;base64,")).map(p=>({kind:"image",data:p.img.split(",")[1]}));
+        window.ARK88Policy?.validate([...refs,...(fScriptPdf?[fScriptPdf]:[]),{kind:"image",name:f.name,data}]);
+        film.pics.push({note:"",img:"data:image/jpeg;base64,"+data,up:true});added++;
+      } catch(e) { failed++;reason=e?.message||`Không đọc được ${f.name}.`; }
     }
     $("fNPic").value = film.pics.length || 1; renderPics(); renderScript(); renderClips();
-    if (film.pics.length) fsay(`Đã có ${film.pics.length} ảnh. Sang khung 2 để viết kịch bản bám theo các ảnh này.`);
+    if(failed)fsay(`Đã thêm ${added} ảnh, ${failed} ảnh không được thêm. ${reason}`,true);
+    else fsay(`Đã thêm ${added} ảnh. Sang khung 2 để viết kịch bản bám theo các ảnh này.`);
   }
 
   // Kịch bản của người dùng: dán trực tiếp, hoặc tải .txt/.md (đọc thành chữ) / .pdf (gửi nguyên file cho AI)
@@ -154,9 +166,13 @@
 
   async function fLoadScriptFile(f) {
     try {
+      const lim=await window.ARK88Policy?.refresh();
+      if(lim&&f.size>lim.fileMiB*1048576)throw Error(`File vượt ${lim.fileMiB} MiB.`);
       if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
         if (f.size > 8e6) throw new Error("PDF lớn hơn 8MB.");
-        fScriptPdf = { kind: "pdf", name: f.name, data: (await readAs(f, "readAsDataURL")).split(",")[1] };
+        const pdf = { kind: "pdf", name: f.name, data: (await readAs(f, "readAsDataURL")).split(",")[1] };
+        window.ARK88Policy?.validate([...await picFiles(),pdf]);
+        fScriptPdf=pdf;
         fsay(`Đã đính kèm kịch bản PDF: ${f.name}`);
       } else {
         if (f.size > 2e6) throw new Error("File kịch bản lớn hơn 2MB.");
@@ -176,6 +192,7 @@
     try {
       const secs = fShotSecs(), files = await picFiles();
       if (fScriptPdf) files.push(fScriptPdf);
+      await window.ARK88Policy?.refresh();window.ARK88Policy?.validate(files);
       const d = await post({ mode: "film-script", model: $("fMText").value || undefined, agentId: ($("fAgent") && $("fAgent").value) || undefined, prompt: idea, script: txt || (fScriptPdf ? "(xem file PDF kịch bản đính kèm)" : ""), n: secs.length, secs, sec: FCLIP, aspect: fRatio(), files, pics: film.pics.length, notes: film.pics.map((p) => p.note || "") });
       film.title = d.title; film.bible = d.bible; film.look = "";
       film.shots = d.shots.map((s, i) => ({ ...s, clip: "", sec: secs[i] || FCLIP }));

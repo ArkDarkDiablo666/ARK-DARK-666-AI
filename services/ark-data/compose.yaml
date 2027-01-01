@@ -1,0 +1,32 @@
+services:
+  data:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8740:8080"
+    environment:
+      ARK74_DATA_SERVICE_TOKEN: ${ARK74_DATA_SERVICE_TOKEN:?Set a secret token with at least 32 characters}
+      ARK74_DOCLING_MODELS: /models
+    volumes:
+      - models:/models:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    mem_limit: 4g
+    cpus: 2
+    pids_limit: 192
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  models:
+    profiles: [setup]
+    build: .
+    user: "0:0"
+    environment:
+      HF_HUB_OFFLINE: "0"
+    volumes:
+      - models:/models
+    entrypoint: ["docling-tools","models","download","--output-dir","/models","layout","tableformer"]
+volumes:
+  models:

@@ -6,7 +6,7 @@
 
   let loadSeq = 0, modelsReady = Promise.resolve();
 
-  const hint = { chat: ["Trò chuyện với AI", "Hỏi đáp, phân tích file và đọc ảnh chụp màn hình. Cuộc trò chuyện tự lưu ngay trong trình duyệt của bạn.", "Tin nhắn", "Ví dụ: Đọc ảnh chụp màn hình này và cho biết lỗi gì."], image: ["Bạn muốn tạo ảnh gì?", "Mô tả ý tưởng, AI tạo ảnh bằng model tạo ảnh (hoặc vẽ vector SVG nếu bạn chọn model chat). Mô tả nhiều ảnh thì tạo đủ cả bộ, tải từng ảnh hoặc cả ZIP.", "Mô tả ảnh", "Ví dụ: Logo quán cà phê Mộc, phong cách 3D bóng bẩy, nền gradient ấm."] };
+  const hint = { chat: ["Trò chuyện với ARK Agent", "Hỏi đáp, phân tích file và đọc ảnh chụp màn hình. Cuộc trò chuyện tự lưu ngay trong trình duyệt của bạn.", "Tin nhắn", "Ví dụ: Đọc ảnh chụp màn hình này và cho biết lỗi gì."], image: ["Bạn muốn tạo ảnh gì?", "Mô tả ý tưởng, AI tạo ảnh bằng model tạo ảnh (hoặc vẽ vector SVG nếu bạn chọn model chat). Mô tả nhiều ảnh thì tạo đủ cả bộ, tải từng ảnh hoặc cả ZIP.", "Mô tả ảnh", "Ví dụ: Logo quán cà phê Mộc, phong cách 3D bóng bẩy, nền gradient ấm."] };
 
   const base = setMode;
 
@@ -98,6 +98,8 @@
 
   async function routeIntent(prompt) {
     if (isFigmaExistingTask(prompt)) return "chat";
+    const deliverable = await window.ARKChatImages?.plan(prompt, { history: conv.sides[0].h });
+    if (deliverable?.intent) return deliverable.intent;
     const last = (prompt.trim().split(/\n+/).pop() || "").slice(-300);   // dòng cuối = câu ra lệnh; đề mẫu ở các dòng trên không làm nhiễu
     if (DELFILE.test(last) && !SUGGEST.test(last) && (files.length || projects.some((p) => p.files && p.files.length))) return "code";   // lệnh xóa file chỉ tab Code làm được
     if (SUGGEST.test(last) && !BUILD.test(last)) return "chat";   // khỏi hỏi AI, khỏi chuyển tab
@@ -108,7 +110,7 @@
     }
     setStatus("AI đang xác định yêu cầu…");
     try {
-      const d = await Promise.race([post({ mode: "route", prompt, current: mode, names: attach.map((a) => a.name) }), new Promise((_, no) => setTimeout(() => no(new Error("route timeout")), 8000))]);
+      const d = await Promise.race([post({ mode: "route", prompt, current: mode, names: attach.map((a) => a.name), history: conv.sides[0].h.slice(-16).map(message => ({ role: message.role, text: message.text })) }), new Promise((_, no) => setTimeout(() => no(new Error("route timeout")), 8000))]);
       return d && typeof d === "object" && typeof d.intent === "string" && ["chat", "image", "video", "film", "code"].includes(d.intent) ? d.intent : mode;
     } catch { return mode; }
   }
@@ -127,6 +129,7 @@
     if (routing) return;
     const prompt = $("prompt").value.trim();
     if (requireLoginOn && !hasLogin()) { openLogin("Vui lòng đăng nhập Google để gửi câu hỏi và tạo nội dung."); return; }   // chặn sớm: một thông báo duy nhất
+    if (mode === "chat" && typeof window.ARKChatImages?.plan !== "function") { setStatus("Chat chưa tải đủ bộ xử lý yêu cầu. Hãy tải lại trang rồi gửi lại; chưa gọi model.", true); return; }
 
     // ARK_FIGMA_EXISTING_TASK_DISPATCH_V1
 
@@ -166,18 +169,26 @@
       routing = true; $("gen").disabled = true;
       try { target = await routeIntent(prompt); } catch { target = mode; } finally { routing = false; $("gen").disabled = false; }
     }
+    let deliverable = null;
+    try { deliverable = prompt ? await window.ARKChatImages?.plan(prompt, { history: conv.sides[0].h }) : null; }
+    catch { setStatus("Chưa tải được bộ nhận dạng yêu cầu. Hãy tải lại trang rồi gửi lại.", true); return; }
+    // Ảnh và bài viết có ảnh được thực hiện tại Chat, cùng lịch sử và gói tải về.
+    const inlineImage = mode === "chat" && target === "image" && !deliverable?.ui;
+    if (inlineImage) target = "chat";
     if (target !== mode) {
       setMode(target);
       Toast.notify(target === "chat" ? "Đã chuyển sang tab Chat để trả lời" : `Đã chuyển sang tab ${target === "film" ? "Phim" : TASK_NAME[target]} để thực hiện`, "info");
       await modelsReady;
     }
-    if (target === "image" && prompt && $("imgKind").value !== "ui" && /giao diện|\bui\b|\bux\b|mockup|wireframe|figma|màn hình (app|ứng dụng|đăng nhập|chính)/i.test(prompt)) {
+    if (target === "image" && deliverable?.ui && $("imgKind").value !== "ui") {
       await window.__setKind("ui");
       Toast.notify("Đã chuyển sang chế độ thiết kế giao diện", "info");
     }
+    if (target === "image" && deliverable?.image && $("imgKind").value === "ui") await window.__setKind("img");
     if (target === "film") return runFilmFromPrompt(prompt);
     if (window.__histDetach) window.__histDetach(target);
-    ({ chat: genChat, image: genImage, code: genCode, video: genVideo })[target]();
+    if (target === "chat") genChat({ imageRequested: inlineImage });
+    else ({ image: genImage, code: genCode, video: genVideo })[target]();
     // Các hàm gen* đã đọc prompt ngay dòng đầu (trước await) nên xoá ô nhập ở đây là an toàn; prompt vẫn được lưu trong lịch sử
     if (prompt && target !== "chat" && target !== "film") { lastPrompt[target] = prompt; $("prompt").value = ""; }
   }

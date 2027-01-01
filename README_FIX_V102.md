@@ -1,0 +1,3 @@
+# V102 — ARK Autonomous Evolution Integration
+
+Tích lũy V101. `ARK_HDSD_FULL.md` là hướng dẫn và phạm vi, `ARK_ENV_SETUP.md` là biến, `ARK_SERVER_TODO.md` là hạ tầng và các hạng mục còn thiếu. Additive migration 0102 required. Giữ index/CSS/toast shared byte-for-byte, Admin card và Workspace Knowledge controls mới. D1 DAG + bounded concurrency/lease, multi-role model steps, Skill generation/version/fixture/approval/disabled install, human-attested lesson, persistent optional model circuit, RAG reconciliation/adaptive retrieval, Git-based patch/cycle/Draft PR/check-run CLI, dedicated runner gateway + setup and CI templates. Không tự deploy, không chạy untrusted code trên host có credentials. Mock/fixture checks không phải production verification.

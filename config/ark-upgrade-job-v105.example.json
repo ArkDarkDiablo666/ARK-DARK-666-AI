@@ -1,0 +1,14 @@
+{
+  "schema": "ark-upgrade-v105",
+  "id": "chat-regression-001",
+  "base": "protected-head",
+  "kind": "feature",
+  "goal": "Improve chat streaming reliability without changing the existing interface, toast, authentication, permissions or provider destinations.",
+  "sourceConsent": true,
+  "allowDraft": false,
+  "requireStaging": true,
+  "stages": [
+    {"goal":"Fix the source-backed stream state regression if present.","acceptance":"No duplicate response or lost draft; existing chat regression passes.","files":["lib/gen/chat.js"]},
+    {"goal":"Keep scroll position stable after stream completion.","acceptance":"Existing scroll state and browser regression pass; no CSS changes.","files":["js/chat-scroll.js"]}
+  ]
+}

@@ -2,6 +2,7 @@
 // Legacy bearer headers are accepted ONLY at /api/admin/session (Google exchange).
 import { userFromAdminCookie, rawSessionCookie } from "../../../lib/admin-session.js";
 import { isAdmin } from "../../../lib/auth.js";
+import {isAccountLocked} from "../../../lib/account-locks.js";
 const j = (msg,status) => new Response(JSON.stringify({error:msg}),{status,headers:{"content-type":"application/json", "cache-control":"no-store"}});
 export async function onRequest({request,env,next}) {
   const url = new URL(request.url);
@@ -15,6 +16,7 @@ export async function onRequest({request,env,next}) {
   try {
     const user = await userFromAdminCookie(request,env);
     if (!isAdmin(user,env)) return j("Phiên Admin hết hạn hoặc không có quyền",401);
+    if(await isAccountLocked(env,user.email))return j("Tài khoản Admin bị khóa",403);
     const raw = rawSessionCookie(request);
     const headers = new Headers(request.headers);
     headers.set("x-google-id", "ark7d." + raw); // internal only, validated AGAIN by each route

@@ -2,7 +2,7 @@
 <!-- ARK_STUDIO_DOWNLOADS_V2_20261115 -->
 <!-- ARK_ECC_STUDIO_V1_20261115 -->
 <!doctype html>
-<html lang="vi" data-ark-ui-sync-v57="1">
+<html data-ark83-tabs="1" lang="vi" data-ark-ui-sync-v57="1">
 <head>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script id="ark-v3-scoped-fetch">(()=>{const native=window.fetch.bind(window);const allowed=new Set(['/api/ark-memory','/api/quiz-v2','/api/admin/quiz-v2']);Object.defineProperty(window,'ARKV3Request',{value:(url,init={})=>{const u=new URL(url,location.href);if(u.origin!==location.origin||!allowed.has(u.pathname))throw Error('Invalid ARK request');return native(u.href,{...init,credentials:'same-origin',cache:'no-store'});},configurable:false,writable:false});})();</script>
@@ -221,7 +221,7 @@
     align-items: center;
   }
   .toast.ask .ti { align-self: start; }
-  .toast.ask .tm { max-height: none; padding-right: 0; margin-top: 2px; }
+  .toast.ask .tm { max-height: min(48vh, 24rem); overflow: auto; white-space: pre-wrap; padding-right: 6px; margin-top: 2px; }
   .toast.ask .dlg-i { margin-top: 6px; }
   .toast.ask .dlg-b { margin-top: 8px; }
   /* Bảng giải thích nhỏ */
@@ -1125,7 +1125,7 @@ body > header.top > #tabs.pill::-webkit-scrollbar-button { width: 0; height: 0; 
 <link rel="stylesheet" href="/css/ark-notebook-v13.css?v=13">
 <link rel="stylesheet" href="/css/ark-notebook-inline-v14.css?v=ark-v17-context">
 <link rel="stylesheet" href="/css/ark-project-paths-v18.css?v=18">
-<link rel="stylesheet" href="/css/ark-notebook-layout-v20.css?v=20">
+<link rel="stylesheet" href="/css/ark-notebook-layout-v20.css?v=99">
 <link rel="stylesheet" href="/css/ark-unlimited-display-v21.css?v=21">
 <!-- ARK_ADMIN_CONSISTENCY_V33 -->
 <link rel="stylesheet" href="/css/ark-ui-consistency-v33.css?v=33">
@@ -1324,7 +1324,7 @@ html body .ark53-nav {
 #v-user-suite #arkUsFrame[hidden]{display:none!important}
 </style>
 
-<link rel="stylesheet" href="/css/ark-ui-sync-v57.css?v=20261201-v57" data-ark-ui-sync-v57="css">
+<link rel="stylesheet" href="/css/ark-ui-sync-v57.css?v=81" data-ark-ui-sync-v57="css">
 <script src="/js/ark-perf-v58.js?v=58" defer></script>
 
 <style id="ark-workspace-visibility-v61">
@@ -1335,11 +1335,19 @@ html body #app[hidden] #v-quick-code{display:none!important;}
 </style>
 <link rel="stylesheet" href="/css/ark-skill-market-v63.css?v=63">
 <link rel="stylesheet" href="/css/ark-file-export-v64.css?v=64" data-ark-export="v64">
-<link rel="stylesheet" href="/css/ark-admin-workspace-v66.css?v=66">
+<link rel="stylesheet" href="/css/ark-admin-workspace-v66.css?v=77">
 
 <!-- ARK_UI_REPAIR_V71 -->
 <link rel="stylesheet" href="/css/ark-ui-v71.css?v=71">
-<script defer src="/js/ark-ui-v71.js?v=71"></script>
+<script defer src="/js/ark-ui-v71.js?v=87"></script>
+<link rel="stylesheet" href="/css/ark-user-tabs-v83.css?v=85">
+<link rel="stylesheet" href="/css/ark-admin-policy-v88.css?v=92">
+<script defer src="/js/ark-admin-policy-v88.js?v=97"></script>
+<link rel="stylesheet" href="/css/ark-layout-v90.css?v=90">
+<link rel="stylesheet" href="/css/ark-agent-profile-v91.css?v=91">
+<script defer src="/js/ark-agent-panel-v91.js?v=91"></script>
+<link rel="stylesheet" href="/css/ark-agent-skills-v93.css?v=93">
+<link rel="stylesheet" href="/css/ark-compiler-v94.css?v=100">
 </head>
 <body>
 <header class="top">
@@ -1568,10 +1576,12 @@ html body #app[hidden] #v-quick-code{display:none!important;}
 
     <div class="card" style="--cc:#f59e0b">
       <h3>Bật/tắt tab cho người dùng</h3>
-      <p class="msg">Thay đổi áp dụng cho mọi người dùng khi họ tải lại trang. Phải bật ít nhất một tab.</p>
+      <p class="msg">Thay đổi áp dụng cho mọi người dùng khi họ tải lại trang. Phải bật ít nhất một tab. 11 tab chính luôn hiện; tab bị tắt sẽ có biểu tượng khóa và không mở được. Kết nối ứng dụng vẫn là mục tùy chọn.</p>
       <div class="chkgrid" id="tabBoxes"></div>
       <button id="saveSettings" style="margin-top:12px">Lưu cài đặt</button>
     </div>
+
+    <div class="card" id="ark88Settings" style="--cc:#e11d36"><h3>Chính sách model &amp; đội Agent theo chế độ</h3><p class="msg">Hạn mức chỉ dành cho User thường. Model, Agent và đội chuyên trách cấu hình riêng cho User, Chức năng người dùng trong Admin, công cụ Admin và Workspace. Admin không bị áp hạn mức User; giới hạn provider và kỹ thuật vẫn còn.</p><div class="ark88-fields"><label class="fld"><span>File mỗi lần chọn</span><input id="ark88-batchFiles" type="number" min="1" max="60" step="1" value="20" required></label><label class="fld"><span>File mỗi lượt gửi</span><input id="ark88-pendingFiles" type="number" min="1" max="60" step="1" value="60" required></label><label class="fld"><span>Dung lượng mỗi file (MiB)</span><input id="ark88-fileMiB" type="number" min="1" max="16" step="1" value="8" required></label><label class="fld"><span>Tổng dung lượng tệp/lượt (MiB)</span><input id="ark88-requestMiB" type="number" min="1" max="64" step="1" value="64" required></label><label class="fld"><span>Trần token đầu ra (0: giữ gateway)</span><input id="ark88-outputCap" type="number" min="0" max="128000" step="1" value="0" required></label><label class="fld"><span>Trần vòng Agent chính (0: giữ cấu hình)</span><input id="ark88-agentSteps" type="number" min="0" max="8" step="1" value="0" required></label></div><h3>Danh sách model & Agent theo chế độ</h3><p class="msg">Chọn từ danh sách model của gateway. Phim có model kịch bản riêng và dùng chung danh sách Ảnh/Video cho từng cảnh. Tài liệu, Marketing, Âm thanh và Research chuyển yêu cầu AI qua Chat; Dữ liệu và Thư viện xử lý cục bộ khi không gọi AI. Các model công cụ nội bộ và fallback vẫn theo Agent/gateway; đây không phải giới hạn tổng ngân sách.</p><div id="ark88Models" class="ark88-models"></div><p class="msg" id="ark88PolicyStatus" role="status">Chưa tải cấu hình.</p><div class="ark88-actions"><button id="ark88Reload" type="button" class="ghost">Tải cấu hình &amp; model</button><button id="ark92InstallAgents" type="button" class="ghost">Bổ sung 18 Agent chuyên trách</button><button id="ark92SuggestTeams" type="button" class="ghost">Gợi ý đội cho chế độ trống</button><button id="ark88Save" type="button" disabled>Lưu giới hạn và model</button></div></div>
   </section>
 
   <section id="v-agents" hidden>
@@ -1606,7 +1616,7 @@ html body #app[hidden] #v-quick-code{display:none!important;}
             <button id="agNewBtn" type="button">+ Agent mới</button>
           </div>
         </div>
-        <p class="msg">Agent là chỉ dẫn (và tuỳ chọn model, công cụ, skill, vai trò phối hợp) bạn tự định nghĩa ở đây, áp dụng cho một hoặc nhiều tab, không cần sửa code.</p>
+        <p class="msg">Danh mục Agent hệ thống luôn hiện ở đây, kể cả chưa cài vào D1. Sửa một Agent hệ thống để lưu cấu hình riêng. ARK Agent tự điều phối chuyên gia phù hợp; không tự chạy cả đội cho mọi yêu cầu.</p><p id="ark93AgentCount" class="msg" role="status"></p>
         <table id="tAgents"></table>
       </div>
 
@@ -1627,7 +1637,50 @@ html body #app[hidden] #v-quick-code{display:none!important;}
             <label class="chk"><input type="checkbox" value="ui"><span>Giao diện (Figma)</span></label>
             <label class="chk"><input type="checkbox" value="video"><span>Video</span></label>
             <label class="chk"><input type="checkbox" value="film"><span>Phim</span></label>
-          </div>
+          <label class="chk"><input type="checkbox" value="documents"><span>Tài liệu</span></label>
+<label class="chk"><input type="checkbox" value="data"><span>Dữ liệu</span></label>
+<label class="chk"><input type="checkbox" value="marketing"><span>Marketing</span></label>
+<label class="chk"><input type="checkbox" value="audio"><span>Âm thanh</span></label>
+<label class="chk"><input type="checkbox" value="research"><span>Research</span></label>
+<label class="chk"><input type="checkbox" value="library"><span>Thư viện</span></label>
+<label class="chk"><input type="checkbox" value="image-plan"><span>Ảnh/SVG</span></label>
+<label class="chk"><input type="checkbox" value="video-plan"><span>Video/kịch bản</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-chat"><span>Admin · Chat</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-image"><span>Admin · Ảnh</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-video"><span>Admin · Video</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-code"><span>Admin · Code</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-film"><span>Admin · Phim</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-documents"><span>Admin · Tài liệu</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-data"><span>Admin · Dữ liệu</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-marketing"><span>Admin · Marketing</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-audio"><span>Admin · Âm thanh</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-research"><span>Admin · Research</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-library"><span>Admin · Thư viện</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-image-plan"><span>Admin · Ảnh/SVG</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-video-plan"><span>Admin · Video/kịch bản</span></label>
+<label class="chk"><input type="checkbox" value="admin-overview"><span>Admin · Tổng quan</span></label>
+<label class="chk"><input type="checkbox" value="admin-users"><span>Admin · Người dùng</span></label>
+<label class="chk"><input type="checkbox" value="admin-activity"><span>Admin · Giám sát</span></label>
+<label class="chk"><input type="checkbox" value="admin-settings"><span>Admin · Cài đặt</span></label>
+<label class="chk"><input type="checkbox" value="admin-agents"><span>Admin · Agent</span></label>
+<label class="chk"><input type="checkbox" value="admin-connections"><span>Admin · Kết nối</span></label>
+<label class="chk"><input type="checkbox" value="admin-analysis"><span>Admin · Evolution</span></label>
+<label class="chk"><input type="checkbox" value="admin-repair"><span>Admin · Bản vá</span></label>
+<label class="chk"><input type="checkbox" value="admin-studio"><span>Admin · Studio</span></label>
+<label class="chk"><input type="checkbox" value="admin-quick-code"><span>Admin · Biên dịch</span></label>
+<label class="chk"><input type="checkbox" value="admin-file-tools"><span>Admin · Công cụ tệp</span></label>
+<label class="chk"><input type="checkbox" value="workspace-work"><span>Workspace · Work</span></label>
+<label class="chk"><input type="checkbox" value="workspace-research"><span>Workspace · Research</span></label>
+<label class="chk"><input type="checkbox" value="workspace-projects"><span>Workspace · Projects</span></label>
+<label class="chk"><input type="checkbox" value="workspace-artifacts"><span>Workspace · Artifacts</span></label>
+<label class="chk"><input type="checkbox" value="workspace-data"><span>Workspace · Data</span></label>
+<label class="chk"><input type="checkbox" value="workspace-schedule"><span>Workspace · Automations</span></label>
+<label class="chk"><input type="checkbox" value="workspace-voice"><span>Workspace · Voice</span></label>
+<label class="chk"><input type="checkbox" value="workspace-cloudwork"><span>Workspace · Work nền</span></label>
+<label class="chk"><input type="checkbox" value="workspace-knowledge"><span>Workspace · Knowledge</span></label>
+<label class="chk"><input type="checkbox" value="workspace-live"><span>Workspace · Live</span></label>
+<label class="chk"><input type="checkbox" value="workspace-cloud"><span>Workspace · Cloud</span></label>
+</div>
         </div>
 
         <div class="sec"><h4>Chỉ dẫn (persona)</h4>
@@ -1691,14 +1744,14 @@ html body #app[hidden] #v-quick-code{display:none!important;}
     <div id="s-skills" hidden>
       <div class="card" style="--cc:#10b981">
         <div class="card-h"><h3>Skill</h3>
-          <div class="ag-btnrow"><button id="skNewBtn" type="button">+ Tạo skill</button></div></div>
-        <p class="msg">Skill là bộ chỉ dẫn (file SKILL.md) agent có thể nạp khi cần. Tạo tay hoặc nhập từ GitHub.</p>
+          <div class="ag-btnrow"><input id="ark93SkillFind" type="search" placeholder="Tìm Skill…" aria-label="Tìm Skill"><button id="ark93SkillRefresh" type="button" class="ghost">Tải lại</button><button id="skNewBtn" type="button">+ Tạo skill</button></div></div>
+        <p class="msg">Skill đã bật mặc định được tự chọn theo yêu cầu. Chọn phạm vi riêng hoặc chỉ gán vào Agent nếu cần. Skill nhập ngoài cần duyệt và bật trước khi sử dụng; tệp đi kèm chỉ được đọc khi cần, không tự thực thi.</p><p id="ark93SkillCount" class="msg" role="status"></p>
         <table id="tSkills"></table>
       </div>
 
       <div class="card" style="--cc:#3b82f6">
         <h3>Thêm skill từ GitHub</h3>
-        <p class="msg">Dán link repo, thư mục hoặc file SKILL.md, ví dụ <span class="mono">github.com/anthropics/skills</span> hoặc <span class="mono">owner/repo</span>. Hệ thống quét mọi SKILL.md, bạn chọn skill cần nhập; mọi tệp đi kèm (scripts, references…) được nhập cùng, không giới hạn số tệp hay dung lượng (tệp nhị phân như ảnh, zip bị bỏ qua). Skill trùng tên sẽ được cập nhật, tệp cũ được thay mới. Repo private cần biến GITHUB_TOKEN ở máy chủ.</p>
+        <p class="msg">Dán link repo, thư mục hoặc file SKILL.md, ví dụ <span class="mono">github.com/anthropics/skills</span> hoặc <span class="mono">owner/repo</span>. Hệ thống quét mọi SKILL.md, bạn chọn skill cần nhập; mọi tệp đi kèm (scripts, references…) được nhập cùng, không giới hạn số tệp hay dung lượng (tệp nhị phân như ảnh, zip bị bỏ qua). Mỗi lượt nhập tạo bản nháp riêng, không ghi đè Skill hiện có. Bật sau khi kiểm tra nội dung để hệ thống tự tích hợp. Repo private cần biến GITHUB_TOKEN ở máy chủ.</p>
         <div class="ag-btnrow">
           <input id="ghUrl" type="text" placeholder="https://github.com/owner/repo/tree/main/skills" style="flex:1;min-width:260px" autocomplete="off">
           <button id="ghScan" type="button">Quét</button>
@@ -1722,15 +1775,58 @@ html body #app[hidden] #v-quick-code{display:none!important;}
           <div class="fld"><span>Tên skill (chữ thường, số, gạch dưới)</span><input id="skName" type="text" maxlength="80"></div>
           <div class="fld"><span>Trạng thái</span><label class="chk"><input id="skEnabled" type="checkbox" checked><span>Đang bật</span></label></div>
           <div class="fld full"><span>Mô tả (khi nào agent nên dùng skill này)</span><input id="skDesc" type="text"></div>
-          <div class="fld full"><span>Áp dụng trực tiếp cho tab (không cần gắn vào agent; bỏ trống = chỉ dùng khi một agent có chọn skill này)</span>
-            <div class="chkgrid" id="skTabs">
-              <label class="chk"><input type="checkbox" value="chat"><span>Chat</span></label>
-              <label class="chk"><input type="checkbox" value="code"><span>Code</span></label>
-              <label class="chk"><input type="checkbox" value="image"><span>Ảnh</span></label>
-              <label class="chk"><input type="checkbox" value="ui"><span>Giao diện (Figma)</span></label>
-              <label class="chk"><input type="checkbox" value="video"><span>Video</span></label>
-              <label class="chk"><input type="checkbox" value="film"><span>Phim</span></label>
-            </div>
+          <div class="fld full"><span>Cách tích hợp Skill</span><select id="ark93SkillMode" aria-label="Cách tích hợp Skill"><option value="auto">Tự động chọn theo yêu cầu (mặc định)</option><option value="tabs">Chỉ các tab đã chọn</option><option value="manual">Chỉ Agent được gán Skill</option><option value="all">Tất cả tab (cố định)</option></select><p class="msg">Chế độ tự động chỉ chọn Skill phù hợp, không nạp toàn bộ danh mục vào prompt.</p>
+            <div class="chkgrid" id="skTabs" hidden>
+            <label class="chk"><input type="checkbox" value="chat"><span>Chat</span></label>
+            <label class="chk"><input type="checkbox" value="code"><span>Code</span></label>
+            <label class="chk"><input type="checkbox" value="image"><span>Ảnh</span></label>
+            <label class="chk"><input type="checkbox" value="ui"><span>Giao diện (Figma)</span></label>
+            <label class="chk"><input type="checkbox" value="video"><span>Video</span></label>
+            <label class="chk"><input type="checkbox" value="film"><span>Phim</span></label>
+          <label class="chk"><input type="checkbox" value="documents"><span>Tài liệu</span></label>
+<label class="chk"><input type="checkbox" value="data"><span>Dữ liệu</span></label>
+<label class="chk"><input type="checkbox" value="marketing"><span>Marketing</span></label>
+<label class="chk"><input type="checkbox" value="audio"><span>Âm thanh</span></label>
+<label class="chk"><input type="checkbox" value="research"><span>Research</span></label>
+<label class="chk"><input type="checkbox" value="library"><span>Thư viện</span></label>
+<label class="chk"><input type="checkbox" value="image-plan"><span>Ảnh/SVG</span></label>
+<label class="chk"><input type="checkbox" value="video-plan"><span>Video/kịch bản</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-chat"><span>Admin · Chat</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-image"><span>Admin · Ảnh</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-video"><span>Admin · Video</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-code"><span>Admin · Code</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-film"><span>Admin · Phim</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-documents"><span>Admin · Tài liệu</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-data"><span>Admin · Dữ liệu</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-marketing"><span>Admin · Marketing</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-audio"><span>Admin · Âm thanh</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-research"><span>Admin · Research</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-library"><span>Admin · Thư viện</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-image-plan"><span>Admin · Ảnh/SVG</span></label>
+<label class="chk"><input type="checkbox" value="admin-user-video-plan"><span>Admin · Video/kịch bản</span></label>
+<label class="chk"><input type="checkbox" value="admin-overview"><span>Admin · Tổng quan</span></label>
+<label class="chk"><input type="checkbox" value="admin-users"><span>Admin · Người dùng</span></label>
+<label class="chk"><input type="checkbox" value="admin-activity"><span>Admin · Giám sát</span></label>
+<label class="chk"><input type="checkbox" value="admin-settings"><span>Admin · Cài đặt</span></label>
+<label class="chk"><input type="checkbox" value="admin-agents"><span>Admin · Agent</span></label>
+<label class="chk"><input type="checkbox" value="admin-connections"><span>Admin · Kết nối</span></label>
+<label class="chk"><input type="checkbox" value="admin-analysis"><span>Admin · Evolution</span></label>
+<label class="chk"><input type="checkbox" value="admin-repair"><span>Admin · Bản vá</span></label>
+<label class="chk"><input type="checkbox" value="admin-studio"><span>Admin · Studio</span></label>
+<label class="chk"><input type="checkbox" value="admin-quick-code"><span>Admin · Biên dịch</span></label>
+<label class="chk"><input type="checkbox" value="admin-file-tools"><span>Admin · Công cụ tệp</span></label>
+<label class="chk"><input type="checkbox" value="workspace-work"><span>Workspace · Work</span></label>
+<label class="chk"><input type="checkbox" value="workspace-research"><span>Workspace · Research</span></label>
+<label class="chk"><input type="checkbox" value="workspace-projects"><span>Workspace · Projects</span></label>
+<label class="chk"><input type="checkbox" value="workspace-artifacts"><span>Workspace · Artifacts</span></label>
+<label class="chk"><input type="checkbox" value="workspace-data"><span>Workspace · Data</span></label>
+<label class="chk"><input type="checkbox" value="workspace-schedule"><span>Workspace · Automations</span></label>
+<label class="chk"><input type="checkbox" value="workspace-voice"><span>Workspace · Voice</span></label>
+<label class="chk"><input type="checkbox" value="workspace-cloudwork"><span>Workspace · Work nền</span></label>
+<label class="chk"><input type="checkbox" value="workspace-knowledge"><span>Workspace · Knowledge</span></label>
+<label class="chk"><input type="checkbox" value="workspace-live"><span>Workspace · Live</span></label>
+<label class="chk"><input type="checkbox" value="workspace-cloud"><span>Workspace · Cloud</span></label>
+</div>
           </div>
           <div class="fld full"><span>Nội dung (Markdown, giống SKILL.md)</span><textarea id="skBody" rows="14" class="mono"></textarea></div>
         </div>
@@ -1812,7 +1908,7 @@ html body #app[hidden] #v-quick-code{display:none!important;}
 
     <!-- 1. ĐỌC MÃ NGUỒN -->
     <div class="card" style="--cc:#8b5cf6">
-      <h3>System Self-Review — Kiểm tra ARK AI</h3>
+      <h3>ARK Evolution — Nguồn kiểm tra &amp; Test Lab</h3>
 
       <p class="msg">
         Chọn thư mục mã nguồn ARK AI trên máy để AI
@@ -1902,6 +1998,134 @@ html body #app[hidden] #v-quick-code{display:none!important;}
           style="margin-top:14px;max-height:350px;
                   overflow-y:auto">
       </div>
+    </div>
+
+    <!-- ARK_EVOLUTION_V86: same Admin card, toast, controls and authentication -->
+    <div class="card" id="ark86Evolution">
+      <h3>ARK Evolution — Tự cải tiến có kiểm chứng</h3><p class="hint">Dùng bộ kiểm tra và source ở trên; đề xuất cần duyệt SHA-256 và chạy kiểm thử trước khi deploy. Không tự sửa production.</p>
+      <p class="msg">Ưu tiên theo số liệu thật, chọn source và yêu cầu ở trên, tự review và đề xuất bản vá có bằng chứng. Không tự sửa production, không chạy code do AI sinh và không lưu secret.</p>
+      <div class="ag-btnrow"><button type="button" id="ark86EvolutionMetrics" class="ghost">Đọc số liệu 7 ngày</button></div>
+      <div id="ark86EvolutionMetricRows" aria-live="polite"></div>
+      <div class="fld full"><label for="ark86EvolutionPriority">Nhóm ưu tiên trong các file đã chọn</label>
+        <select id="ark86EvolutionPriority"><option value="all">Tất cả (ưu tiên lỗi Test Lab)</option><option value="chat">Chat &amp; Memory</option><option value="agent">Agent &amp; model</option><option value="ui">Giao diện</option><option value="files">File, ảnh &amp; dữ liệu</option></select></div>
+      <div class="ag-btnrow"><button type="button" id="ark86EvolutionRun">Phân tích &amp; đề xuất cải tiến</button><button type="button" id="ark86EvolutionExport" class="ghost" disabled>Tải đề xuất JSON</button><button type="button" id="ark86EvolutionReset" class="ghost">Vòng mới</button></div>
+      <p class="msg" id="ark86EvolutionStatus" role="status">Mỗi lượt tối đa 6 đoạn review + 4 yêu cầu patch. Dừng bằng nút Dừng ở trên. Lượt tiếp theo bỏ qua đoạn đã review trong cùng vòng (trong phiên trang này). Tải đề xuất trước khi sang lượt tiếp theo.</p>
+      <div id="ark86EvolutionResults"></div>
+      <p class="msg">Kiểm tra đề xuất trên máy bằng <code>python scripts/ark-evolution-v86.py --check ARK_EVOLUTION_PLAN_V86.json</code>. Chỉ áp dụng sau khi đọc diff và duyệt mã SHA-256; chạy build/test riêng. Không tự deploy.</p>
+    </div>
+
+    <!-- ARK_EVOLUTION_V101: append-only; use existing Admin card, fields, buttons and toast -->
+    <div class="card" id="ark101Evolution">
+      <h3>ARK Evolution — Giám sát &amp; kế hoạch nâng cấp</h3>
+      <p class="hint">Lưu checkpoint vào D1. Ba bước quan sát, chẩn đoán, lập kế hoạch dựa trên số liệu thật; chưa tự sửa hoặc deploy mã nguồn.</p>
+      <div class="ag-btnrow"><button type="button" class="ghost" id="ark101Refresh">Đọc trạng thái</button><button type="button" id="ark101Create" disabled>Vòng phân tích mới</button></div>
+      <p class="msg" id="ark101Status" role="status" aria-live="polite">Chưa kiểm tra D1. Nhấn Đọc trạng thái.</p>
+      <div class="fld full"><label for="ark101Run">Lượt phân tích đã lưu</label><select id="ark101Run" disabled><option value="">Chưa có lượt</option></select></div>
+      <div class="ag-btnrow"><button type="button" id="ark101Advance" disabled>Tiếp tục phân tích</button><button type="button" class="ghost" id="ark101Cancel" disabled>Hủy lượt</button><button type="button" class="ghost" id="ark101Advice" disabled>AI tư vấn cải tiến</button><button type="button" class="ghost" id="ark101Export" disabled>Tải báo cáo JSON</button></div>
+      <div id="ark101Result" aria-live="polite"></div>
+      <div class="fld full"><label for="ark101AuditFile">Báo cáo mã nguồn từ máy phát triển (JSON V101)</label><input type="file" accept=".json,application/json" id="ark101AuditFile" disabled></div>
+      <div class="ag-btnrow"><button type="button" class="ghost" id="ark101Attach" disabled>Gắn báo cáo</button><button type="button" class="ghost" id="ark101Health">Kiểm tra Audit Service</button><button type="button" class="ghost" id="ark101Remote" disabled>Quét snapshot server</button></div>
+      <p class="msg">Audit Service là tùy chọn; không cần VPS để phân tích usage. Báo cáo mã nguồn chỉ chứa commit, số liệu và tên file lỗi; không chứa source/secret. Tiếp tục review và xuất patch qua ARK Evolution ở trên.</p>
+    </div>
+
+    <!-- ARK_AUTONOMY_V102: use existing Admin layout, controls, ARKUIV71 notify/ask. -->
+    <div class="card" id="ark102Autonomy">
+      <h3>ARK Evolution — Điều phối &amp; tự nâng cấp</h3>
+      <p class="hint">DAG lưu D1, checkpoint, nghiên cứu có nguồn, đánh giá Skill, theo dõi model và runner cách ly. Không tự merge/deploy.</p>
+      <div class="ag-btnrow"><button type="button" class="ghost" id="ark102Refresh">Đọc trạng thái</button><button type="button" id="ark102Create" disabled>Tạo workflow</button></div>
+      <p class="msg" id="ark102Status" role="status" aria-live="polite">Chưa đọc D1.</p>
+      <div class="fld full"><label for="ark102Profile">Quy trình</label><select id="ark102Profile"><option value="evolution">Evolution — quan sát, Skill, Knowledge, kế hoạch</option><option value="quality">Quality — rà soát chất lượng</option><option value="research">Research — GitHub và AI tư vấn (có phí)</option><option value="agent">Multi-Agent — Planner, Reviewer, Synthesis (có phí)</option></select></div>
+      <div class="fld full"><label for="ark102Runs">Workflow đã lưu</label><select id="ark102Runs"><option value="">Chọn workflow</option></select></div>
+      <div class="ag-btnrow"><button type="button" id="ark102Advance" disabled>Chạy các bước còn lại</button><button type="button" class="ghost" id="ark102Cancel" disabled>Hủy</button><button type="button" class="ghost" id="ark102Export" disabled>Tải checkpoint</button></div>
+      <div id="ark102Results" aria-live="polite"></div>
+      <details><summary>Skill version &amp; đánh giá</summary>
+        <div class="fld full"><label for="ark102Manifest">Manifest JSON (1–3 fixture, không có quyền tool)</label><textarea id="ark102Manifest" rows="6" spellcheck="false" placeholder='{"id":"sample","version":"1.0.0","name":"Sample","description":"...","instructions":"...","tests":[{"input":"...","contains":["..."]}]}'></textarea></div>
+        <div class="fld full"><label for="ark102SkillGoal">Yêu cầu tạo Skill bằng AI (tùy chọn)</label><input id="ark102SkillGoal" maxlength="1000"></div><div class="ag-btnrow"><button type="button" class="ghost" id="ark102Generate">AI tạo manifest</button><button type="button" class="ghost" id="ark102Stage">Lưu version</button><button type="button" class="ghost" id="ark102Skills">Danh sách version</button></div>
+        <div class="fld full"><label for="ark102SkillRef">ID@version</label><input id="ark102SkillRef" placeholder="sample@1.0.0"></div>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark102Evaluate">Đánh giá bằng model</button><button type="button" class="ghost" id="ark102Approve">Duyệt &amp; tải Skill</button><button type="button" class="ghost" id="ark102Install">Cài Skill (tắt)</button></div>
+        <p class="msg" id="ark102SkillOut" aria-live="polite"></p>
+      </details>
+      <details><summary>Model transport &amp; bài học đã duyệt</summary>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark102Models">Sức khỏe model</button><button type="button" class="ghost" id="ark102Lessons">Đọc bài học</button></div>
+        <div class="fld full"><label for="ark102Lesson">Bài học JSON (commit, lesson, evidence)</label><textarea id="ark102Lesson" rows="4" spellcheck="false"></textarea></div>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark102SaveLesson">Lưu bài học từ workflow đã hoàn thành</button></div><p class="msg" id="ark102KnowledgeOut" aria-live="polite"></p>
+      </details>
+      <details><summary>Runner VPS — dự án cách ly</summary>
+        <p class="hint">Chưa cấu hình mặc định. Chỉ gửi source thử nghiệm không có dữ liệu nhạy cảm; không gửi secret.</p>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark102RunnerHealth">Kiểm tra runner</button></div>
+        <div class="fld full"><label for="ark102RunnerProfile">Runtime đã kiểm tra</label><select id="ark102RunnerProfile"><option value="">Chưa kết nối</option></select></div>
+        <div class="fld full"><label for="ark102RunnerFiles">Các file (JSON array)</label><textarea id="ark102RunnerFiles" rows="5" spellcheck="false" placeholder='[{"path":"main.py","content":"print(123)"}]'></textarea></div>
+        <div class="ag-btnrow"><button type="button" id="ark102Submit" disabled>Chạy dự án</button></div>
+        <div class="fld full"><label for="ark102JobId">Job ID (để mở lại sau khi reload)</label><input id="ark102JobId" maxlength="32"></div>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark102JobGet">Đọc kết quả</button><button type="button" class="ghost" id="ark102JobCancel">Dừng job</button></div>
+        <p class="msg" id="ark102RunnerOut" aria-live="polite"></p>
+      </details>
+      <p class="msg">Tạo patch Git và PR bằng <code>scripts/ark-autonomy-code-v102.py</code>; dùng SHA-256 đã duyệt, CI độc lập. Tham khảo HDSD.</p>
+    </div>
+
+    <!-- ARK_PLATFORM_V103: Admin only; reuse V100 classes and native toast/dialog. -->
+    <div class="card" id="ark103Platform">
+      <h3>ARK Platform — Cải tiến liên tục</h3>
+      <p class="hint">Hàng đợi bằng chứng, benchmark độc lập theo fixture và trạng thái schema. Không cấp thêm quyền hoặc tự triển khai production.</p>
+      <div class="ag-btnrow"><button type="button" class="ghost" id="ark103StatusBtn">Kiểm tra hệ thống</button><button type="button" id="ark103Scan">Quét vấn đề</button></div>
+      <p class="msg" role="status" aria-live="polite" id="ark103Status">Chưa đọc trạng thái D1.</p>
+      <details><summary>Hàng đợi cải tiến</summary>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark103QueueBtn">Tải hàng đợi</button></div>
+        <div class="fld full"><label for="ark103Item">Hạng mục</label><select id="ark103Item"><option value="">Chọn hạng mục</option></select></div>
+        <div class="fld full"><label for="ark103Resolution">Bằng chứng đã xử lý (không chứa secret)</label><textarea id="ark103Resolution" rows="3" maxlength="1000"></textarea></div>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark103Review" disabled>Đang xem xét</button><button type="button" class="ghost" id="ark103Resolve" disabled>Đã xử lý</button><button type="button" class="ghost" id="ark103Reopen" disabled>Mở lại</button></div>
+        <p class="msg" id="ark103QueueOut" aria-live="polite"></p>
+      </details>
+      <details><summary>Benchmark model — dataset cố định</summary>
+        <p class="hint">Dùng fixture tự tạo, không dùng nội dung hội thoại người dùng; mỗi lần chạy một case model Admin. So sánh cùng SHA dataset. Không tự đổi model đang chạy.</p>
+        <div class="fld full"><label for="ark103Dataset">Dataset JSON</label><textarea id="ark103Dataset" rows="6" spellcheck="false" placeholder='{"name":"smoke","instructions":"Return only JSON","cases":[{"id":"schema","input":"Return an object with status","kind":"json_fields","expected":["status"]}]}'></textarea></div>
+        <div class="fld full"><label for="ark103Model">Model ID (đã cấu hình; để trống chốt model mặc định)</label><input id="ark103Model" maxlength="160"></div>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark103CreateBench">Lưu dataset</button><button type="button" class="ghost" id="ark103BenchList">Tải benchmark</button></div>
+        <div class="fld full"><label for="ark103Bench">Benchmark</label><select id="ark103Bench"><option value="">Chọn benchmark</option></select></div>
+        <div class="ag-btnrow"><button type="button" id="ark103Next" disabled>Chạy case tiếp theo</button><button type="button" class="ghost" id="ark103Stop" disabled>Hủy</button></div>
+        <div class="fld full"><label for="ark103Baseline">So sánh với benchmark gốc</label><select id="ark103Baseline"><option value="">Chọn benchmark gốc</option></select></div>
+        <div class="ag-btnrow"><button type="button" class="ghost" id="ark103Compare" disabled>So sánh kết quả</button></div>
+        <p class="msg" id="ark103BenchOut" aria-live="polite"></p>
+      </details>
+      <p class="hint">Code Intelligence, kiểm tra CI, cài server và hướng dẫn: dùng trực tiếp installer FIX_ARK_FULL_V103.py với --help. Các service chưa cấu hình không được coi là hoạt động.</p>
+    </div>
+
+    <!-- ARK_OPERATIONS_V104: Admin-only; shared V100 UI. -->
+    <div class="card" id="ark104Operations">
+      <h3>ARK Operations — CI, học tập và phát hành</h3>
+      <p class="hint">Bằng chứng từ máy kiểm tra CI tin cậy, bài học và lịch sử deployment. Không tự deploy hay xác nhận health khi chưa kiểm tra.</p>
+      <div class="ag-btnrow"><button type="button" class="ghost" id="ark104Load">Đọc bằng chứng và lịch sử</button></div>
+      <p class="msg" id="ark104Status" role="status" aria-live="polite">Chưa đọc trạng thái.</p>
+      <details><summary>Bài học đã gắn bằng chứng CI</summary>
+        <div class="fld full"><label for="ark104Receipt">CI receipt</label><select id="ark104Receipt"><option value="">Chọn bằng chứng</option></select></div>
+        <div class="fld full"><label for="ark104Lesson">Bài học đã kiểm tra (không chứa secret)</label><textarea id="ark104Lesson" rows="3" maxlength="1500"></textarea></div>
+        <div class="ag-btnrow"><button type="button" id="ark104Learn" disabled>Lưu bài học</button></div>
+        <p class="msg" id="ark104Lessons" aria-live="polite"></p>
+      </details>
+      <details><summary>Lịch sử staging / production và ứng viên rollback</summary>
+        <div class="fld full"><label for="ark104ReleaseReceipt">Commit có bằng chứng CI</label><select id="ark104ReleaseReceipt"><option value="">Chọn commit</option></select></div>
+        <div class="fld full"><label for="ark104Environment">Môi trường</label><select id="ark104Environment"><option value="staging">Staging</option><option value="production">Production</option></select></div>
+        <div class="fld full"><label for="ark104Deployment">Deployment ID thực tế</label><input id="ark104Deployment" maxlength="120"></div>
+        <div class="fld full"><label for="ark104State">Trạng thái đã xác nhận</label><select id="ark104State"><option value="healthy">Healthy</option><option value="failed">Failed</option><option value="rolled_back">Rolled back</option></select></div>
+        <div class="fld full"><label for="ark104Evidence">Bằng chứng kiểm tra (không chứa secret)</label><textarea id="ark104Evidence" rows="3" maxlength="1200"></textarea></div>
+        <div class="ag-btnrow"><button type="button" id="ark104Record" disabled>Ghi sự kiện đã xác nhận</button></div>
+        <p class="msg" id="ark104Releases" aria-live="polite"></p>
+      </details>
+    </div>
+
+    <!-- ARK_UPGRADE_V105: only status, no deploy or command execution. -->
+    <div class="card" id="ark105Upgrade">
+      <h3>ARK Evolution — Tiến trình nâng cấp tự động</h3>
+      <p class="hint">Đồng bộ source đã duyệt, phát triển nhiều chặng, kiểm tra CI và staging. Báo cáo không cấp quyền merge hoặc deploy. Cấu hình trong installer V105.</p>
+      <div class="ag-btnrow"><button type="button" class="ghost" id="ark105Refresh">Đọc tiến trình nâng cấp</button></div>
+      <p class="msg" id="ark105Status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">Chưa đọc trạng thái.</p>
+    </div>
+
+    <div class="card" id="ark97Performance">
+      <h3>ARK Performance Lab</h3>
+      <p class="msg">Đo tài nguyên của phiên trình duyệt hiện tại và p50/p95 từ tối đa 1000 request gần nhất. Không gọi AI, không tự quét nền, không đọc prompt hoặc secret.</p>
+      <div class="ag-btnrow"><button type="button" id="ark97Measure" class="ghost">Đo hiệu suất</button><button type="button" id="ark97Export" class="ghost" disabled>Tải JSON</button></div>
+      <div id="ark97Results" aria-live="polite"></div>
     </div>
 
     <!-- 2. TEST LAB -->
@@ -2029,11 +2253,16 @@ html body #app[hidden] #v-quick-code{display:none!important;}
 <h2 id="ark71Title">AI phân tích lỗi &amp; tạo bản vá</h2>
 <p class="arkst-note">Nhận ảnh lỗi, yêu cầu tự nhiên và mã nguồn. Đối chiếu từng đoạn sửa rồi xuất script Python; không tự chạy hoặc deploy. Chỉ gửi dữ liệu sau xác nhận.</p>
 <label>Yêu cầu<textarea id="ark71Goal" rows="4" placeholder="Ví dụ: Toast xác nhận chưa đồng bộ, kiểm tra các file và sửa đúng nguyên nhân."></textarea></label>
-<div class="ark71-grid"><label>Ảnh lỗi<input id="ark71Image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><img id="ark71Preview" alt="Ảnh lỗi" hidden></label><div><label>Chọn file mã nguồn<input id="ark71Source" type="file" multiple></label><label>Hoặc thư mục dự án<input id="ark71Folder" type="file" webkitdirectory multiple></label><small>Không chọn file bí mật, .env, khóa, dữ liệu người dùng. Lọc tự động không bảo đảm loại hết bí mật.</small></div></div>
+<div class="ark90-repair-inputs">
+<div class="ark90-repair-card"><label for="ark71Image">Ảnh lỗi</label><input id="ark71Image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="ark71ImageInfo">
+<div id="ark71ImageZone" tabindex="0" aria-label="Dán hoặc kéo thả ảnh lỗi"><p id="ark71ImageInfo" role="status" aria-live="polite">Chưa có ảnh. Chọn file, kéo thả hoặc Ctrl+V.</p><img id="ark71Preview" alt="Ảnh lỗi đã chọn" hidden></div>
+<div class="ark71-actions"><button type="button" id="ark71ImageClear" class="ghost" disabled>Bỏ ảnh</button></div><small>Dán ảnh từ clipboard khi đang nhập yêu cầu hoặc tại vùng ảnh. Chỉ gửi sau khi xác nhận.</small></div>
+<div class="ark90-repair-card"><label for="ark71Source">Chọn file mã nguồn<input id="ark71Source" type="file" multiple></label><label for="ark71Folder">Hoặc thư mục dự án<input id="ark71Folder" type="file" webkitdirectory multiple></label><small>Không chọn file bí mật, .env, khóa, dữ liệu người dùng. Lọc tự động không bảo đảm loại hết bí mật.</small></div>
+</div>
 <div class="ark71-actions"><button type="button" id="ark71Snapshot">Dùng bản chụp Self-Review</button><button type="button" id="ark71Suggest">Gợi ý file liên quan</button><span id="ark71Selection">Chưa có file</span></div>
 <label>Lọc danh sách file<input id="ark71FileFilter" type="search" placeholder="Tên file hoặc đường dẫn"></label>
 <div id="ark71Files" style="max-height:220px;overflow:auto"></div>
-<div class="ark71-grid"><label>Model do bạn chọn<select id="ark71Model"><option value="">Chọn model</option></select></label><div class="ark71-actions"><button type="button" id="ark71Models">Tải danh sách model</button><button type="button" id="ark71Run" class="primary">Phân tích &amp; tạo bản vá</button></div></div>
+<div class="ark90-repair-model"><label>Model do bạn chọn<select id="ark71Model"><option value="">Chọn model</option></select></label><div class="ark71-actions"><button type="button" id="ark71Models">Tải danh sách model</button><button type="button" id="ark71Run" class="primary">Phân tích &amp; tạo bản vá</button></div></div>
 <p id="ark71Status" role="status" class="arkst-status">Chưa phân tích.</p><pre id="ark71Result" class="arkst-result"></pre>
 <div class="ark71-actions"><button type="button" id="ark71Report" disabled>Tải báo cáo</button><button type="button" id="ark71Download" disabled>Tải script Python đã đối chiếu</button></div>
 </div>
@@ -2107,22 +2336,28 @@ html body #app[hidden] #v-quick-code{display:none!important;}
 
 <!-- ARK_ADMIN_USER_SUITE_V1 -->
 <section id="v-user-suite" hidden>
-  <div class="ark-us-title"><div><h2>Chức năng người dùng</h2><p>Dùng trực tiếp các chế độ của Index trong Admin, không lặp tab Kết nối ứng dụng.</p></div></div>
+  <div class="ark-us-title"><div><h2>Chức năng người dùng</h2><p>Đầy đủ 11 chế độ từ Index, dùng ngay trong Admin. Kết nối ứng dụng và Workspace có tab quản trị riêng.</p></div></div>
   <nav class="ark-us-tabs" id="arkUsTabs" role="tablist" aria-label="Chế độ người dùng">
     <button type="button" role="tab" data-us-mode="chat" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8 8 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8Z"/></svg> Chat</button>
     <button type="button" role="tab" data-us-mode="image" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Ảnh</button>
     <button type="button" role="tab" data-us-mode="video" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-3v10l-4-3"/></svg> Video</button>
     <button type="button" role="tab" data-us-mode="code" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-14-2 20"/></svg> Code</button>
     <button type="button" role="tab" data-us-mode="film" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg> Phim</button>
+    <button type="button" role="tab" data-us-mode="documents" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/></svg> Tài liệu</button>
+    <button type="button" role="tab" data-us-mode="data" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 17v-5M12 17V7M17 17v-9"/></svg> Dữ liệu</button>
+    <button type="button" role="tab" data-us-mode="marketing" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v4h4l3 5h3l-2-5 8 3V6L7 10H3zM19 10h2M19 14h2"/></svg> Marketing</button>
+    <button type="button" role="tab" data-us-mode="audio" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg> Âm thanh</button>
+    <button type="button" role="tab" data-us-mode="research" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Research</button>
+    <button type="button" role="tab" data-us-mode="library" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3-1 4 15-3 1z"/></svg> Thư viện</button>
     </nav>
   <div class="ark-us-box">
-    <iframe id="arkUsFrame" title="Chức năng người dùng ARK AI" loading="lazy" referrerpolicy="same-origin" allow="clipboard-read; clipboard-write"></iframe>
+    <iframe id="arkUsFrame" title="Chức năng người dùng ARK AI" loading="lazy" referrerpolicy="same-origin" allow="clipboard-read; clipboard-write; microphone 'self'; autoplay 'self'"></iframe>
     <div id="arkUsRunner" class="ark-us-runner" hidden>
  <div id="arkNotebookV2">
   <div class="nb-toolbar">
    <select id="nbProject" aria-label="Dự án đang chọn"></select>
    <button id="nbNewProject" type="button">+ Dự án</button><button id="nbRenameProject" type="button">Đổi tên</button><button id="nbDeleteProject" type="button">Xóa dự án</button>
-   <button id="nbNewFolder" type="button">+ Thư mục</button><button id="nbNewFile" type="button">+ File</button><button id="nbAddCell" type="button">+ Cell</button>
+   <button id="nbNewFolder" type="button">+ Thư mục</button><div class="nb-create-file99"><label for="nbNewFileLang98">File mới</label><select id="nbNewFileLang98" aria-label="Ngôn ngữ file mới" title="Chọn ngôn ngữ cho file mới, không đổi ngôn ngữ editor"><option value="">Tự nhận ngôn ngữ</option></select><button id="nbNewFile" type="button">+ File</button></div><button id="nbAddCell" type="button">+ Cell</button>
    <button id="nbUpload" type="button">↑ Tải file</button><button id="nbUploadDir" type="button">↑ Tải thư mục</button><button id="nbExportProject" type="button">↓ ZIP dự án</button><button id="nbExportIpynb" type="button">↓ .ipynb</button>
    <input id="nbUploadFiles" type="file" multiple hidden><input id="nbUploadFolder" type="file" multiple webkitdirectory directory hidden>
   </div>
@@ -2793,7 +3028,7 @@ html body #app[hidden] #v-quick-code{display:none!important;}
     const d = await api("settings");
     if(arkReadEpochV60!==arkTabEpochV60)return;
     const box = $("tabBoxes"); box.textContent = "";
-    [["chat", "Chat"], ["image", "Ảnh"], ["video", "Video"], ["code", "Code"], ["film", "Phim"], ["connections", "Kết nối ứng dụng"]].forEach(([k, label]) => {
+    [["chat", "Chat"], ["image", "Ảnh"], ["video", "Video"], ["code", "Code"], ["film", "Phim"], ["connections", "Kết nối ứng dụng"], ["documents", "Tài liệu"], ["data", "Dữ liệu"], ["marketing", "Marketing"], ["audio", "Âm thanh"], ["research", "Research"], ["library", "Thư viện"]].forEach(([k, label]) => {
       const l = document.createElement("label"); l.className = "chk";
       const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = k; cb.checked = d.tabs && d.tabs[k] === true;
       const sp = document.createElement("span"); sp.textContent = label;
@@ -2812,13 +3047,19 @@ html body #app[hidden] #v-quick-code{display:none!important;}
 
   // ----- Agent / Skill / Công cụ (v3) -----
   const AG_TASK_LABEL = { chat: "Chat", code: "Code", image: "Ảnh", ui: "Giao diện", video: "Video", film: "Phim", all: "Tất cả" };
+  for(const lab of document.querySelectorAll('#agTasks label')){const c=lab.querySelector('input');if(c)AG_TASK_LABEL[c.value]=lab.querySelector('span')?.textContent||c.value;}
+  AG_TASK_LABEL.auto='Tự động theo yêu cầu';AG_TASK_LABEL.manual='Chỉ Agent được gán';
   const AG_ROLE_LABEL = { solo: "Độc lập", orchestrator: "Điều phối", worker: "Chuyên trách" };
   let agents = [], skillsList = [], toolsList = [], agEditingId = "", agVals = {}, agSub = "agents", agCur = null;
   const btn = (t, fn, cls = "ghost") => { const b = mk("button", cls, t); b.type = "button"; b.addEventListener("click", fn); return b; };
   const mkInput = (type, attrs) => { const i = document.createElement("input"); i.type = type; Object.assign(i, attrs); return i; };
   
-const ARK_DEFAULT_AGENT_FUNCTIONS_V14 = ["calculate", "current_time", "date_calc", "text_stats", "convert_units", "fetch_url", "search_web", "wikipedia", "weather", "json_query", "regex_test", "ark_memory_search", "ark_project_read", "use_skill", "read_skill_file", "delegate_to_agent", "delegate_parallel", "verify_json_structure", "verify_text_requirements"]; // ARK_INTEGRATED_V14
+const ARK_DEFAULT_AGENT_FUNCTIONS_V14 = ["calculate", "current_time", "date_calc", "text_stats", "convert_units", "fetch_url", "search_web", "wikipedia", "weather", "json_query", "regex_test", "ark_memory_search", "ark_project_read", "use_skill", "read_skill_file", "delegate_to_agent", "delegate_parallel", "verify_json_structure", "verify_text_requirements", "ark80_analyze_table", "ark80_plan_graph", "ark80_check_citations", "ark86_verify_delivery"]; // ARK_INTEGRATED_V14
 const BUILTIN_TOOLS = [
+    ["ark80_analyze_table", "Thống kê bảng JSON", "Tính toán"],
+    ["ark80_plan_graph", "Kiểm tra phụ thuộc công việc", "Tính toán"],
+    ["ark80_check_citations", "Đối chiếu URL nguồn", "Tính toán"],
+    ["ark86_verify_delivery", "Đối chiếu sản phẩm bàn giao", "Kiểm chứng"],
   // ARK_INTEGRATED_V14: deterministic verification + scoped memory and delegation.
   ["verify_json_structure", "Kiểm tra JSON / Notebook", "Kiểm chứng"],
   ["verify_text_requirements", "Kiểm tra ràng buộc văn bản", "Kiểm chứng"],
@@ -3050,8 +3291,8 @@ const BUILTIN_TOOLS = [
 
   // ----- Danh sách Agent -----
   let skillTabs = {};   // { <skillId>: "chat,code" | "all" }: tab áp dụng trực tiếp cho skill (không qua agent)
-  async function loadSkillsList() { try { const d = await api("skills"); skillsList = d.skills || []; skillTabs = d.tabs || {}; } catch (e) { if (e.auth) throw e; skillsList = []; skillTabs = {}; toast("Không tải được danh sách skill: " + e.message, "err"); } }
-  const tabsText = (v) => !v ? "—" : v === "all" ? "Tất cả" : v.split(",").map((t) => AG_TASK_LABEL[t] || t).join(", ");
+  async function loadSkillsList() { try { const d = await api("skills"); skillsList = d.skills || []; skillTabs = d.tabs || {}; } catch (e) { if (e.auth) throw e; throw e; } }
+  const tabsText = (v) => !v ? "Tự động theo yêu cầu" : v === "all" ? "Tất cả" : v.split(",").map((t) => AG_TASK_LABEL[t] || t).join(", ");
   async function loadToolsList() { try { toolsList = (await api("custom-tools")).tools || []; } catch (e) { if (e.auth) throw e; toolsList = []; toast("Không tải được danh sách công cụ: " + e.message, "err"); } }
   async function loadAgentsAdmin() {
     const [a] = await Promise.all([api("agents"), loadSkillsList(), loadToolsList()]);
@@ -3060,8 +3301,9 @@ const BUILTIN_TOOLS = [
   function renderAgentsAdmin() {
     const q = val("agFind").toLowerCase();
     const rows = agents.filter((a) => !q || (a.name + " " + (a.model || "") + " " + (a.description || "")).toLowerCase().includes(q));
-    fill($("tAgents"), ["Tên", "Tab", "Vai trò", "Model", "Bật", "Mặc định", ""], rows.map((a) => ({
-      cells: [a.name, (a.tasks || "").split(",").map((t) => AG_TASK_LABEL[t] || t).join(", "), AG_ROLE_LABEL[a.role] || "Độc lập", a.model || "—", a.enabled ? "Có" : "Không", a.isDefault ? "Có" : "—", btn("Sửa", () => openAgentForm(a))],
+    $("ark93AgentCount").textContent=`${agents.filter(a=>a.system).length} Agent hệ thống · ${agents.filter(a=>!a.system).length} Agent tùy chỉnh · ${agents.filter(a=>a.enabled).length} đang bật`;
+    fill($("tAgents"), ["Tên", "Nguồn", "Tab", "Vai trò", "Model", "Bật", "Mặc định", ""], rows.map((a) => ({
+      cells: [a.name, a.system?(a.installed?"Hệ thống · đã lưu":"Hệ thống · sẵn sàng"):"Tùy chỉnh", (a.tasks || "").split(",").map((t) => AG_TASK_LABEL[t] || t).join(", "), AG_ROLE_LABEL[a.role] || "Độc lập", a.model || "Theo gateway", a.enabled ? "Có" : "Không", a.isDefault || a.id==="ark93_default" ? (a.id==="ark93_default"?"Dự phòng mặc định":"Có") : "—", btn("Sửa", () => openAgentForm(a))],
     })));
   }
   async function openAgentForm(a, copy) {
@@ -3084,23 +3326,23 @@ const BUILTIN_TOOLS = [
     agVals = { ...params }; delete agVals.stop;
     $("agModel").value = a ? a.model || "" : ""; $("agModelFilter").value = $("agModel").value;
     renderParams();
-    fillCheckGrid($("agSkills"), skillsList.map((s) => ({ id: s.id, name: s.name })), a ? (a.skills || "").split(",").filter(Boolean) : []);
+    fillCheckGrid($("agSkills"), skillsList.map((s) => ({ id: s.id, name: s.name })), a ? (a.skills==="all"?skillsList.map(s=>s.id):(a.skills || "").split(",").filter(Boolean)) : []);
     const dsel = a ? (a.delegates || "").split(",").filter(Boolean) : [], dpos = (id) => { const i = dsel.indexOf(id); return i < 0 ? 1e9 : i; };
-    fillCheckGrid($("agDeleg"), agents.filter((x) => x.id !== agEditingId).map((x) => ({ id: x.id, name: x.name })).sort((x, y) => dpos(x.id) - dpos(y.id)), dsel);
+    fillCheckGrid($("agDeleg"), agents.filter((x) => x.id !== agEditingId && x.role==="worker" && x.enabled).map((x) => ({ id: x.id, name: x.name })).sort((x, y) => dpos(x.id) - dpos(y.id)), dsel);
     $("agDeleg").querySelectorAll("label.chk").forEach((l) => {   // ↑ ↓ đổi thứ tự chạy của đội
       const g = $("agDeleg"), mv = (d) => () => { const sib = d < 0 ? l.previousElementSibling : l.nextElementSibling; if (sib) { if (d < 0) g.insertBefore(l, sib); else g.insertBefore(sib, l); } };
       l.append(btn("↑", mv(-1)), btn("↓", mv(1)));
     });
     $("agDelegBox").hidden = $("agRole").value !== "orchestrator";
     agCur = a;
-    $("agDelete").hidden = !agEditingId; $("agClone").hidden = !agEditingId;
+    $("agDelete").hidden = !agEditingId || !!a?.system; $("agClone").hidden = !agEditingId;
     $("agForm").hidden = false; (window.ARKMotionV26?.focusForm ? window.ARKMotionV26.focusForm($("agForm")) : $("agForm").scrollIntoView({ behavior: "smooth", block: "start" }));
   }
   const updPersonaCnt = () => { const n = $("agPersona").value.length; $("agPersonaCnt").textContent = fmtN(n) + " ký tự · ước tính ~" + fmtN(Math.ceil(n / 3.5)) + " token"; };
   function agentBody() {
     const tasks = [...$("agTasks").querySelectorAll("input:checked")].map((c) => c.value);
     return {
-      name: $("agName").value.trim(), tasks: tasks.join(","), persona: $("agPersona").value.trim(), tools: checkedOf($("agTools")),
+      name: $("agName").value.trim(), tasks: tasks.length===$("agTasks").querySelectorAll("input").length?"all":tasks.join(","), persona: $("agPersona").value.trim(), tools: checkedOf($("agTools")),
       model: $("agModel").value.trim(), enabled: $("agEnabled").checked, isDefault: $("agDefault").checked,
       role: $("agRole").value, description: $("agDesc").value.trim(), maxSteps: (() => { const v = Number($("agSteps").value); return Number.isFinite(v) ? Math.max(0, Math.min(100, Math.floor(v))) : 0; })(),
       teamMode: $("agTeamMode").value, skills: checkedOf($("agSkills")), delegates: $("agRole").value === "orchestrator" ? checkedOf($("agDeleg")) : "", params: collectParams(),
@@ -3160,30 +3402,46 @@ const BUILTIN_TOOLS = [
   // ----- Skill -----
   let skEditing = "";
   const slug = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60);
-  function renderSkills() {
-    fill($("tSkills"), ["Tên", "Mô tả", "Tệp đi kèm", "Tab áp dụng", "Bật", ""], skillsList.map((s) => ({
-      cells: [s.name, (s.description || "").slice(0, 110), s.fileCount ? s.fileCount + " tệp" : "—", tabsText(skillTabs[s.id]), s.enabled === false || s.enabled === 0 ? "Không" : "Có", acts(btn("Sửa", () => openSkillForm(s)), btn("Giải thích", () => explainRow("skill", s)))],
-    })));
+  const ark93SkillBusy=new Set();
+  async function activateSkill93(s){
+    if(s.enabled||ark93SkillBusy.has(s.id))return;
+    ark93SkillBusy.add(s.id);try{
+    if(!await ask('Bạn đã kiểm tra nội dung và tệp đi kèm của Skill '+s.name+', có quyền sử dụng và muốn bật tự động theo yêu cầu?',{ok:'Bật & tích hợp'})){toast('Đã hủy kích hoạt Skill.','info');return;}
+    const t=toast('Đang bật và đăng ký Skill…','run',0);
+    try{await apiSend('skills','PUT',{id:s.id,action:'activate',reviewed:true,rights:true,tabs:skillTabs[s.id]||'auto'});await loadSkillsList();renderSkills();t.finish('Đã bật Skill. ARK Agent tự chọn theo phạm vi đã lưu.','save');}catch(e){t.finish(e.message||'Không bật được Skill.','err');}
+    }finally{ark93SkillBusy.delete(s.id);}
   }
+  function renderSkills() {
+    const q=val('ark93SkillFind').toLowerCase();const rows=skillsList.filter(s=>!q||(s.name+' '+s.description+' '+tabsText(skillTabs[s.id])).toLowerCase().includes(q));
+    $('ark93SkillCount').textContent=`${skillsList.length} Skill · ${skillsList.filter(s=>s.enabled).length} đã bật · ${skillsList.filter(s=>s.enabled&&(!skillTabs[s.id]||skillTabs[s.id]==='auto')).length} tự chọn theo yêu cầu`;
+    fill($('tSkills'),['Tên','Mô tả','Tệp đi kèm','Cách tích hợp','Trạng thái',''],rows.map(s=>({cells:[s.name,(s.description||'').slice(0,160),s.fileCount?s.fileCount+' tệp':'—',tabsText(skillTabs[s.id]),s.enabled?'Đã bật':'Đang tắt / chờ duyệt',acts(btn('Sửa / xem',()=>openSkillForm(s)),btn('Giải thích',()=>explainRow('skill',s)),...(!s.enabled?[btn('Bật & tích hợp',()=>activateSkill93(s))]:[]))]})));
+  }
+  $('ark93SkillFind').addEventListener('input',renderSkills);
+  $('ark93SkillRefresh').addEventListener('click',async()=>{const b=$('ark93SkillRefresh');if(b.disabled)return;b.disabled=true;const t=toast('Đang tải Skill…','run',0);try{await loadSkillsList();renderSkills();t.finish('Đã tải danh mục Skill.','ok');}catch(e){t.finish(e.message,'err');}finally{b.disabled=false;}});
+  $('ark93SkillMode').addEventListener('change',()=>{$('skTabs').hidden=$('ark93SkillMode').value!=='tabs';});
   function openSkillForm(s) {
     skEditing = s ? s.id : "";
     $("skFormTitle").textContent = s ? "Sửa skill: " + s.name : "Skill mới";
     $("skName").value = s ? s.name || "" : ""; $("skDesc").value = s ? s.description || "" : "";
     $("skBody").value = s ? s.instructions || s.content || "" : ""; $("skEnabled").checked = s ? s.enabled !== false && s.enabled !== 0 : true;
-    const st = s ? String(skillTabs[s.id] || "").split(",") : [];
+    const scope=s?skillTabs[s.id]||"auto":"auto";const st=scope.split(",");$("ark93SkillMode").value=["auto","all","manual"].includes(scope)?scope:"tabs";$("skTabs").hidden=$("ark93SkillMode").value!=="tabs";
     $("skTabs").querySelectorAll("input").forEach((c) => (c.checked = st.includes("all") || st.includes(c.value)));
     $("skAiOut").hidden = true; $("skDelete").hidden = !s; $("skForm").hidden = false; (window.ARKMotionV26?.focusForm ? window.ARKMotionV26.focusForm($("skForm")) : $("skForm").scrollIntoView({ behavior: "smooth", block: "start" }));
   }
   $("skNewBtn").addEventListener("click", () => openSkillForm(null));
   $("skCancel").addEventListener("click", () => { $("skForm").hidden = true; });
   $("skSave").addEventListener("click", async () => {
-    const body = { name: $("skName").value.trim(), description: $("skDesc").value.trim(), instructions: $("skBody").value, enabled: $("skEnabled").checked, tabs: checkedOf($("skTabs")) };
+    const body = { name: $("skName").value.trim(), description: $("skDesc").value.trim(), instructions: $("skBody").value, enabled: $("skEnabled").checked, tabs: $("ark93SkillMode").value==="tabs"?checkedOf($("skTabs")):$("ark93SkillMode").value };
     if (!/^[a-z0-9][a-z0-9_]{1,59}$/.test(body.name)) return toast("Tên skill chỉ gồm chữ thường không dấu, số, gạch dưới (vd: viet_bao_cao)", "warn");
     if (!body.instructions.trim()) return toast("Nội dung skill đang trống", "warn");
+    if(!body.tabs)return toast("Chọn ít nhất một tab hoặc chế độ tự động.","warn");
+    const prior=skillsList.find(x=>x.id===skEditing);if(body.enabled&&prior&&!prior.enabled&&!await ask("Đã kiểm tra Skill và tệp đi kèm, có quyền sử dụng và muốn bật Skill này?",{ok:"Bật & lưu"})){toast("Đã hủy lưu Skill.","info");return;}
+    if(body.enabled&&prior&&!prior.enabled){body.reviewed=true;body.rights=true;}
+    const saveButton=$("skSave");if(saveButton.disabled)return;saveButton.disabled=true;const running=toast("Đang lưu Skill…","run",0);
     try {
       if (skEditing) await apiSend("skills", "PUT", { id: skEditing, ...body }); else await apiSend("skills", "POST", body);
-      toast("Đã lưu skill", "save"); $("skForm").hidden = true; await loadSkillsList(); renderSkills();
-    } catch (e) { fail(e); }
+      $("skForm").hidden = true; await loadSkillsList(); renderSkills();running.finish(body.enabled?"Đã lưu Skill và đăng ký theo chế độ đã chọn.":"Đã lưu Skill đang tắt.","save");
+    } catch (e) { running.finish(e.message||"Không lưu được Skill.","err"); }finally{saveButton.disabled=false;}
   });
   $("skDelete").addEventListener("click", async () => {
     if (!skEditing || !(await ask("Xoá skill này?", { danger: true, ok: "Xoá" }))) return;
@@ -3417,25 +3675,9 @@ const BUILTIN_TOOLS = [
 
   // Kiểm tra chống bịa / nội dung đáng ngờ cho skill vừa nhập từ GitHub (tối đa 10 skill mỗi lần để không tốn quá nhiều lượt gọi AI)
   async function reviewImported(ids) {
-    const out = $("ghAiOut"); if (!ids.length) return;
-    out.hidden = false; out.textContent = "";
-    out.appendChild(mk("div", "rvhead", "Kiểm tra skill vừa nhập"));
-    const list = ids.slice(0, 10); let flagged = 0;
-    for (const id of list) {
-      const s = skillsList.find((x) => x.id === id); if (!s) continue;
-      const row = mk("div", "rvitem"); row.appendChild(mk("b", "", s.name + ": đang kiểm tra…")); out.appendChild(row);
-      try {
-        const r = (await apiSend("ai-assist", "POST", { action: "review_skill", imported: true, draft: { name: s.name, description: s.description || "", instructions: s.instructions || s.content || "" } })).review;
-        if (!r || typeof r !== "object" || typeof r.verdict !== "string") throw new Error("AI review skill trả dữ liệu không hợp lệ.");
-        if (r.verdict !== "ok") flagged++; row.textContent = ""; row.className = "rvitem" + (r.verdict === "bad" ? " bad" : "") + (r.verdict === "ok" ? " ok" : "");
-        row.appendChild(mk("b", "", s.name + ": " + ({ ok: "không thấy vấn đề", warn: "có điểm cần xem", bad: "CẦN XEM TRƯỚC KHI DÙNG" }[r.verdict] || "")));
-        (r.issues || []).slice(0, 4).forEach((i) => row.appendChild(mk("small", "", "• " + (i.problem || "") + (i.fix ? " → " + i.fix : ""))));
-        if (r.verdict !== "ok") row.appendChild(btn("Xem / sửa skill", () => openSkillForm(s)));
-      } catch (e) { if (e.auth) return fail(e); row.textContent = s.name + ": không kiểm tra được (" + e.message + ")"; }
-    }
-    if (ids.length > list.length) out.appendChild(mk("small", "", "Chỉ kiểm tra 10 skill đầu. Các skill còn lại hãy mở từng skill và bấm “Kiểm tra chống bịa”."));
-    toast("Đã kiểm tra " + list.length + " skill vừa nhập" + (flagged ? ": " + flagged + " skill cần xem lại" : ", không thấy vấn đề"), flagged ? "warn" : "ok", 6000);
-    out.appendChild(mk("small", "", "Skill GitHub được lưu dưới dạng bản nháp đang tắt. Hãy kiểm tra, duyệt và chỉ bật sau khi xác minh nội dung."));
+    const out=$('ghAiOut');if(!ids.length)return;out.hidden=false;out.replaceChildren(mk('div','rvhead','Skill đã nhập — kiểm tra trước khi bật'));
+    for(const id of ids){const s=skillsList.find(x=>x.id===id);if(!s)continue;const row=mk('div','rvitem');row.append(mk('b','',s.name),mk('small','',s.description||'Chưa có mô tả.'),acts(btn('Xem / sửa Skill',()=>openSkillForm(s)),btn('Bật & tích hợp',()=>activateSkill93(s))));out.append(row);}
+    out.append(mk('small','','Sau khi kiểm tra và bật, Skill tự tham gia theo yêu cầu. Không chạy script đính kèm; không gọi AI kiểm tra tự động nếu bạn chưa yêu cầu.'));
   }
 
   function showSub(s) {
@@ -4167,21 +4409,26 @@ const BUILTIN_TOOLS = [
 <script src="js/admin-test-cases.js?v=ark-sr4-20261116"></script>
 <script src="/js/ark-sr-guard-v4.js?v=20261116"></script>
 <script src="js/ark-review-dashboard-v1.js?v=ark-sr4-20261116"></script>
-<script src="js/admin-self-review.js?v=ark-sr4-20261116"></script>
-<script src="/js/ark-self-review-fix-packages-v2.js?v=ark-sr4-20261116"></script>
+<script src="js/admin-self-review.js?v=86"></script>
+<script src="/js/ark-self-review-fix-packages-v2.js?v=87"></script>
 
 <script src="/js/ark-sr-syntax-v4.js?v=4"></script>
 <script src="/js/ark-sr-code-workspace-v3.js?v=ark-sr4-20261116"></script>
 <script src="/js/ark-connection-tabs.js" defer></script>
-<script defer src="/js/ark-ui-unified.js" data-sync="ARK-UI-UNIFIED-JS-V7"></script>
+<script defer src="/js/ark-ui-unified.js?v=87" data-sync="ARK-UI-UNIFIED-JS-V7"></script>
+<script defer src="/js/ark-evolution-v101.js?v=101"></script>
+<script defer src="/js/ark-autonomy-v102.js?v=102"></script>
+<script defer src="/js/ark-platform-v103.js?v=103"></script>
+<script defer src="/js/ark-operations-v104.js?v=104"></script>
+<script defer src="/js/ark-upgrade-v105.js?v=105"></script>
 
 <script defer src="/js/ark-connector-v11.js?v=11"></script>
 <script defer src="/js/ark-ui-v12.js?v=12"></script>
-<script src="/js/ark-admin-activity-v3.js?v=av3-fix-20261117"></script>
+<script src="/js/ark-admin-activity-v3.js?v=97"></script>
   <script src="/js/ark-activity-kind-colors-v22.js?v=22" data-ark-kind-colors="v22-js"></script>
   <script src="/js/ark-activity-colors-ai-v23.js?v=23" data-ark-action-colors="v23-js"></script>
 <script defer src="/js/ark-motion-v26.js?v=26"></script>
-<script defer src="/js/ark-admin-studio-v28.js?v=29"></script>
+<script defer src="/js/ark-admin-studio-v28.js?v=87"></script>
 <script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
 <!-- ARK_COMPLETION_V1_ADMIN_JS -->
 <script src="/js/ark-completion-admin-v1.js?v=1" defer></script>
@@ -4242,7 +4489,7 @@ const BUILTIN_TOOLS = [
   } else boot();
 })();
 </script>
-<script src="/js/ark-admin-user-suite-v1.js?v=suite-fix-20261117" defer></script>
+<script src="/js/ark-admin-user-suite-v1.js?v=81" defer></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/codemirror.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/addon/mode/loadmode.min.js" defer></script>
@@ -4253,28 +4500,29 @@ const BUILTIN_TOOLS = [
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/clike/clike.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.21/mode/python/python.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-<script src="/js/ark-notebook-v2.js?v=41" defer></script>
-<script defer src="/js/ark-compiler-studio-v7.js?v=14"></script>
+<script src="/js/ark-project-runtime-v94.js?v=97" defer></script>
+<script src="/js/ark-notebook-v2.js?v=99" defer></script>
+<script defer src="/js/ark-compiler-studio-v7.js?v=99"></script>
 <script defer src="/js/ark-toast-coverage-v1.js?v=20261116-1"></script>
 
 <script defer src="/js/ark-admin-notebook-tab-v5.js?v=20261117-v5"></script>
-<script defer src="/js/ark-file-tools-v1.js?v=20261117-v1"></script>
+<script defer src="/js/ark-file-tools-v1.js?v=87"></script>
 
-<script defer src="/js/ark-browser-local-v10.js?v=40"></script>
+<script defer src="/js/ark-browser-local-v10.js?v=94"></script>
 <script defer src="/js/ark-nav-normalize-v10.js?v=10"></script>
 <script defer src="/js/ark-audit-v12.js?v=12"></script>
 <script defer src="/js/ark-toast-guard-v12.js?v=12"></script>
 <script defer src="/js/ark-notebook-controls-v12.js?v=12"></script>
 <script defer src="/js/ark-notebook-preview-v13.js?v=13"></script>
-<script defer src="/js/ark-notebook-toast-v13.js?v=13"></script>
-<script defer src="/js/ark-notebook-inline-v14.js?v=40"></script>
+<script defer src="/js/ark-notebook-toast-v13.js?v=99"></script>
+<script defer src="/js/ark-notebook-inline-v14.js?v=99"></script>
 <script defer src="/js/ark-project-language-paths-v34.js?v=34"></script>
 <script defer src="/js/ark-project-paths-v18.js?v=18"></script>
-<script defer src="/js/ark-notebook-layout-v20.js?v=20"></script>
+<script defer src="/js/ark-notebook-layout-v20.js?v=99"></script>
 <script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
 
 <script defer src="/js/ark-compiler-layout-sync-v35.js?v=38"></script>
-<script defer src="/js/ark-language-actions-v37.js?v=37"></script>
+<script defer src="/js/ark-language-actions-v37.js?v=99"></script>
 <script defer src="/js/ark-single-workspace-v39.js?v=40" data-ark-single-workspace="v39"></script>
 
 <script defer src="/js/ark-documents-v44.js?v=44"></script>
@@ -4297,10 +4545,12 @@ const obs=new MutationObserver(schedule);obs.observe(reference,{attributes:true,
 <script defer src="/js/ark-ui-sync-v57.js?v=20261201-v57" data-ark-ui-sync-v57="js"></script>
 <script defer src="/js/ark-skill-market-v63.js?v=63"></script>
 <script defer src="/js/ark-file-export-v64.js?v=64" data-ark-export="v64"></script>
-<script defer src="/js/ark-admin-workspace-v66.js?v=66"></script>
-<script defer src="/js/ark-repair-v71.js?v=71"></script>
+<script defer src="/js/ark-admin-workspace-v66.js?v=88"></script>
+<script defer src="/js/ark-clipboard-v90.js?v=90"></script>
+<script defer src="/js/ark-repair-v71.js?v=91"></script>
 
 
+<script src="/js/ark-performance-boot-v97.js?v=97" defer></script>
 </body>
 </html>
 

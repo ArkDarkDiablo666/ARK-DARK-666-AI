@@ -8,7 +8,10 @@
 
   const ALL = ["Chat", "Image", "Video", "Code"];
 
-  const BATCH_LIMIT = 20;   // tối đa số file xử lý trong MỘT lần chọn/kéo-thả/dán
+  const limits88 = () => window.ARK88Policy?.current() || {batchFiles:20,pendingFiles:60,fileMiB:8,requestMiB:64};
+  let ark88Uploading=false;
+  const validate88 = entries => {if(entries.length>limits88().pendingFiles)throw Error("Danh sách file vượt giới hạn.");return window.ARK88Policy?.validate(entries);};
+  function stageEntries88(entries){const next=attach.slice();for(const f of entries){const i=next.findIndex(a=>libKey(a.name)===libKey(f.name));if(i<0)next.push(f);else next[i]=f;}validate88(next);attach.splice(0,attach.length,...next);}
 
   // Máy chủ báo đã dùng model khác (model được chọn bị lỗi): đổi luôn ô chọn model cho khớp, người dùng không cần làm gì.
   function autoSwitch(sel, id, avoid) {
@@ -56,7 +59,7 @@
     try {
       if (typeof idbGet !== "function") return;   // history.js chưa nạp (không nên xảy ra, nhưng không để vỡ trang)
       const saved = await idbGet("fileLib");
-      if (saved && typeof saved === "object") fileLib = saved;
+      if (saved && typeof saved === "object") fileLib = {...saved,...fileLib};
     } catch (e) { console.warn("Không đọc được thư viện file:", e); }
     renderLib();
   }
@@ -149,7 +152,7 @@
     const e = fileLib[libKey(name)];
     if (!e) return;
     if (attach.some((a) => libKey(a.name) === libKey(name))) { Toast.notify(`"${name}" đã có trong danh sách đính kèm.`, "info"); return; }
-    attach.push({ kind: e.kind, name: e.name, mime: e.mime, data: e.data, text: e.text });
+    try{stageEntries88([{ kind: e.kind, name: e.name, mime: e.mime, data: e.data, text: e.text }]);}catch(err){Toast.notify(err.message,"err");return;}
     renderAttach();
     Toast.notify(`Đã thêm "${name}" vào tin nhắn sắp gửi.`, "ok");
   }
@@ -265,7 +268,7 @@
     }
   };
 
-  loadLib();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadLib,{once:true});else queueMicrotask(loadLib);
 
   // ----- Đọc PDF ở trình duyệt: tách chữ (mọi model dùng được qua bản chữ), -----
   // ----- và nếu PDF gần như không có chữ (đề dạng ảnh/scan), chụp từng trang thành ảnh để model có vision cũng "nhìn" được. -----
@@ -308,50 +311,36 @@
   }
 
   async function addFiles(list) {
-    if (list.length > BATCH_LIMIT) {
-      setStatus(`Chỉ được chọn tối đa ${BATCH_LIMIT} file mỗi lần (bạn chọn ${list.length}). Hãy chọn lại ít hơn hoặc chia thành nhiều lần.`, true);
-      return;
-    }
-    const before = attach.length;
-    let updated = 0;
-    await addFiles0(list, (isUpdate) => { if (isUpdate) updated++; });
-    const n = attach.length - before;
-    if (updated) Toast.notify(`Đã cập nhật ${updated} file đã có trong thư viện${n > updated ? ` và thêm ${n - updated} file mới` : ""}.`, "ok");
-    else if (n > 0) Toast.notify(`Đã đính kèm ${n} file`, "ok");
-    if(n>0||updated>0) window.ARKUserAudit?.('ui.file_attached',{files:Math.max(n,updated)});
+    if(!list.length)return;
+    if(ark88Uploading){Toast.notify("Đang đọc lượt file trước.","warn");return;}
+    ark88Uploading=true;let t;const owner=typeof browserIdentity==="function"?browserIdentity():null;const sameOwner=()=>typeof browserIdentity!=="function"||owner===browserIdentity();
+    try{
+      await window.ARK88Policy?.refresh();if(!sameOwner())throw Error("Tài khoản đã thay đổi, hãy chọn lại file.");const lim=limits88();
+      if(list.length>lim.batchFiles)throw Error(`Chỉ được chọn tối đa ${lim.batchFiles} file mỗi lần.`);
+      t=window.ARKUIV71?.notify(`Đang đọc ${list.length} file…`,"run",0);
+      const result=await addFiles0(list,sameOwner);
+      const msg=`Đã đọc ${result.ok}/${list.length} file`+(result.errors.length?`. ${result.errors.join("; ").slice(0,600)}`:".");
+      if(t)t.finish(msg,result.errors.length?(result.ok?"warn":"err"):"ok");else Toast.notify(msg,result.errors.length?"warn":"ok");
+      if(result.ok)window.ARKUserAudit?.('ui.file_attached',{files:result.ok});
+    }catch(e){if(t)t.finish(e.message,"err");else Toast.notify(e.message,"err");}finally{ark88Uploading=false;}
   }
-
-  async function addFiles0(list, onEach) {
+  async function addFiles0(list,sameOwner=()=>true) {
+    let ok=0;const errors=[];
     for (const f of list) {
-      if (attach.length >= 60) { setStatus("Tối đa 60 file đang chờ gửi cùng lúc.", true); break; }   // trần riêng cho danh sách SẮP GỬI, khác BATCH_LIMIT (trần mỗi lần chọn)
       try {
-        let entry = null;
-        if (f.type.startsWith("image/")) entry = { kind: "image", name: f.name || "anh-chup.png", mime: "image/jpeg", data: await shrink(f) };
-        else if (f.size > 8e6) { setStatus(`${f.name} lớn hơn 8MB.`, true); continue; }
-        else if (f.type === "application/pdf") {
-          const b64 = (await readAs(f, "readAsDataURL")).split(",")[1];
-          const r = await readPdf(f, b64);
-          entry = { kind: "pdf", name: f.name, data: b64, text: r.text };
-          // Ảnh từng trang của PDF: lưu riêng vào danh sách sắp gửi (và thư viện) như ảnh độc lập, không tính vào BATCH_LIMIT của lượt chọn file gốc.
-          r.images.forEach((img, i) => {
-            const page = { kind: "image", name: `${f.name} - trang ${i + 1}.jpg`, mime: "image/jpeg", data: img };
-            attach.push(page); upsertLib(page);
-          });
-        }
-        else if (f.type.startsWith("text/") || TEXT_EXT.test(f.name)) entry = { kind: "text", name: f.name, data: await readAs(f, "readAsText") };
-        else { setStatus(`Chưa đọc được ${f.name}. Hãy lưu docx/xlsx thành PDF hoặc CSV rồi tải lên.`, true); continue; }
-
-        if (entry) {
-          const isUpdate = upsertLib(entry);
-          if (onEach) onEach(isUpdate);
-          // Tên đã có trong danh sách sắp gửi: thay nội dung tại chỗ thay vì thêm bản trùng.
-          const staged = attach.find((a) => libKey(a.name) === libKey(entry.name));
-          if (staged) Object.assign(staged, entry); else attach.push(entry);
-        }
-      } catch { setStatus(`Không đọc được ${f.name}.`, true); }
+        if(!sameOwner())throw Error("Tài khoản đã thay đổi");const lim=limits88();if(f.size>lim.fileMiB*1048576)throw Error(`vượt ${lim.fileMiB} MiB`);
+        let entry=null,extra=[];
+        if(f.type.startsWith("image/"))entry={kind:"image",name:f.name||"anh-chup.png",mime:"image/jpeg",data:await shrink(f)};
+        else if(f.type==="application/pdf"){
+          const b64=(await readAs(f,"readAsDataURL")).split(",")[1],r=await readPdf(f,b64);
+          entry={kind:"pdf",name:f.name,data:b64,text:r.text};
+          extra=r.images.map((img,i)=>({kind:"image",name:`${f.name} - trang ${i+1}.jpg`,mime:"image/jpeg",data:img}));
+        }else if(f.type.startsWith("text/")||TEXT_EXT.test(f.name))entry={kind:"text",name:f.name,data:await readAs(f,"readAsText")};
+        else throw Error("định dạng chưa được hỗ trợ ở Chat");
+        if(!sameOwner())throw Error("Tài khoản đã thay đổi");stageEntries88([entry,...extra]);for(const e of [entry,...extra])upsertLib(e);ok++;
+      }catch(e){errors.push(`${f.name}: ${e.message||"không đọc được"}`);if(!sameOwner())break;}
     }
-    saveLib(); renderLib();
-    renderAttach();
+    if(!sameOwner())throw Error("Tài khoản đã thay đổi; đã dừng lượt đọc file.");saveLib();renderLib();renderAttach();return {ok,errors};
   }
 
   // ARK_ATTACH_BRIDGE_V6: same source of truth, accessible remove buttons.
@@ -373,6 +362,14 @@
     window.dispatchEvent(new CustomEvent('ark:attachments-changed',{detail:{count:attach.length}}));
   }
   window.ARKAttachmentAPI={
+    stageText:(name,content)=>{
+      if(typeof content!=='string'||!content.trim()||content.length>300000||new TextEncoder().encode(content).length>8e6)throw Error('Tệp văn bản cần 1–300.000 ký tự, tối đa 8 MB.');
+      if(typeof name!=='string'||!/^ARK-[a-z0-9-]+\.txt$/i.test(name))throw Error('Tên tệp đính kèm không hợp lệ.');
+      if(attach.length>=limits88().pendingFiles)throw Error('Danh sách đính kèm đã đủ giới hạn.');
+      if(attach.some(a=>libKey(a.name)===libKey(name)))throw Error('Tên tệp đã tồn tại trong lượt Chat.');
+      stageEntries88([{kind:'text',name,data:content}]);renderAttach();return name;
+    },
+    addFiles:async files=>{await addFiles(files);return files.every(f=>attach.some(a=>libKey(a.name)===libKey(f.name)));},
     list:()=>attach.map(a=>({name:a.name,kind:a.kind})),
     remove:(i)=>{
       if(!Number.isInteger(i)||i<0||i>=attach.length)return false;
@@ -385,6 +382,11 @@
 
   $("attFile").addEventListener("change", (e) => { addFiles([...e.target.files]); e.target.value = ""; });
 
-  document.addEventListener("paste", (e) => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
+  document.addEventListener("paste", (e) => {
+    const cb=window.ARKClipboardV90, shell=$("shell");
+    if(!cb||!cb.inScope(e,shell,true))return;
+    const fs=cb.files(e.clipboardData);if(!fs.length)return;
+    e.preventDefault();addFiles(fs.map((f,i)=>cb.named(f,i)));
+  });
 
   ["dragover", "drop"].forEach((ev) => document.querySelector(".side").addEventListener(ev, (e) => { e.preventDefault(); if (ev === "drop") addFiles([...e.dataTransfer.files]); }));

@@ -1,0 +1,21 @@
+/* ARK V91: inherit existing accent/theme and toast; scoped only. */
+#ark88Settings .ark88-models{display:block!important}
+#ark88Settings .ark91-group-heading{font-size:13px;margin:18px 0 8px;color:var(--accent,var(--ink))}
+#ark88Settings .ark91-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;align-items:stretch;min-width:0}
+#ark88Settings .ark88-model-card:not([open]){display:flex;align-items:center;min-height:48px}
+#ark88Settings .ark88-model-card[open]{grid-column:1/-1}
+#ark88Settings .ark91-config-body{display:grid;gap:10px;min-width:0;max-width:100%;padding-top:12px}
+#ark88Settings .ark91-config-body .ark88-model-list{margin:0}
+.ark91-assistant{box-sizing:border-box;grid-column:1/-1;min-width:0;width:100%;max-width:100%;margin:12px 0;padding:12px;border:1px solid var(--line,#353538);border-radius:10px;background:var(--surface,#18181b);color:var(--ink,#f5f5f5);overflow-wrap:anywhere}
+.ark91-assistant>summary{cursor:pointer;min-height:28px;font-weight:650;color:var(--ink,inherit)}
+.ark91-assistant-body{display:grid;gap:12px;min-width:0;padding-top:10px}
+.ark91-control-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:8px;align-items:end;min-width:0}
+.ark91-field{display:grid!important;gap:6px;min-width:0;margin:0!important}
+.ark91-assistant :is(select,textarea,input){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.ark91-assistant :is(button,select),.ark91-draft button{box-sizing:border-box;height:38px!important;min-height:38px!important;max-height:38px!important;padding:0 12px!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;align-self:end}
+.ark91-assistant textarea{resize:vertical;min-height:80px}
+.ark91-actions,.ark91-draft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.ark91-draft{font-size:12px;padding:6px 0;color:var(--muted,inherit)}
+.ark91-assistant .ark91-answer{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-width:0;max-height:65vh;overflow:auto;margin:0;min-height:55px;padding:12px;background:var(--field,var(--bg,#111));border:1px solid var(--line,#353538);border-radius:8px}
+.ark91-assistant [hidden],.ark91-draft[hidden]{display:none!important}
+@media(max-width:650px){.ark91-control-row{grid-template-columns:minmax(0,1fr)}.ark91-control-row button{width:100%}.ark91-assistant :is(button,select){white-space:normal}}

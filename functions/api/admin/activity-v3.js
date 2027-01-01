@@ -147,11 +147,21 @@ export async function onRequestGet({request,env}) {
     const page = int(q.get('page'),0,0,500);
     const limit = int(q.get('limit'),30,1,200);
     const order = q.get('order') === 'asc' ? 'ASC' : 'DESC';
-    const totalRow = await env.DB.prepare(cte + ` SELECT COUNT(*) AS n, COALESCE(SUM(cost_vnd),0) AS cost FROM feed WHERE ${where}`)
-      .bind(...base,...args).first();
-    const result = await env.DB.prepare(cte + ` SELECT * FROM feed WHERE ${where} ORDER BY ts ${order}, source ${order}, source_id ${order} LIMIT ? OFFSET ?`)
+    const cursorMode=q.get('cursorMode')==='1';
+    let cursor=null;
+    if(cursorMode&&q.has('cursor')){
+      try{cursor=JSON.parse(q.get('cursor'));}catch{return json({error:'Cursor không hợp lệ.'},400);}
+      if(!cursor||!Number.isSafeInteger(cursor.ts)||cursor.ts<from||cursor.ts>to||!['activity','usage','events'].includes(cursor.source)||!Number.isSafeInteger(cursor.id)||cursor.id<1)return json({error:'Cursor không hợp lệ.'},400);
+    }
+    const totalRow = !cursorMode||!cursor?await env.DB.prepare(cte + ` SELECT COUNT(*) AS n, COALESCE(SUM(cost_vnd),0) AS cost FROM feed WHERE ${where}`)
+      .bind(...base,...args).first():null;
+    const op=order==='ASC'?'>':'<';
+    const cursorWhere=cursor?` AND (ts,source,source_id) ${op} (?,?,?)`:'';
+    const result = cursorMode?await env.DB.prepare(cte+` SELECT * FROM feed WHERE ${where}${cursorWhere} ORDER BY ts ${order}, source ${order}, source_id ${order} LIMIT ?`)
+      .bind(...base,...args,...(cursor?[cursor.ts,cursor.source,cursor.id]:[]),limit+1).all():await env.DB.prepare(cte + ` SELECT * FROM feed WHERE ${where} ORDER BY ts ${order}, source ${order}, source_id ${order} LIMIT ? OFFSET ?`)
       .bind(...base,...args,limit,page*limit).all();
-    const rows = (result.results || []).map(x => {
+    const raw=result.results||[],more=cursorMode&&raw.length>limit;
+    const rows = raw.slice(0,limit).map(x => {
       let detail = null;
       if (x.source === 'activity') {
         try { detail=JSON.parse(x.detail||'{}'); } catch { detail={}; }
@@ -160,9 +170,11 @@ export async function onRequestGet({request,env}) {
       }
       return {...x, detail};
     });
-    const total = Number(totalRow?.n || 0);
-    return json({rows,total,totalCost:Number(totalRow?.cost||0),page,limit,
-      next:(page+1)*limit<total?page+1:null,warnings});
+    const total = totalRow?Number(totalRow.n||0):null;
+    const last=rows.at(-1);
+    const nextCursor=more&&last?JSON.stringify({ts:last.ts,source:last.source,id:last.source_id}):null;
+    return json({rows,total,totalCost:totalRow?Number(totalRow.cost||0):null,page,limit,
+      next:cursorMode?(more?page+1:null):((page+1)*limit<total?page+1:null),nextCursor,warnings});
   } catch(error) {
     console.error('ARK Activity V3 query:',String(error?.message||error).slice(0,240));
     return json({error:'Không thể đọc dữ liệu hoạt động. Kiểm tra schema D1 của các bảng usage, events và ark_activity.'},503);

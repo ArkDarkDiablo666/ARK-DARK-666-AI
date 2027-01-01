@@ -42,6 +42,7 @@
     z.addEventListener("click", close); document.addEventListener("keydown", esc); z.append(im, x); document.body.appendChild(z);
   }
 
+  async function saveImageToLibrary87(source,i,button){if(button.disabled)return;button.disabled=true;let progress;try{const suite=window.ARKUserSuiteV80;if(!suite?.saveLocal||!window.ARKUserTabPolicyV2?.tabs?.library)throw Error('Thư viện chưa được bật.');const owner=suite.account();progress=window.ARKUIV71.notify('Đang lưu ảnh vào thư viện…','run',0);let blob;if(isRaster(source)){const res=await fetch(source,{credentials:'omit',signal:AbortSignal.timeout(30000)});if(!res.ok)throw Error('Không đọc được dữ liệu ảnh.');if(Number(res.headers.get('content-length'))>16*1024*1024)throw Error('Ảnh vượt 16 MiB.');blob=await res.blob();if(!/^image\/(png|jpeg|webp|gif|avif)$/i.test(blob.type))throw Error('Dữ liệu trả về không phải ảnh raster được hỗ trợ.');}else blob=new Blob([source],{type:'image/svg+xml'});if(suite.account()!==owner)throw Error('Tài khoản đã thay đổi.');const ext=(blob.type.split('/')[1]||'png').replace('jpeg','jpg').replace('svg+xml','svg');const result=await suite.saveLocal('ARK-anh-'+(i+1)+'.'+ext,blob);progress.finish(result,'ok');}catch(e){if(progress)progress.finish(String(e.message||e),'err');else window.ARKUIV71?.notify(String(e.message||e),'err');}finally{button.disabled=false;}}
   function renderImgs() {
     const g = $("imgGrid"); g.textContent = "";
     imgs.forEach((svg, i) => {
@@ -63,6 +64,7 @@
         }
         bar.append(mkBtnI("fig", "Chép sang Figma", () => copyFigma(svg), "primary"));
       }
+      const lib=mkBtn('Lưu thư viện',()=>saveImageToLibrary87(svg,i,lib));bar.append(lib);
       const meta = imgMeta.length === imgs.length ? imgMeta[i] : null; if (meta && meta.board) card.classList.add("board");
       const info = document.createElement("span"); info.className = "time push"; info.textContent = meta ? (meta.board ? "Bảng Figma · tất cả thiết bị" : `${DEVS[meta.dev].label} · ${meta.name}`) : `Ảnh ${i + 1}/${imgs.length}`; bar.append(info);
       card.append(im, bar); g.appendChild(card);

@@ -7,12 +7,12 @@
   // ARK_PUBLIC_TABS_V15_20261117: Admin exemption only in a server-verified iframe, never /index.
   if (window.ARKUserTabPolicyV2) return;
 
-  const NAMES = ['chat','image','video','code','film','connections'];
+  const NAMES = ['chat','image','video','code','film','connections','documents','data','marketing','audio','research','library'];
   const IDS = {
     chat:'mChat', image:'mImage', video:'mVideo',
-    code:'mCode', film:'mFilm', connections:'mConnections'
+    code:'mCode', film:'mFilm', connections:'mConnections',documents:'mDocuments',data:'mData',marketing:'mMarketing',audio:'mAudio',research:'mResearch',library:'mLibrary'
   };
-  const DEFAULT = {chat:true,image:true,video:false,code:true,film:false,connections:false};
+  const DEFAULT = {chat:true,image:true,video:false,code:true,film:false,connections:false,documents:true,data:true,marketing:true,audio:true,research:true,library:true};
   const ROOT = document.documentElement;
   const byId = id => document.getElementById(id);
   const allowed = {...DEFAULT};
@@ -41,6 +41,9 @@
       delete node.dataset.arkTabHiddenV2;
       delete node.dataset.arkOriginalHiddenV2;
     }
+    // The legacy auth-ui may have hidden a real button before policy loaded.
+    // Only restore actual router buttons, never a hidden content panel.
+    if (visible && Object.values(IDS).includes(node.id) && node.hidden) node.hidden = false;
   }
 
   function commitState() {
@@ -59,7 +62,7 @@
   }
 
   function correctRoute() {
-    if (changing) return;
+    if (changing || (ROOT.dataset.ark80Tab && allowed[ROOT.dataset.ark80Tab])) return;
     const current = ROOT.dataset.mode;
     const panel = byId('arkIndexConnectionsPanel');
     const wrongMode = NAMES.includes(current) && !allowed[current];
@@ -71,7 +74,7 @@
       const target = firstAllowed();
       const btn = byId(IDS[target]);
       if (btn) btn.click();
-      if (!allowed[ROOT.dataset.mode]) ROOT.dataset.mode = target;
+      if (!allowed[ROOT.dataset.mode] && NAMES.slice(0,6).includes(target)) ROOT.dataset.mode = target;
     } finally { changing = false; }
   }
 
@@ -93,6 +96,7 @@
     });
     if (!NAMES.some(name => allowed[name])) allowed.chat = true;
     render();
+    document.dispatchEvent(new Event('ark-user-tabs-updated'));
   }
 
 
@@ -101,7 +105,7 @@
   function requestedAdminEmbed() {
     if (window.parent === window) return false;
     if (new URLSearchParams(location.search).get('ark_admin_embed') !== '1') return false;
-    try { return window.parent.location.origin === location.origin; } catch { return false; }
+    try { return window.frameElement?.id==='arkUsFrame' && window.parent.location.origin===location.origin && /^\/admin(?:\.html)?\/?$/.test(window.parent.location.pathname); } catch { return false; }
   }
   async function verifiedAdminEmbed() {
     if (!requestedAdminEmbed()) return false;
@@ -151,7 +155,7 @@
   document.addEventListener('click', ev => {
     const target = ev.target;
     if (!(target instanceof Element)) return;
-    const item = target.closest('#mChat,#mImage,#mVideo,#mCode,#mFilm,#mConnections,#arkConnectionsLink');
+    const item = target.closest('#mChat,#mImage,#mVideo,#mCode,#mFilm,#mConnections,#arkConnectionsLink,#mDocuments,#mData,#mMarketing,#mAudio,#mResearch,#mLibrary');
     if (!item) return;
     const mode = item.id === 'arkConnectionsLink' ? 'connections' :
       NAMES.find(k => IDS[k] === item.id);

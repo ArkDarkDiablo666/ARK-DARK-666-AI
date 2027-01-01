@@ -2,23 +2,23 @@
 /* ARK_NOTEBOOK_V2 - multi-file Piston adapter. Executes only on a SEPARATE isolated runner. */
 import {userFromAdminCookie} from '../../../lib/admin-session.js';
 import {isAdmin} from '../../../lib/auth.js';
+import {isAccountLocked} from '../../../lib/account-locks.js';
+import {selectRuntime,languageList,prepareFiles} from '../../../lib/compiler-project-v94.js';
 const ok=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
-const DEFAULT_LANG={cpp:'c++',rscript:'rscript',sqlite3:'sqlite3',csharp:'csharp'};
-const expected=['c','cpp','java','go','rust','csharp','php','ruby','kotlin','swift','bash','lua','rscript','sqlite3','dart','perl','elixir','haskell','scala','julia','typescript','javascript','python'];
-async function admin(ctx){try{const u=await userFromAdminCookie(ctx.request,ctx.env);return !!u&&isAdmin(u,ctx.env);}catch{return false;}}
+const expected=languageList;
+async function admin(ctx){try{const u=await userFromAdminCookie(ctx.request,ctx.env);return !!u&&isAdmin(u,ctx.env)&&!await isAccountLocked(ctx.env,u.email);}catch{return false;}}
 const forbiddenHost=hostname=>/^(?:localhost|127\.|0\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.|::1|\[::1\]|.*\.local)$/i.test(hostname);
 function runner(env){const v=String(env.ARK_CODE_RUNNER_URL||'').trim();if(!v)return null;const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/'||forbiddenHost(u.hostname))throw Error('ARK_CODE_RUNNER_URL phải là HTTPS origin của runner cách ly');return u.origin;}
 const pathOK=p=>typeof p==='string'&&p.length>0&&!p.startsWith('/')&&!p.includes('\\')&&!p.includes('\0')&&p.split('/').every(x=>x&&x!=='.'&&x!=='..');
 const headers=env=>({'content-type':'application/json',...(env.ARK_CODE_RUNNER_TOKEN?{authorization:'Bearer '+env.ARK_CODE_RUNNER_TOKEN}:{})});
-let runtimeCache={url:'',at:0,items:[]};
-async function runtimes(env,base){if(runtimeCache.url===base&&Date.now()-runtimeCache.at<600000)return runtimeCache.items;const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),9000);try{
+let runtimeCache={url:'',key:'',at:0,items:[]};
+async function runtimes(env,base){const key=String(env.ARK_CODE_RUNNER_TOKEN||'');if(runtimeCache.url===base&&runtimeCache.key===key&&Date.now()-runtimeCache.at<60000)return runtimeCache.items;const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),9000);try{
  const r=await fetch(base+'/api/v2/runtimes',{headers:headers(env),redirect:'error',signal:ctrl.signal});if(!r.ok)throw Error('Runtimes HTTP '+r.status);
  const arr=await r.json();if(!Array.isArray(arr))throw Error('Runtimes không đúng cấu trúc');
- runtimeCache={url:base,at:Date.now(),items:arr.filter(x=>x&&typeof x.language==='string'&&typeof x.version==='string')};return runtimeCache.items;
+ runtimeCache={url:base,key,at:Date.now(),items:arr.filter(x=>x&&typeof x.language==='string'&&typeof x.version==='string')};return runtimeCache.items;
 }finally{clearTimeout(timer);}}
-function selectRuntime(language,installed){const names=[DEFAULT_LANG[language]||language,language];return installed.find(x=>names.some(n=>x.language===n||x.aliases?.includes?.(n)))||null;}
-export async function onRequestGet(ctx){if(!await admin(ctx))return ok({error:'Chỉ Admin được phép truy cập runner'},403);let base;try{base=runner(ctx.env);}catch(e){return ok({error:String(e.message||e),configured:false},503);}if(!base)return ok({configured:false,languages:[],message:'Cần cấu hình ARK_CODE_RUNNER_URL và các runtime trên runner riêng.'});
- try{const installed=await runtimes(ctx.env,base);return ok({configured:true,languages:installed.map(x=>({language:x.language,version:x.version,aliases:x.aliases||[]})),expected,available:expected.filter(l=>selectRuntime(l,installed))});}
+export async function onRequestGet(ctx){if(!await admin(ctx))return ok({error:'Chỉ Admin được phép truy cập runner'},403);let base;try{base=runner(ctx.env);}catch(e){return ok({error:String(e.message||e),configured:false},503);}if(!base)return ok({configured:false,languages:[],expected,message:'Cần cấu hình ARK_CODE_RUNNER_URL và các runtime trên runner riêng.'});
+ try{const installed=await runtimes(ctx.env,base);return ok({configured:true,languages:installed.map(x=>({language:x.language,version:x.version,aliases:x.aliases||[]})),expected,available:expected.filter(l=>selectRuntime(l,installed)),choices:Object.fromEntries(expected.map(l=>[l,[...new Set(installed.filter(x=>selectRuntime(l,[x])).map(x=>x.version))]]))});}
  catch(e){return ok({configured:true,languages:[],error:'Không kết nối được runner: '+String(e.message||e)},503);}}
 async function limitedJSON(req){if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json')throw Error('Content-Type không hợp lệ');
  // This is a transport/memory safety bound, NOT an editor character or line limit.
@@ -37,17 +37,17 @@ export async function onRequestPost(ctx){const {request,env}=ctx;if(!await admin
  if(typeof data.stdin!=='string')return ok({error:'stdin không hợp lệ'},400);
  const fileNames=new Set(files.map(x=>x.name));if(fileNames.size!==files.length)return ok({error:'Trùng đường dẫn file'},400);
  let installed;try{installed=await runtimes(env,base);}catch(e){return ok({error:'Không lấy được runtime: '+String(e.message||e)},503);}
- const rt=selectRuntime(language,installed);if(!rt)return ok({error:'Runner chưa cài '+language+'. Cần cài runtime này trên máy chủ Piston.'},422);
- const ordered=[files.find(x=>x.name===main),...files.filter(x=>x.name!==main)].map(x=>({name:x.name,content:x.content,...(x.encoding?{encoding:x.encoding}:{})}));
+ const rt=selectRuntime(language,installed,typeof data.version==='string'?data.version:'');if(!rt)return ok({error:'Runner chưa cài '+language+'. Cần cài runtime này trên máy chủ Piston.'},422);
+ let ordered;try{ordered=prepareFiles(language,files,main,data.project===true);if(ordered.length>300||JSON.stringify(ordered).length>22*1024*1024)throw Error('Dữ liệu sau mã hóa quá lớn');}catch(e){return ok({error:String(e.message||e)},400);}
  const executionId=crypto.randomUUID(); // ARK_V45_NOTEBOOK_TRACE
- const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),45000);
+ const controller=new AbortController();const abort=()=>controller.abort();request.signal?.addEventListener('abort',abort,{once:true});if(request.signal?.aborted)abort();const timeout=setTimeout(()=>controller.abort(),45000);
  try{
  const r=await fetch(base+'/api/v2/execute',{method:'POST',redirect:'error',headers:headers(env),signal:controller.signal,
-  body:JSON.stringify({language:rt.language,version:rt.version,files:ordered,stdin:data.stdin,run_timeout:15000,compile_timeout:20000})});
+  body:JSON.stringify({language:rt.language,version:rt.version,files:ordered,stdin:data.stdin,args:Array.isArray(data.args)?data.args.filter(x=>typeof x==='string').slice(0,64):[],run_timeout:15000,compile_timeout:20000})});
  if(!r.ok)return ok({error:'Runner HTTP '+r.status},502);
  const rd=r.body?.getReader();if(!rd)return ok({error:'Runner không trả dữ liệu'},502);const chunks=[];let size=0;while(true){const {done,value}=await rd.read();if(done)break;size+=value.byteLength;if(size>2*1024*1024){await rd.cancel();return ok({error:'Output runner quá lớn để chuyển qua Cloudflare. Hãy ghi ra file hoặc giảm output.'},413);}chunks.push(value);}
  const buf=new Uint8Array(size);let at=0;for(const c of chunks){buf.set(c,at);at+=c.byteLength;}const j=JSON.parse(new TextDecoder().decode(buf));
- return ok({execution_id:executionId,compile:j.compile?{output:String(j.compile.output||''),code:j.compile.code??null}:null,run:j.run?{output:String(j.run.output||''),code:j.run.code??null}:null,language:j.language||rt.language,version:j.version||rt.version});
- }catch(e){return ok({error:e.name==='AbortError'?'Chạy/biên dịch quá thời gian':'Không kết nối được runner: '+String(e.message||e)},502);}finally{clearTimeout(timeout);}
+ return ok({execution_id:executionId,compile:j.compile?{output:String(j.compile.output||''),code:j.compile.code??null,signal:j.compile.signal??null,status:j.compile.status??null}:null,run:j.run?{output:String(j.run.output||''),code:j.run.code??null,signal:j.run.signal??null,status:j.run.status??null}:null,language:j.language||rt.language,version:j.version||rt.version});
+ }catch(e){return ok({error:e.name==='AbortError'?'Chạy/biên dịch quá thời gian':'Không kết nối được runner: '+String(e.message||e)},502);}finally{clearTimeout(timeout);request.signal?.removeEventListener('abort',abort);}
 }
 

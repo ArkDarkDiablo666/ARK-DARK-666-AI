@@ -1,3 +1,5 @@
+import {callClaude} from "../../../lib/gen/client.js";
+import {configuredAdminEnv,adminSystem,prepareAdminTeam92} from "../../../lib/agent-runtime-v91.js";
 import { recordActivity } from "../../../lib/activity.js"; // ARK_ACTIVITY_V4_ADMIN_ASSIST
 // Route: POST /api/admin/ai-assist (chỉ admin). Đặt tại functions/api/admin/ai-assist.js
 //   {action:"draft_skill", prompt}              -> {draft:{name,description,instructions}, review}
@@ -13,17 +15,9 @@ import { verifyGoogle, isAdmin, logEvent } from "../../../lib/auth.js";
 
 const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
-async function callAI(env, system, user, maxTokens = 3000) {
-  if (!env.ANTHROPIC_API_KEY) throw new Error("Chưa đặt ANTHROPIC_API_KEY cho tính năng AI trợ giúp");
-  const base = String(env.API_BASE_URL || env.AI_BASE_URL || "https://api.anthropic.com/v1").replace(/\/+$/, "");
-  const r = await fetch(base + "/messages", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: env.CLAUDE_MODEL || env.AI_MODEL || "claude-sonnet-5-5", max_tokens: maxTokens, temperature: 0.2, system, messages: [{ role: "user", content: user }] }),
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((d.error && d.error.message) || "Model lỗi " + r.status);
-  return (d.content || []).map((c) => c.text || "").join("").trim();
+async function callAI(env,system,user,maxTokens=3000){
+ const e=await prepareAdminTeam92(await configuredAdminEnv(env,'admin-agents'),user);const r=await callClaude(e,{system:adminSystem(system,e),user,maxTokens});
+ if(r.error||r.truncated)throw Error(r.error||'Kết quả bị cắt.');return String(r.text||'').trim();
 }
 // Lấy JSON đầu tiên trong câu trả lời (model đôi khi bọc ```json)
 function parseJson(t) {

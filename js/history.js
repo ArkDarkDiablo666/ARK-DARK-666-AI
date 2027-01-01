@@ -7,11 +7,17 @@
   { const _lo = loadScript; loadScript = function (sc, asp) { lastRv = null; return _lo(sc, asp); };
     const _sr = showRealVideo; showRealVideo = function (l) { lastRv = (Array.isArray(l) ? l : [l]).filter((u) => typeof u === "string" && !u.startsWith("blob:")); return _sr(l); }; }
 
-  const idbOpen = () => new Promise((ok, no) => { const r = indexedDB.open("ptv", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-
-  const idbGet = async (k) => { const db = await idbOpen(); return new Promise((ok, no) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
-
-  const idbSet = async (k, v) => { const db = await idbOpen(); return new Promise((ok, no) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }); };
+  // V87: never infer ownership of unscoped legacy entries. They remain in IndexedDB for manual recovery.
+  const browserIdentity=()=>window.ARKSuiteSession?(window.ARKSuiteSession.user?.email?'admin:'+String(window.ARKSuiteSession.user.email).toLowerCase():null):(window.ARKMemoryIdentity?.current?.()||'guest');
+  const idbOwner=(async()=>{if(window.ARKSuiteSession&&!await window.ARKSuiteSession.refresh())return null;return browserIdentity();})();
+  const idbScope=async k=>{const owner=await idbOwner;if(!owner||owner!==browserIdentity())throw Error('Phiên trình duyệt đã thay đổi.');return 'ark87:'+encodeURIComponent(owner)+':'+k;};
+  let idbPromise;
+  const idbOpen = () => idbPromise||(idbPromise=new Promise((ok,no)=>{const r=indexedDB.open('ptv',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv');};r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();idbPromise=null;};ok(r.result);};r.onerror=()=>no(r.error);}).catch(e=>{idbPromise=null;throw e;}));
+  const idbGet=async k=>{const key=await idbScope(k),db=await idbOpen();await idbScope(k);return new Promise((ok,no)=>{const q=db.transaction('kv').objectStore('kv').get(key);q.onsuccess=async()=>{try{await idbScope(k);ok(q.result);}catch(e){no(e);}};q.onerror=()=>no(q.error);});};
+  const idbSet=async(k,v)=>{const key=await idbScope(k),db=await idbOpen();await idbScope(k);return new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,key);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error);});};
+  async function verifyBrowserIdentity(){if(await idbOwner!==browserIdentity())location.reload();}
+  for(const event of ['ark:login','ark:logout','ark:admin-suite-identity'])window.addEventListener(event,verifyBrowserIdentity);
+  window.addEventListener('storage',event=>{if(!window.ARKSuiteSession&&['ptv_gid','ptv_gexp','ptv_guser'].includes(event.key))void verifyBrowserIdentity();});
 
   const noBlob = (k, v) => (typeof v === "string" && v.startsWith("blob:") ? "" : v);
 
@@ -34,14 +40,14 @@
 
   const tabPrompt = (t) => t === "film" ? ($("fIdea").value || $("fPicIdea").value || lastPrompt.film) : ((mode === t ? $("prompt").value : "") || lastPrompt[t]);
 
-  const isEmptyTab = (t) => t === "image" ? !imgs.length : t === "code" ? !(files.length || projects.some((p) => p.files.length)) : t === "video" ? !script && !(lastRv && lastRv.length) : !(film.pics.length || film.shots.length || film.title);
+  const isEmptyTab = (t) => t === "image" ? !imgs.length : t === "code" ? !(files.length || projects.some((p) => p.files.length)) : t === "video" ? !script && !(lastRv && lastRv.length) : !(film.pics.length || film.shots.length || film.cards?.length || film.title);
 
   const tabData = (t) => {
     const prompt = tabPrompt(t);
     if (t === "image") return { imgs, prompt };
     if (t === "code") { saveCur(); return { projects: projects.map((p) => ({ id: p.id, name: p.name, files: p.files, notes: p.notes, active: p.active, msgs: p.msgs })), cur: curProj, prompt }; }
     if (t === "video") return { script, aspect: $("aspect").value, rv: lastRv, prompt };
-    return { title: film.title, bible: film.bible, look: film.look, pics: film.pics, shots: film.shots, idea: $("fIdea").value, picIdea: $("fPicIdea").value, prompt };
+    return { title: film.title, bible: film.bible, look: film.look, pics: film.pics, shots: film.shots, cards: film.cards || [], idea: $("fIdea").value, picIdea: $("fPicIdea").value, prompt };
   };
 
   function clearTab(t) {
@@ -53,7 +59,7 @@
         if ($("rv")) { $("rv").pause(); $("rv").hidden = true; }
         if ($("rvBar")) $("rvBar").hidden = true;
         cv.hidden = true; $("empty").hidden = false; $("timeline").hidden = $("toolbar").hidden = $("jsonBox").hidden = true;
-      } else { Object.assign(film, { title: "", bible: "", look: "", pics: [], shots: [] }); $("fIdea").value = ""; if($("fPicIdea"))$("fPicIdea").value=""; renderPics(); renderScript(); renderClips(); }
+      } else { Object.assign(film, { title: "", bible: "", look: "", pics: [], shots: [], cards: [] }); $("fIdea").value = ""; if($("fPicIdea"))$("fPicIdea").value=""; renderPics(); renderScript(); renderClips(); }
     });
     lastPrompt[t] = "";
     if (mode === t && t !== "film") $("prompt").value = "";
@@ -78,7 +84,7 @@
       }
       else if (t === "video") { if (d.script && d.script.scenes) { if (d.aspect) $("aspect").value = d.aspect; loadScript(d.script, $("aspect").value); } else if (d.rv && d.rv.length) showRealVideo(d.rv); }
       else {
-        Object.assign(film, { title: d.title || "", bible: d.bible || "", look: d.look || "", pics: d.pics || [], shots: d.shots || [] });
+        Object.assign(film, { title: d.title || "", bible: d.bible || "", look: d.look || "", pics: d.pics || [], shots: d.shots || [], cards: d.cards || [] });
         if (film.pics.length) $("fNPic").value = film.pics.length;
         $("fIdea").value = d.idea || ""; if (d.picIdea != null) $("fPicIdea").value = d.picIdea;
         renderPics(); renderScript(); renderClips();
@@ -89,7 +95,8 @@
 
   const autoTitle = (t, d) => String((t === "film" && d.title) || (t === "code" && ((d.projects && d.projects[0] && d.projects[0].msgs && d.projects[0].msgs[0] && d.projects[0].msgs[0].text) || (d.msgs && d.msgs[0] && d.msgs[0].text))) || d.prompt || "").trim().replace(/\s+/g, " ").slice(0, 48) || `${TAB_LABEL[t]} ${new Date().toLocaleString("vi-VN")}`;
 
-  const persistHist = () => idbSet("hist", { H, cur }).catch(() => {});
+  let histWrite=Promise.resolve(),histAgain=false,histWriting=false,histWarned=false;
+  const persistHist=()=>{histAgain=true;if(histWriting)return histWrite;histWriting=true;histWrite=(async()=>{try{while(histAgain){histAgain=false;await idbSet('hist',{H,cur});}histWarned=false;}catch(e){histAgain=true;if(!histWarned){histWarned=true;Toast.notify('Không lưu được lịch sử. Dữ liệu vẫn ở phiên hiện tại.','warn');}}finally{histWriting=false;}})();return histWrite;};
 
   // Khung lịch sử: nằm ở cột trái (tab Phim thì ở đầu trang), ẩn ở tab Chat vì Chat có danh sách riêng
   const histBox = document.createElement("div");
@@ -146,7 +153,7 @@
 
   let prevTab = startTab;
 
-  { const _sm = setMode; setMode = function (m) { prevTab = mode; _sm(m); placeHist(m); if (m === "image" && window.__applyKind) window.__applyKind(true); }; }
+  { const _sm = setMode; setMode = function (m) { prevTab = mode; if(stateReady&&HT.includes(mode)) flushHistory97([mode]); _sm(m); placeHist(m); if (m === "image" && window.__applyKind) window.__applyKind(true); }; }
 
   // Mỗi tab nhớ riêng nội dung ô mô tả: bấm sang tab khác không còn mang chữ của tab trước theo
   lastPrompt.chat = "";
@@ -174,14 +181,22 @@
         if (raw) { const st = JSON.parse(raw); HT.forEach((t) => { if (st[t]) applyTab(t, st[t]); }); }
       }
     } catch (e) { console.warn("Không đọc được bộ nhớ:", e); }
-    stateReady = true; renderHist();
+    stateReady = true; renderHist(); markHistory97(...HT);
   })();
 
-  setInterval(() => {
+  // V97: coalesce real edits/renderer changes; retain a slow safety sweep for
+  // legacy writers that mutate model objects without calling a render hook.
+  // The safety sweep also detects browser storage failures for a later retry.
+  const pendingHistory97=new Set();let historyTimer97=0,historyScans97=0;
+  function markHistory97(...tabs){tabs.filter(t=>HT.includes(t)).forEach(t=>pendingHistory97.add(t));if(!stateReady||document.hidden||historyTimer97||!pendingHistory97.size)return;historyTimer97=setTimeout(()=>{historyTimer97=0;flushHistory97([...pendingHistory97]);},1000);}
+  function flushHistory97(tabs){
     if (!stateReady) return;
+    if(!tabs.length){if(histAgain)persistHist();return;}
+    for(const t of tabs)pendingHistory97.delete(t);
+    historyScans97+=tabs.length;
     if (HT.includes(mode) && mode !== "film" && $("prompt").value) lastPrompt[mode] = $("prompt").value;
     let dirty = false;
-    for (const t of HT) {
+    for (const t of tabs) {
       try {
         if (isEmptyTab(t)) continue;   // đang trống (vừa bấm tạo mới): giữ nguyên mục cũ
         const s = JSON.stringify(tabData(t), noBlob);
@@ -191,7 +206,7 @@
           detachedS[t] = "";
           const data = JSON.parse(s);
           it = { id: hid(), title: autoTitle(t, data), auto: true, at: Date.now(), data };
-          H[t].unshift(it); H[t] = H[t].slice(0, 30); cur[t] = it.id; hs.set(it.id, s); dirty = true;
+          H[t].unshift(it); for(const evicted of H[t].slice(30))hs.delete(evicted.id); H[t] = H[t].slice(0, 30); cur[t] = it.id; hs.set(it.id, s); dirty = true;
         } else if (hs.get(it.id) !== s) {
           it.data = JSON.parse(s); it.at = Date.now(); hs.set(it.id, s);
           if (it.auto) it.title = autoTitle(t, it.data);
@@ -199,5 +214,16 @@
         }
       } catch (e) { console.warn("Lưu lịch sử:", e); }
     }
-    if (dirty) { persistHist(); renderHist(); }
-  }, 2000);
+    if(dirty){persistHist();renderHist();}else if(histAgain)persistHist();
+  }
+  const markAfter97=(fn,t)=>function(...args){try{return fn.apply(this,args)}finally{markHistory97(t)}};
+  renderImgs=markAfter97(renderImgs,'image');renderFiles=markAfter97(renderFiles,'code');renderProjBar=markAfter97(renderProjBar,'code');renderCodeLog=markAfter97(renderCodeLog,'code');
+  renderPics=markAfter97(renderPics,'film');renderScript=markAfter97(renderScript,'film');renderClips=markAfter97(renderClips,'film');
+  loadScript=markAfter97(loadScript,'video');showRealVideo=markAfter97(showRealVideo,'video');
+  {const old=setBusy;setBusy=function(b){const value=old(b);if(!b)markHistory97(mode);return value;};}
+  document.addEventListener('input',e=>{if(e.target?.closest('#filmPane'))markHistory97('film');else if(e.target?.id==='prompt'||e.target?.id==='aspect')markHistory97(mode);},true);
+  document.addEventListener('change',e=>{if(e.target?.closest('#filmPane'))markHistory97('film');else if(e.target?.id==='aspect')markHistory97('video');},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(historyTimer97);historyTimer97=0;flushHistory97(HT);}else markHistory97(...HT);});
+  window.addEventListener('pagehide',()=>flushHistory97(HT));
+  setInterval(()=>{if(!document.hidden)flushHistory97(HT);},30000);
+  window.ARKHistoryV97=Object.freeze({inspect:()=>({scans:historyScans97,pending:pendingHistory97.size})});

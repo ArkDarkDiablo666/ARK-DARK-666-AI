@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-mode="chat" data-ark-mobile-safe class="ark-mobile-safe" data-ark-ui-sync-v57="1">
+<html data-ark83-tabs="1" lang="vi" data-mode="chat" data-ark-mobile-safe class="ark-mobile-safe" data-ark-ui-sync-v57="1">
 <head>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script id="ark-v3-scoped-fetch">(()=>{const native=window.fetch.bind(window);const allowed=new Set(['/api/ark-memory','/api/quiz-v2','/api/admin/quiz-v2']);Object.defineProperty(window,'ARKV3Request',{value:(url,init={})=>{const u=new URL(url,location.href);if(u.origin!==location.origin||!allowed.has(u.pathname))throw Error('Invalid ARK request');return native(u.href,{...init,credentials:'same-origin',cache:'no-store'});},configurable:false,writable:false});})();</script>
@@ -28,6 +28,8 @@
 <link rel="stylesheet" href="css/ui.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/features.css">
+<link rel="stylesheet" href="css/chat-artifacts.css?v=75">
+<link rel="stylesheet" href="css/chat-images.css?v=75">
 <style>
   #arkConnectionsLink {
     display: inline-flex;
@@ -695,13 +697,19 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
 @media(min-width:901px){html.ark-suite-fix #shell{display:flex!important;align-items:stretch!important}html.ark-suite-fix #shell>.side{flex:0 0 clamp(290px,24vw,430px)!important;width:clamp(290px,24vw,430px)!important;height:100%!important}html.ark-suite-fix #workspace{flex:1 1 0!important;width:auto!important;height:100%!important}}
 @media(max-width:900px){html.ark-suite-fix #shell{display:flex!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important}html.ark-suite-fix #shell>.side,html.ark-suite-fix #workspace{flex:0 0 auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}html.ark-suite-fix #workspace{min-height:360px!important}}
 </style>
-<script src="/js/ark-admin-suite-session-fix.js?v=20261201"></script>
-<link rel="stylesheet" href="/css/ark-ui-sync-v57.css?v=20261201-v57" data-ark-ui-sync-v57="css">
+<script src="/js/ark-admin-suite-session-fix.js?v=81"></script>
+<link rel="stylesheet" href="/css/ark-ui-sync-v57.css?v=81" data-ark-ui-sync-v57="css">
 <script src="/js/ark-perf-v58.js?v=58" defer></script>
 
 <!-- ARK_UI_REPAIR_V71 -->
 <link rel="stylesheet" href="/css/ark-ui-v71.css?v=71">
-<script defer src="/js/ark-ui-v71.js?v=71"></script>
+<link rel="stylesheet" href="/css/ark-user-suite-v80.css?v=87">
+<link rel="stylesheet" href="/css/ark-virtual-table-v74.css?v=80">
+<script defer src="/js/ark-ui-v71.js?v=87"></script>
+<link rel="stylesheet" href="/css/ark-user-tabs-v83.css?v=85">
+<link rel="stylesheet" href="/css/ark-layout-v90.css?v=90">
+<link rel="stylesheet" href="/css/ark-agent-profile-v91.css?v=91">
+<script defer src="/js/ark-agent-panel-v91.js?v=91"></script>
 </head>
 <body>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -723,17 +731,33 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
   <div class="nav-group">
   <div id="acct" class="acct"></div>
   <div class="modes" id="modesBox" role="group" aria-label="Chế độ">
-    <button id="mChat" class="mode" type="button">Chat</button>
-    <button id="mImage" class="mode" type="button">Ảnh</button>
-    <button id="mVideo" class="mode" type="button">Video</button>
-    <button id="mCode" class="mode" type="button">Code</button>
-    <button id="mFilm" class="mode" type="button">Phim</button>
+    <button id="mChat" class="mode" type="button" data-ark83-mode="chat">Chat</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="chat" disabled title="Chat — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Chat — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Chat</button>
+    <button id="mImage" class="mode" type="button" data-ark83-mode="image">Ảnh</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="image" disabled title="Ảnh — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Ảnh — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Ảnh</button>
+    <button id="mVideo" class="mode" type="button" data-ark83-mode="video">Video</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="video" disabled title="Video — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Video — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Video</button>
+    <button id="mCode" class="mode" type="button" data-ark83-mode="code">Code</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="code" disabled title="Code — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Code — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Code</button>
+    <button id="mFilm" class="mode" type="button" data-ark83-mode="film">Phim</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="film" disabled title="Phim — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Phim — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Phim</button>
     
   
-    <button id="mConnections" class="mode" type="button" aria-selected="false">Kết nối ứng dụng</button>
+    <button id="mDocuments" class="mode" type="button" aria-pressed="false" data-ark83-mode="documents">Tài liệu</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="documents" disabled title="Tài liệu — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Tài liệu — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Tài liệu</button>
+    <button id="mData" class="mode" type="button" aria-pressed="false" data-ark83-mode="data">Dữ liệu</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="data" disabled title="Dữ liệu — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Dữ liệu — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Dữ liệu</button>
+    <button id="mMarketing" class="mode" type="button" aria-pressed="false" data-ark83-mode="marketing">Marketing</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="marketing" disabled title="Marketing — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Marketing — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Marketing</button>
+    <button id="mAudio" class="mode" type="button" aria-pressed="false" data-ark83-mode="audio">Âm thanh</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="audio" disabled title="Âm thanh — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Âm thanh — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Âm thanh</button>
+    <button id="mResearch" class="mode" type="button" aria-pressed="false" data-ark83-mode="research">Research</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="research" disabled title="Research — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Research — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Research</button>
+    <button id="mLibrary" class="mode" type="button" aria-pressed="false" data-ark83-mode="library">Thư viện</button>
+    <button type="button" class="ark83-locked" data-ark83-locked="1" data-ark83-mode="library" disabled title="Thư viện — Admin chưa bật hoặc đang kiểm tra quyền" aria-label="Thư viện — Chưa được bật"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Thư viện</button>
+    <button id="mConnections" class="mode" type="button" aria-selected="false" data-ark83-mode="connections">Kết nối ứng dụng</button>
   </div>
 <div class="hdr-tools">
-  <!-- ARK_UNIVERSAL_WORKSPACE_V65 --><a id="arkWorkLaunchV65" href="/ark-workspace-v65.html" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line,#444);border-radius:10px;font:inherit;font-weight:600;color:inherit;text-decoration:none;white-space:nowrap" aria-label="Mở ARK Workspace"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18"/></svg> Workspace</a>
 <button type="button" id="arkFileToolsOpen" aria-label="Mở công cụ nén và chuyển đổi tệp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4zM8 4h8v3M7 12h10M7 16h7"/></svg> <span>Công cụ tệp</span></button>
 <button id="theme" class="icon-btn" type="button" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng/tối">
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
@@ -775,7 +799,7 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
         <button id="attBtn" class="ghost" type="button">⬆ Chọn file đính kèm</button>
         <input id="attFile" hidden type="file" multiple accept="image/*,.pdf,text/*,.json,.csv,.md,.py,.js,.ts,.tsx,.jsx,.java,.cs,.go,.rs,.php,.sql,.sol,.yml,.yaml,.xml,.html,.css,.log">
         <div class="chips" id="attList"></div>
-        <p class="hint">Kéo thả hoặc dán (Ctrl + V) ảnh chụp màn hình. Tối đa 20 file mỗi lần chọn.</p>
+        <p class="hint" data-ark88-file-hint>Kéo thả hoặc dán (Ctrl + V) ảnh chụp màn hình. Tối đa 20 file mỗi lần chọn.</p>
         <div id="libBox">
           <label>Danh sách file</label>
           <div class="chips" id="libList"></div>
@@ -798,6 +822,12 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
         <input id="memKeep" type="number" min="4" max="200" step="2" value="40">
         <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input id="autoSum" type="checkbox" checked style="width:auto"> Tóm tắt hội thoại</label>
         <p class="hint" id="memInfo" style="margin:0"></p>
+        <label for="ark86ProjectId">ID dự án của phiên (tùy chọn)</label>
+        <input id="ark86ProjectId" maxlength="100" placeholder="Ví dụ: ARK-DARK-666-AI">
+        <label for="ark86ConversationRules">Ràng buộc của phiên</label>
+        <textarea id="ark86ConversationRules" rows="3" maxlength="2000" placeholder="Ví dụ: giữ nguyên giao diện, chỉ một script, không tạo backup"></textarea>
+        <div class="row"><button id="ark86SaveContext" class="chip" type="button">Lưu ràng buộc</button></div>
+        <p class="hint">Áp dụng cho phiên này; yêu cầu mới nhất được ưu tiên. Không nhập API key hoặc mật khẩu.</p>
         <label for="persona">Vai trò / giọng điệu</label>
         <input id="persona" list="personaList" type="text" placeholder="Chọn hoặc tự nhập…">
         <datalist id="personaList"><option value="Trợ lý chung"><option value="Giảng viên kiên nhẫn"><option value="Reviewer code nghiêm khắc"><option value="Biên tập viên viết lách"><option value="Chuyên gia phân tích dữ liệu"></datalist>
@@ -895,7 +925,7 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
 
       <div id="agentBox">
         <label for="agentSel">Agent (tuỳ chọn)</label>
-        <select id="agentSel" aria-label="Chọn agent"><option value="">Không dùng agent riêng</option></select>
+        <select id="agentSel" aria-label="Chọn agent"><option value="">ARK Agent (mặc định)</option></select>
         <p class="hint" id="agentHint"></p>
       </div>
 
@@ -1122,8 +1152,28 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
 </section>
 
 
+<section id="ark80Suite" hidden aria-label="Công cụ ARK AI">
+  <header class="ark80-head"><div><span class="ark80-eyebrow">ARK Agent</span><h1 id="ark80Title">Công cụ</h1></div><span class="hint">Dùng model, Agent và quyền hiện tại của hệ thống</span></header>
+  <section id="ark80-documents" hidden class="ark80-grid">
+    <article class="ark80-card"><h2>Soạn và xuất tài liệu</h2><p class="hint">Word hỗ trợ tiêu đề Markdown và chữ đậm. Excel: JSON mảng hàng hoặc TSV. PowerPoint: mỗi slide cách nhau một dòng trống, dòng đầu là tiêu đề. PDF có lớp chữ Unicode hỗ trợ tìm kiếm và sao chép; kiểm tra bản xuất trước khi sử dụng.</p>
+      <label for="ark80DocTitle">Tên tài liệu</label><input id="ark80DocTitle" maxlength="140" value="ARK AI">
+      <label for="ark80DocText">Nội dung</label><textarea id="ark80DocText" rows="14" maxlength="300000" placeholder="Nhập hoặc dán nội dung tài liệu"></textarea>
+      <label for="ark80DocFormat">Định dạng xuất</label><select id="ark80DocFormat"><option value="docx">Word (.docx)</option><option value="xlsx">Excel (.xlsx)</option><option value="pptx">PowerPoint (.pptx)</option><option value="pdf">PDF (.pdf)</option><option value="md">Markdown</option><option value="txt">Văn bản</option><option value="html">HTML</option><option value="rtf">RTF</option></select>
+      <div class="ark80-actions"><button type="button" class="primary" id="ark80DocExport">Tạo và tải file</button><button type="button" class="ghost" id="ark80DocSave">Lưu thư viện</button><button type="button" class="ghost" id="ark80DocAI">Soạn với ARK Agent</button></div>
+    </article>
+    <article class="ark80-card"><h2>Sơ đồ quy trình</h2><p class="hint">Xuất SVG tuyến tính, một bước trên mỗi dòng.</p><label for="ark80DiagramText">Các bước</label><textarea id="ark80DiagramText" rows="5" maxlength="1600" placeholder="Tiếp nhận yêu cầu&#10;Xử lý&#10;Kiểm tra kết quả"></textarea><div class="ark80-actions"><button type="button" class="primary" id="ark80Diagram">Tạo SVG</button><button type="button" class="ghost" id="ark80DiagramSave">Lưu thư viện</button></div></article>
+    <article class="ark80-card"><h2>Nhập tài liệu</h2><p class="hint">Trích nội dung văn bản từ Office hoặc file text, tối đa 8 MiB. Không bảo toàn bố cục gốc; XLSX chỉ đọc sheet đầu.</p><label for="ark80DocFile">File nguồn</label><input type="file" id="ark80DocFile" accept=".docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json"><div class="ark80-actions"><button type="button" class="ghost" id="ark80DocImport">Trích nội dung</button></div></article>
+    <article class="ark80-card"><h2>Dịch thuật</h2><label for="ark80TranslateLang">Ngôn ngữ đích</label><select id="ark80TranslateLang"><option>Tiếng Việt</option><option>English</option><option>日本語</option><option>한국어</option><option>中文</option><option>Français</option></select><div class="ark80-actions"><button type="button" class="ghost" id="ark80Translate">Dịch nội dung qua Chat</button></div></article>
+  </section>
+  <section id="ark80-data" hidden class="ark80-grid"><article class="ark80-card"><h2>Dữ liệu nguồn</h2><p class="hint">Dữ liệu xử lý cục bộ qua Data Worker. Không tự gửi file sang AI.</p><label for="ark80DataFile">CSV, TSV, JSON, JSONL, XLSX, Parquet hoặc SQLite</label><input type="file" id="ark80DataFile" accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.xls,.parquet,.sqlite,.db"><label for="ark80DataSep">Dấu phân cách</label><select id="ark80DataSep"><option value=",">Dấu phẩy</option><option value=";">Chấm phẩy</option><option value="tab">Tab</option></select><div class="ark80-actions"><button type="button" class="primary" id="ark80DataLoad">Nạp file</button></div><label for="ark80DataText">Hoặc dán dữ liệu</label><textarea id="ark80DataText" rows="6" maxlength="12000000"></textarea><label for="ark80DataFormat">Định dạng</label><select id="ark80DataFormat"><option value="csv">CSV</option><option value="tsv">TSV</option><option value="json">JSON</option><option value="jsonl">JSONL</option></select><div class="ark80-actions"><button type="button" class="ghost" id="ark80DataPaste">Nạp văn bản</button></div><label for="ark80DataSheet">Sheet Excel</label><select id="ark80DataSheet"></select><div class="ark80-actions"><button type="button" class="ghost" id="ark80DataSheetOpen">Mở sheet</button></div><label for="ark80Sql">SQL chỉ đọc</label><textarea id="ark80Sql" rows="4" maxlength="20000">SELECT * FROM data LIMIT 1000</textarea><div class="ark80-actions"><button type="button" class="primary" id="ark80DataQuery">Chạy SQL</button><button type="button" class="ghost" id="ark87CancelData" disabled>Dừng tác vụ</button></div></article><article class="ark80-card"><h2>Kết quả</h2><p class="hint" id="ark80DataState" role="status">Chưa có dữ liệu.</p><div class="ark80-actions"><button type="button" class="ghost" id="ark80DataCsv">Tải CSV</button><button type="button" class="ghost" id="ark80DataJson">Tải JSON</button><button type="button" class="ghost" id="ark80DataSave">Lưu file vừa xuất</button></div><div id="ark80DataPreview" data-ark90-empty="Nạp dữ liệu để xem trước."></div><h3>Thống kê</h3><div id="ark80DataStats" data-ark90-empty="Chưa có thống kê." class="ark80-table-scroll"></div><h3>Trung bình (độ lớn)</h3><div id="ark80DataChart" data-ark90-empty="Chưa có cột số để vẽ."></div></article></section>
+  <section id="ark80-marketing" hidden class="ark80-grid"><article class="ark80-card"><h2>Chiến dịch Marketing</h2><label for="ark80MarketingType">Loại nội dung</label><select id="ark80MarketingType"><option>bài marketing SEO</option><option>bài đăng mạng xã hội</option><option>nội dung landing page</option><option>kịch bản video quảng cáo</option><option>email marketing</option></select><label for="ark80MarketingBrief">Brief thương hiệu, sản phẩm, đối tượng và mục tiêu</label><textarea id="ark80MarketingBrief" rows="12" maxlength="3400" placeholder="Mô tả sản phẩm và dữ kiện được phép dùng"></textarea><div class="ark80-pair"><div><label for="ark80MarketingCount">Số ảnh minh họa</label><select id="ark80MarketingCount"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div><div><label for="ark80MarketingAspect">Tỷ lệ ảnh</label><select id="ark80MarketingAspect"><option>16:9</option><option>4:3</option><option>1:1</option><option>9:16</option></select></div></div><label class="ark80-check"><input id="ark80MarketingZip" type="checkbox" checked> Đóng gói ZIP sau khi tạo</label><div class="ark80-actions"><button type="button" class="primary" id="ark80MarketingSend">Chuẩn bị yêu cầu trong Chat</button></div></article><article class="ark80-card"><h2>Luồng xử lý ARK Agent</h2><p>Brief → nội dung → ảnh minh họa thật → chèn ảnh vào bài → xuất file.</p><p class="hint">Tiếp tục chọn model/Agent và nhấn Gửi tại Chat. Ảnh dùng model đã cấu hình; có thể phát sinh phí từ gateway. Không sinh ảnh giả khi provider lỗi. Không tự ghi đè bản nháp.</p></article></section>
+  <section id="ark80-audio" hidden class="ark80-grid"><article class="ark80-card"><h2>Giọng nói và văn bản</h2><p class="hint">Dùng API giọng nói của trình duyệt nếu được hỗ trợ. Không phải model hội thoại Realtime hoặc nhận dạng file audio.</p><label for="ark80AudioLang">Ngôn ngữ</label><select id="ark80AudioLang"><option value="vi-VN">Tiếng Việt</option><option value="en-US">English</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="zh-CN">中文</option></select><label for="ark80AudioText">Bản ghi / nội dung cần đọc</label><textarea id="ark80AudioText" rows="13" maxlength="100000"></textarea><div class="ark80-actions"><button type="button" class="primary" id="ark80Listen">Nói để nhập</button><button type="button" class="ghost" id="ark80Speak">Đọc văn bản</button><button type="button" class="ghost" id="ark80StopSpeak">Dừng đọc</button><button type="button" class="ghost" id="ark80AudioExport">Tải TXT</button></div><label for="ark80AudioTarget">Dịch sang</label><select id="ark80AudioTarget"><option>English</option><option>Tiếng Việt</option><option>日本語</option><option>한국어</option></select><div class="ark80-actions"><button type="button" class="ghost" id="ark80AudioTranslate">Dịch qua Chat</button></div></article><article class="ark80-card"><h2>Phụ đề</h2><p class="hint">Nhập JSON mảng các đoạn có start, end (giây) và text. Không tự căn thời gian với audio.</p><label for="ark80SubsText">Đoạn phụ đề</label><textarea id="ark80SubsText" rows="12" maxlength="300000" placeholder='[{"start":0,"end":3,"text":"Xin chào"}]'></textarea><label for="ark80SubsFormat">Định dạng</label><select id="ark80SubsFormat"><option value="srt">SRT</option><option value="vtt">VTT</option></select><div class="ark80-actions"><button type="button" class="primary" id="ark80SubsExport">Tạo phụ đề</button></div></article></section>
+  <section id="ark80-research" hidden class="ark80-grid"><article class="ark80-card"><h2>Tìm nguồn</h2><p class="hint">Đăng nhập để tìm nguồn công khai. Không nhập token hoặc dữ liệu bí mật.</p><label for="ark80ResearchQuery">Chủ đề</label><input id="ark80ResearchQuery" maxlength="250" placeholder="Chủ đề nghiên cứu"><label for="ark80ResearchKind">Nguồn</label><select id="ark80ResearchKind"><option value="web">Web (Tavily/Brave)</option><option value="papers">Bài nghiên cứu (Crossref)</option><option value="github">Repository GitHub</option></select><div class="ark80-actions"><button type="button" class="primary" id="ark80ResearchGo">Tìm nguồn</button><button type="button" class="ghost" id="ark87CancelResearch" disabled>Dừng tác vụ</button></div></article><article class="ark80-card"><h2>Nguồn thu thập</h2><div class="ark80-actions"><button type="button" class="ghost" id="ark80ResearchAI">Tổng hợp qua Chat</button><button type="button" class="ghost" id="ark80ResearchExport">Tải danh sách</button><button type="button" class="ghost" id="ark80ResearchSave">Lưu file vừa xuất</button></div><div id="ark80ResearchResults" data-ark90-empty="Chưa có nguồn. Nhập chủ đề và tìm kiếm." class="ark80-stack"></div></article></section>
+  <section id="ark80-library" hidden class="ark80-stack"><article class="ark80-card"><h2>Thư viện cá nhân</h2><p class="hint">File cục bộ nằm trên trình duyệt này. R2 là tùy chọn, yêu cầu đăng nhập và binding ARK80_FILES. Không tự upload file. Tối đa 16 MiB/file.</p><label for="ark80LibFile">Chọn file</label><input type="file" id="ark80LibFile"><div class="ark80-actions"><button type="button" class="primary" id="ark80LocalAdd">Lưu trên thiết bị</button><button type="button" class="ghost" id="ark80CloudUpload">Tải lên R2</button><button type="button" class="ghost" id="ark80CloudRefresh">Tải danh sách R2</button></div></article><div class="ark80-grid"><article class="ark80-card"><h2>Trên thiết bị</h2><div id="ark80Local" data-ark90-empty="Chưa có file trên thiết bị." class="ark80-stack"></div></article><article class="ark80-card"><h2>Cloud R2</h2><div id="ark80Cloud" data-ark90-empty="Chưa có danh sách R2. Tải danh sách nếu đã cấu hình." class="ark80-stack"></div><div class="ark80-actions"><button type="button" class="ghost" id="ark80CloudNext" hidden>Trang tiếp theo</button></div></article></div></section>
+</section>
+
 <script src="js/core.js"></script>
-<script src="js/notify.js?v=11"></script>
+<script src="js/notify.js?v=87"></script>
 <script src="js/api.js"></script>
 <script src="js/canvas-video.js"></script>
 <script src="js/figma-plugin.js"></script>
@@ -1131,35 +1181,42 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
 <script src="js/code-mode.js?v=admin-mode-v3-20261117"></script>
 <script src="js/code-review.js?v=11"></script>
 <script src="js/theme.js?v=11"></script>
-<script src="js/attachments.js?v=arkcomplete1"></script>
+<script src="/js/ark-user-policy-v88.js?v=91"></script>
+<script src="/js/ark-clipboard-v90.js?v=90"></script>
+<script src="js/attachments.js?v=90"></script>
 <script src="js/chat-format.js"></script>
 <script src="/js/ark-memory-identity-v13.js?v=13"></script>
-<script src="js/chat-memory.js"></script>
-<script src="js/chat-stream.js"></script>
-<script src="js/image-mode.js"></script>
+<script src="js/ark-file-export-v64.js?v=73"></script>
+<script src="js/chat-artifacts.js?v=87"></script>
+<script src="js/chat-images.js?v=78"></script>
+<script src="js/chat-media-source-v75.js?v=78"></script>
+<script src="js/chat-scroll.js?v=73"></script>
+<script src="js/chat-memory.js?v=86"></script>
+<script src="js/chat-stream.js?v=91"></script>
+<script src="js/image-mode.js?v=87"></script>
 <script src="js/video-3d.js"></script>
 <script src="js/video-ai.js"></script>
-<script src="js/model-picker.js"></script>
-<script src="js/agent-picker.js"></script>
-<script src="js/modes.js"></script>
-<script src="js/film.js"></script>
-<script src="js/auth-ui.js?v=admin-suite-20261201"></script>
-<script src="js/history.js"></script>
+<script src="js/model-picker.js?v=91"></script>
+<script src="js/agent-picker.js?v=91"></script>
+<script src="js/modes.js?v=80"></script>
+<script src="js/film.js?v=88"></script>
+<script src="js/auth-ui.js?v=81"></script>
+<script src="js/history.js?v=97"></script>
 <script src="js/voice.js"></script>
 <script src="js/figma-ui.js"></script>
 <script src="js/figma-edit.js"></script>
 <script src="js/figma-palette.js"></script>
 <script src="js/site-builder.js"></script>
-<script src="js/mode-menu.js"></script>
+<script src="js/mode-menu.js?v=80"></script>
 <script src="js/motion.js"></script>
 <script src="/js/ark-connection-tabs.js" defer></script>
-<script defer src="/js/ark-ui-unified.js" data-sync="ARK-UI-UNIFIED-JS-V7"></script>
+<script defer src="/js/ark-ui-unified.js?v=87" data-sync="ARK-UI-UNIFIED-JS-V7"></script>
 
 
 <script defer src="/js/ark-connector-v11.js?v=11"></script>
 <script defer src="/js/ark-ui-v12.js?v=12"></script>
-<script defer src="/js/ark-memory-client-v13.js?v=15"></script>
-<script defer src="/js/ark-memory-panel-v13.js?v=14"></script>
+<script defer src="/js/ark-memory-client-v13.js?v=86"></script>
+<script defer src="/js/ark-memory-panel-v13.js?v=87"></script>
 
 <script defer src="/js/ark-attach-picker-v6.js?v=25"></script>
 <script defer src="/js/ark-activity-telemetry-v1.js?v=1" data-build="ARK_ACTIVITY_V1_TELEMETRY"></script>
@@ -1168,10 +1225,10 @@ html.ark-suite-fix #shell *::-webkit-scrollbar-button{display:none!important}
 <script defer src="/js/ark-motion-v26.js?v=26"></script>
 <script defer src="/js/ark-code-to-studio-v28.js?v=29"></script>
 <script defer src="/js/ark-toast-sync-v33.js?v=33"></script>
-<script defer src="/js/ark-user-tabs-policy-v2.js?v=ark-user-policy-v15"></script>
-<script src="/js/ark-index-mode-icons-v1.js?v=admin-mode-v3-20261117" defer></script>
+<script defer src="/js/ark-user-tabs-policy-v2.js?v=83"></script>
+<script src="/js/ark-index-mode-icons-v1.js?v=81" defer></script>
 <script defer src="/js/ark-toast-coverage-v1.js?v=20261116-1"></script>
-<script defer src="/js/ark-file-tools-v1.js?v=20261117-v1"></script>
+<script defer src="/js/ark-file-tools-v1.js?v=87"></script>
 <script defer src="/js/ark-nav-normalize-v10.js?v=10"></script>
 <script defer src="/js/ark-audit-v12.js?v=12"></script>
 <script defer src="/js/ark-toast-guard-v12.js?v=12"></script>
@@ -1188,10 +1245,11 @@ const obs=new MutationObserver(schedule);obs.observe(reference,{attributes:true,
 
 
 
-<script defer src="/js/ark-mobile-nav-v6.js?v=6"></script>
+<script defer src="/js/ark-mobile-nav-v6.js?v=83"></script>
 <script defer src="/js/ark-ui-sync-v57.js?v=20261201-v57" data-ark-ui-sync-v57="js"></script>
-<script id="arkWorkLaunchV65Script">(()=>{const a=document.getElementById('arkWorkLaunchV65');if(!a)return;a.addEventListener('click',()=>{const u=new URL('/ark-workspace-v65.html',location.origin);if(new URLSearchParams(location.search).get('embed')==='admin'&&window.ARKSuiteSession)u.searchParams.set('admin','1');const m=document.getElementById('model')?.value;if(m&&m.length<=100)u.searchParams.set('model',m);a.href=u.href;});})();</script>
 
 
+<script defer src="/js/ark-task-v87.js?v=87"></script>
+<script defer src="/js/ark-user-suite-v80.js?v=97"></script>
 </body>
 </html>

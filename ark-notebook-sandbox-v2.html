@@ -19,7 +19,7 @@ async function preparePy(id,files){
   py.FS.writeFile(p,new Uint8Array(f.bytes));}
 }
 self.onmessage=async e=>{
- const {id,language,code,check,files=[],stdin=''}=e.data||{};
+ const {id,language,code,check,files=[],stdin='',entry=''}=e.data||{};
  const output=[];let outputLength=0;
  const capture=(...v)=>{const line=v.map(dump).join(' ');if(outputLength<2000000){output.push(line);outputLength+=line.length;}};
  try{
@@ -29,13 +29,16 @@ self.onmessage=async e=>{
    const lines=String(stdin).split('\n');let i=0;
    py.setStdin({stdin:()=>i<lines.length?lines[i++]:null});
    if(check){py.globals.set('__ark_check_src',code);await py.runPythonAsync('import ast;ast.parse(__ark_check_src)');}
-   else {await py.loadPackagesFromImports(code);await py.runPythonAsync(code);}
+   else {await py.loadPackagesFromImports(code);if(safePath(entry)&&files.some(f=>f.path===entry)){py.globals.set('__ark_entry_path','/home/ark-project/'+entry);await py.runPythonAsync('import sys, os, runpy\n_ark_oldpath = sys.path[:]; _ark_oldcwd = os.getcwd()\ntry:\n sys.path.insert(0, os.path.dirname(__ark_entry_path)); os.chdir(os.path.dirname(__ark_entry_path)); runpy.run_path(__ark_entry_path, run_name="__main__")\nfinally:\n sys.path[:] = _ark_oldpath; os.chdir(_ark_oldcwd)');}else await py.runPythonAsync(code);}
   }else if(language==='javascript'){
    if(check){new Function(code);}
    else{
     const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-    const fn=new AsyncFunction('console','stdin','shared',code);
-    await fn({log:capture,info:capture,warn:capture,error:capture,debug:capture},stdin,shared);
+    const fs=new Map(files.filter(f=>safePath(f.path)&&f.bytes instanceof ArrayBuffer).map(f=>[f.path,new Uint8Array(f.bytes)]));
+    function path(p){p=String(p).replace(/^\/project\//,'').replace(/^\.\//,'');if(!safePath(p))throw Error('Đường dẫn không hợp lệ');return p;}
+    const arkFS=Object.freeze({list:()=>[...fs.keys()],exists:p=>fs.has(path(p)),readText:p=>{p=path(p);if(!fs.has(p))throw Error('Không tìm thấy '+p);return new TextDecoder().decode(fs.get(p));},readBytes:p=>{p=path(p);if(!fs.has(p))throw Error('Không tìm thấy '+p);return fs.get(p).slice();}});
+    const fn=new AsyncFunction('console','stdin','shared','arkFS',code);
+    await fn({log:capture,info:capture,warn:capture,error:capture,debug:capture},stdin,shared,arkFS);
    }
   }else throw Error('Runtime local không hỗ trợ '+language);
   send(id,'done',output.join('\n')||(check?'Cú pháp hợp lệ.':'(Không có đầu ra)'),false);
@@ -54,6 +57,7 @@ window.addEventListener('message',e=>{
   w.postMessage(e.data);
  }catch(err){parent.postMessage({type:'ARK_NOTEBOOK_RESULT_V2',id,step:'done',text:String(err),error:true},'*');}
 });
+parent.postMessage({type:'ARK_NOTEBOOK_READY_V94',token:new URLSearchParams(location.search).get('token')},'*');
 </script><script defer src="/js/ark-unlimited-display-v21.js?v=21"></script>
 </body></html>
 

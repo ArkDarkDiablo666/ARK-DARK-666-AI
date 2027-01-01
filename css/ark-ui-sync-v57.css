@@ -83,3 +83,21 @@ html[data-ark-ui-sync-v57][data-ark57-embedded="suite"] body #shell > :is(.side,
   html[data-ark-ui-sync-v57] #arkUsTabs {max-width:100%;flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){html[data-ark-ui-sync-v57] :is(#tabs,#modesBox,#arkUsTabs) > :is(button,a){transition:none!important}}
+
+/* V81: equal-size User-suite tabs, keep all modes in one Admin iframe. */
+html[data-ark-ui-sync-v57][data-ark57-suite="1"] body #v-user-suite #arkUsTabs {
+ display:grid!important; grid-template-columns:repeat(auto-fit,minmax(106px,1fr))!important;
+ align-items:stretch!important;gap:6px!important;min-width:0!important;max-width:100%!important;
+}
+html[data-ark-ui-sync-v57][data-ark57-suite="1"] body #v-user-suite #arkUsTabs > button[data-us-mode] {
+ box-sizing:border-box!important;display:flex!important;justify-content:center!important;align-items:center!important;
+ width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+ margin:0!important;padding:5px 6px!important;white-space:nowrap!important;gap:5px!important;font-size:12px!important;
+}
+html[data-ark-ui-sync-v57][data-ark57-embedded="suite"][data-ark80-tab] body #shell {display:none!important}
+html[data-ark-ui-sync-v57][data-ark57-embedded="suite"][data-ark80-tab] body #ark80Suite:not([hidden]){
+ box-sizing:border-box!important;display:block!important;max-width:100%!important;width:100%!important;
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;
+}
+@media(max-width:480px){html[data-ark-ui-sync-v57][data-ark57-suite="1"] body #v-user-suite #arkUsTabs {grid-template-columns:repeat(3,minmax(0,1fr))!important;}html[data-ark-ui-sync-v57][data-ark57-suite="1"] body #v-user-suite #arkUsTabs > button[data-us-mode]{font-size:11px!important;gap:3px!important;}}

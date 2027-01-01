@@ -3,8 +3,8 @@
 // Đặt tại functions/api/admin/settings.js. Chỉ email trong ADMIN_EMAILS mới dùng được.
 import { verifyGoogle, isAdmin, logEvent } from "../../../lib/auth.js";
 
-const TABS = ["chat", "image", "video", "code", "film", "connections"];
-const DEFAULT_TABS = { chat: true, image: true, video: false, code: true, film: false, connections: true };
+const TABS = ["chat", "image", "video", "code", "film", "connections", "documents", "data", "marketing", "audio", "research", "library"];
+const DEFAULT_TABS = { chat: true, image: true, video: false, code: true, film: false, connections: true, documents: true, data: true, marketing: true, audio: true, research: true, library: true };
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,

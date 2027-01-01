@@ -124,8 +124,8 @@
     // tải trước khi đăng nhập (lúc chưa có tài khoản) sẽ bị trả lại y nguyên cho tài khoản
     // mới đăng nhập trong vòng 5 phút tiếp theo, dù server đã có dữ liệu mới cho tài khoản đó.
     let gid = ""; try { gid = localStorage.getItem("ptv_gid") || ""; } catch {}
-    const mc = (fetchModels.c = fetchModels.c || new Map()), k = task + (svg ? ":svg" : "") + "|" + gid, hit = mc.get(k);
-    if (hit && Date.now() - hit.t < 300000) return hit.p;
+    const mc = (fetchModels.c = fetchModels.c || new Map()), k = (window.ARKSuiteSession?"admin-user-":"") + task + (svg ? ":svg" : "") + "|" + gid, hit = mc.get(k);
+    if (hit && Date.now() - hit.t < 30000) return hit.p;
     const e = { t: Date.now(), p: post({ mode: "models", task, svg: !!svg }) };
     mc.set(k, e);
     e.p.catch(() => { if (mc.get(k) === e) mc.delete(k); });   // lỗi thì không nhớ, lần sau gọi lại
@@ -134,13 +134,13 @@
 
   async function loadModels(task = mode) {
     const sel = $("model"), hint = $("modelHint"), my = ++loadSeq;
-    const atask = task === "image" && $("imgKind") && $("imgKind").value === "ui" ? "ui" : task;
+    const atask = task === "image" && ($("imgKind")?.value === "ui" || $("imgSvg")?.checked) ? "image-plan" : task === "video" && $("vidChat")?.checked ? "video-plan" : task;
     if (window.__loadAgentsFor) window.__loadAgentsFor(atask);
     hint.textContent = `Đang tải model cho tab ${TASK_NAME[task] || task}…`;
     try {
-      const d = await fetchModels(task, (task === "image" && $("imgSvg").checked) || (task === "video" && $("vidChat").checked));
+      const d = await fetchModels(atask, false);
       if (my !== loadSeq) return;                                  // đã chuyển tab khác, bỏ kết quả cũ
-      let saved = ""; try { saved = localStorage.getItem("ptv_model_" + task) || ""; } catch {}
+      let saved = ""; try { saved = localStorage.getItem("ptv_model_" + (window.ARKSuiteSession?"admin-user-":"") + atask) || ""; } catch {}
       curList = d.models.map((m) => (typeof m === "string" ? { id: m, format: "", kind: "text" } : m));
       curDef = d.default; curTask = task;
       renderModels(curList.some((m) => m.id === saved) ? saved : d.default);
@@ -154,11 +154,12 @@
     }
   }
 
+  window.addEventListener('storage',e=>{if(e.key==='ark88-policy-version'){fetchModels.c?.clear();if(typeof fLoaded!=='undefined')fLoaded=false;if(typeof mode==='string'&&['chat','image','video','code'].includes(mode))void loadModels(mode);}});
   $("imgSvg").addEventListener("change", () => loadModels("image"));
 
   $("vidChat").addEventListener("change", () => loadModels("video"));
 
   $("model").addEventListener("change", () => {
-    try { localStorage.setItem("ptv_model_" + mode, $("model").value); } catch {}   // lưu trước để lỗi hiển thị không làm mất lựa chọn
+    try { localStorage.setItem("ptv_model_" + (window.ARKSuiteSession?"admin-user-":"") + mode, $("model").value); } catch {}   // lưu trước để lỗi hiển thị không làm mất lựa chọn
     showHarness();
   });

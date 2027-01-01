@@ -1,0 +1,53 @@
+name = "ark-cloud-v66"
+main = "worker.js"
+compatibility_date = "2026-12-04"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+keep_vars = true
+
+[vars]
+ARK66_ENABLE_SANDBOX = "0"
+ARK67_ENABLE_SANDBOX = "0"
+ARK66_BROWSER_ORIGINS = "https://example.com"
+ARK66_VOICE_MODELS = ""
+ARK68_WORK_RUNS_PER_DAY = "10"
+ARK68_SANDBOX_OPENS_PER_DAY = "4"
+ARK68_SANDBOX_COMMANDS_PER_DAY = "100"
+ARK74_SANDBOX_FILES = "auto"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ark-ai"
+database_id = "f50d9962-c415-44d1-85fd-6e6062c977fc"
+
+[[workflows]]
+binding = "WORK"
+name = "ark-background-v66"
+class_name = "ArkWork66"
+
+[[workflows]]
+binding = "WORK67"
+name = "ark-background-agent-v67"
+class_name = "ArkAgent67"
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "VECTOR"
+index_name = "ark-knowledge-v66"
+
+[browser]
+binding = "BROWSER"
+
+[[durable_objects.bindings]]
+name = "COLLAB69"
+class_name = "ArkCollab69"
+
+[[migrations]]
+tag = "ark69-collab-v1"
+new_sqlite_classes = ["ArkCollab69"]
+
+[triggers]
+crons = ["*/15 * * * *"]

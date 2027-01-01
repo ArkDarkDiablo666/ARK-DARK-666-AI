@@ -1,0 +1,14 @@
+# ARK AI V87 — Full System Cleanup (incremental)
+
+Run `python FIX_ARK_FULL_V87.py` in the project root. No .bak/backup, no secret changes, no automatic deploy. `--check` does not write files. `--skip-install` applies source only. All retained V86 tests remain in the build pipeline; the new system test and optional Chromium test are added. Install browser QA dependencies if needed: `python -m pip install playwright beautifulsoup4`, then `python -m playwright install chromium`. Browser QA tests actual static markup and toast scripts, not live providers or a complete authenticated end-to-end session.
+
+- Cleanup deletes only known byte-matched legacy modules/backups with no detected source/build/config references; custom or referenced files are retained. Retain compatibility toast stub for cached HTML.
+- Preserve 11 user modes, V85 content colors, ARK Agent name, Workspace admin-only gates.
+- Shared per-panel task locks, cooperative cancellation and timeout for Data/Research, bounded retry of transient reads; no automatic repeat of writes or AI generation. Stop Data discards the worker/dataset; reload it to resume. This is not a new global background queue.
+- Document/Research/Marketing/Audio handoff uses complete text attachments (maximum 300,000 characters), with short user-visible prompt. Review and send in Chat; provider input limits still apply. PDF text output retains canvas page rendering and adds a searchable Unicode text layer.
+- Existing user library is reused for documents, data, research, chat artifacts and generated image saves. R2 optional remains unchanged; video/film and Workspace stores remain separate. New browser history/attachment storage is account-scoped. Older storage with no reliable owner is retained, not automatically shown or assigned to a new account. No old data is deleted. Admin iframe cannot manage ordinary user's long-term memory.
+- Existing toast renderer and shared dialog API used in targeted flows. Animation no longer spins when no toast is shown. No claim that every legacy event path was exercised.
+- Studio proposal ZIP has markdown, manifest, README, optionally Python; it is an unexecuted proposal, not an automatically installed update. ARK Evolution and source/Test Lab grouped under one workflow; legacy backend engines are retained for compatibility, not fully rewritten.
+- No required new secrets, DB migration or Cloud Worker deployment for this update. Runtime providers remain subject to existing configuration and limits.
+
+After build/tests: `npm --prefix ark66-worker run deploy:pages -- --project-name=ark-dark-666-ai --branch=production` (use actual production branch). Verify User/Admin permissions, real image generation, file export, cancel/timeout, R2 and existing provider paths in deployed environment. Never deploy a build that failed tests.

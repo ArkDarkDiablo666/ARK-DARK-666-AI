@@ -1,0 +1,7 @@
+{
+  "scope": "Static syntax, relative imports and referenced HTML assets; no provider/browser execution",
+  "javascript_files": 281,
+  "inline_scripts": 10,
+  "failures": [],
+  "missing_refs": []
+}

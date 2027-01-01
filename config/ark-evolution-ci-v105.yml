@@ -1,0 +1,31 @@
+# Review and pin all action commit SHAs, scanner binaries/rules and CI settings.
+# No production secrets, no pull_request_target, never a shared trusted controller.
+# Configure ARK105_SECURITY_RULES as the path to independently provisioned rules.
+name: ARK V105 independent candidate
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    # Use a dedicated ephemeral runner image with Node >=22, Python >=3.10,
+    # Chromium/Playwright/BeautifulSoup, Gitleaks, OSV-Scanner and Semgrep preinstalled.
+    runs-on: [self-hosted, ark-disposable-ci]
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify candidate SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Independent build test security
+        env:
+          RULES: ${{ vars.ARK105_SECURITY_RULES }}
+        run: |
+          set -eu
+          test -n "$RULES"
+          env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 ARK105_CREDENTIAL_FREE_CI=1 \
+            python3 scripts/ark-quality-v105.py matrix --root "$PWD" --rules "$RULES"

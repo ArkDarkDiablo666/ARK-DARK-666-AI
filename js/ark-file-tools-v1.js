@@ -120,8 +120,9 @@ async function imageConvert(f,to,quality,maxSide){
  return blob;
 }
 function changeExt(name,target){return noext(name)+'.'+target;}
-async function imagesToPDF(files,quality,maxSide){
+async function imagesToPDF(files,quality,maxSide,textLayers=null){
  if(!files.length)throw Error('Chưa có ảnh để tạo PDF.');
+ if(textLayers&&(!Array.isArray(textLayers)||textLayers.length!==files.length))throw Error('Lớp văn bản PDF không khớp số trang.');
  const pdfEncode=new TextEncoder();const chunks=[];let length=0;const offsets=[0];
  const push=b=>{const x=typeof b==='string'?pdfEncode.encode(b):toBytes(b);chunks.push(x);length+=x.length;};
  const start=id=>{offsets[id]=length;push(id+' 0 obj\n');};const end=()=>push('\nendobj\n');
@@ -136,8 +137,17 @@ async function imagesToPDF(files,quality,maxSide){
    const fit=Math.min(543/width,790/height),dw=+(width*fit).toFixed(2),dh=+(height*fit).toFixed(2);
    const x=+((595-dw)/2).toFixed(2),y=+((842-dh)/2).toFixed(2);
    const pageId=3+3*i,contentId=pageId+1,imageId=pageId+2;
-   start(pageId);push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+imageId+' 0 R >> >> /Contents '+contentId+' 0 R >>');end();
-   const commands='q\n'+dw+' 0 0 '+dh+' '+x+' '+y+' cm\n/Im0 Do\nQ\n';
+   start(pageId);push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+imageId+' 0 R >> '+(textLayers?'/Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> ':'')+'>> /Contents '+contentId+' 0 R >>');end();
+   let commands='q\n'+dw+' 0 0 '+dh+' '+x+' '+y+' cm\n/Im0 Do\nQ\n';
+   // Marked content ActualText stores exact UTF-16BE independently of the visual font.
+   // Invisible glyphs establish selection geometry; no model text becomes PDF commands.
+   if(textLayers){const rows=textLayers[i];if(!Array.isArray(rows)||rows.length>1000)throw Error('Lớp văn bản PDF không hợp lệ.');for(const line of rows){
+     if(!line||typeof line.text!=='string'||line.text.length>4096||![line.x,line.y,line.width,line.size,line.pageWidth,line.pageHeight].every(Number.isFinite)||line.pageWidth<=0||line.pageHeight<=0||line.size<=0||line.width<0)throw Error('Dòng PDF không hợp lệ.');
+     if(!line.text)continue;const hex='FEFF'+Array.from({length:line.text.length},(_,n)=>line.text.charCodeAt(n).toString(16).padStart(4,'0')).join('');
+     const count=Math.max(1,line.text.length),font=Math.max(1,line.size*dh/line.pageHeight),px=x+line.x*dw/line.pageWidth,py=y+dh-line.y*dh/line.pageHeight;
+     const stretch=Math.max(1,Math.min(1000,100*line.width*dw/line.pageWidth/(count*font*0.667)));
+     commands+='/Span << /ActualText <'+hex+'> >> BDC\nBT /F1 '+font.toFixed(4)+' Tf 3 Tr '+stretch.toFixed(4)+' Tz 1 0 0 1 '+px.toFixed(4)+' '+py.toFixed(4)+' Tm ('+'X'.repeat(count)+') Tj ET\nEMC\n';
+   }}
    start(contentId);push('<< /Length '+pdfEncode.encode(commands).length+' >>\nstream\n'+commands+'endstream');end();
    const bytes=new Uint8Array(await jpg.arrayBuffer());
    start(imageId);push('<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');push(bytes);push('\nendstream');end();
@@ -366,7 +376,7 @@ function mount(){
  const button=$('arkFileToolsOpen');if(button)button.addEventListener('click',open);
  updateAction();render();decorateNotebook();
  const nb=$('arkNotebookV2');if(nb){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;decorateNotebook();});}).observe(nb,{subtree:true,childList:true});}
- window.ARKFileToolsV1=Object.freeze({open,close,addFiles:add,version:'ARK_FILE_TOOLS_V1'});
+ window.ARKFileToolsV1=Object.freeze({open,close,addFiles:add,imagesToPDF,officeText,version:'ARK_FILE_TOOLS_V1'});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

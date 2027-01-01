@@ -7,3 +7,19 @@
   Cross-Origin-Resource-Policy: same-origin
 /ark-browser-assets-v9/*
   Cross-Origin-Resource-Policy: same-origin
+
+# ARK_CHAT_MEDIA_V75: validate entry page and coordinated Chat modules after deploy.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/js/chat-*
+  Cache-Control: no-cache
+/js/modes.js
+  Cache-Control: no-cache
+/js/notify.js
+  Cache-Control: no-cache
+/css/chat-*
+  Cache-Control: no-cache
+/lib/gen/deliverable-intent.js
+  Cache-Control: no-cache

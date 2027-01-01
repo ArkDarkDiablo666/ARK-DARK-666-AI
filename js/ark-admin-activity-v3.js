@@ -23,7 +23,7 @@
   const esc = v => String(v || '').slice(0,200);
   let category='request_user', page=0, rows=[], total=0, totalCost=0, warnings=[], loading=false;
   let controller=null, requestVersion=0, refreshFacetsVersion=0;
-  let applied=null;
+  let applied=null, cursors=new Map([[0,null]]), hasNext=false;
   function status(message){put('av3Info',message);}
   function cell(tr,value,attrs={}){
     const el=document.createElement('td');el.textContent=n(value);
@@ -60,7 +60,7 @@
     source.value='';
     $('av3Status').value=''; $('av3Task').value=''; $('av3Kind').value=''; $('av3Model').value='';
     $('av3Stream').value=''; $('av3Ip').value='';
-    applied=null;page=0;rows=[];total=0;
+    applied=null;page=0;rows=[];total=0;totalCost=0;cursors=new Map([[0,null]]);hasNext=false;
     void fetchFacets();void load(0);
   }
   function getRange(){
@@ -109,9 +109,9 @@
   function render(){
     put('av3Counter',fmt(total)+' bản ghi');
     put('av3Totals',fmt(total)+' bản ghi'+(category==='request_user'?' · Chi phí Request: '+fmt(totalCost)+' đ':''));
-    put('av3PageInfo','Trang '+fmt(page+1)+' / '+fmt(Math.max(1,Math.ceil(total/Number($('av3Limit')?.value||30)))));
+    put('av3PageInfo','Trang '+fmt(page+1)+' / '+fmt(Math.max(1,Math.ceil(total/Number(applied?.limit||30)))));
     if($('av3Prev'))$('av3Prev').disabled=loading||page===0;
-    if($('av3Next'))$('av3Next').disabled=loading||(page+1)*Number($('av3Limit')?.value||30)>=total;
+    if($('av3Next'))$('av3Next').disabled=loading||!hasNext;
     const tbody=$('av3Rows');if(!tbody)return;tbody.replaceChildren();
     if(!rows.length){const tr=document.createElement('tr'),td=cell(tr,'Không có bản ghi phù hợp.');td.colSpan=9;td.className='ark-av3-empty';tbody.append(tr);return;}
     for(const item of rows){
@@ -148,20 +148,24 @@
     loading=true;status('Đang tải dữ liệu từ D1…');render();
     try{
       if(!applied) applied=params();
-      const d=await api({...applied,page:target},controller.signal);
+      if(!cursors.has(target))throw Error('Trang chưa có cursor. Tải lại bộ lọc.');
+      const cursor=cursors.get(target);
+      const d=await api({...applied,page:target,cursorMode:1,...(cursor?{cursor}:{})},controller.signal);
       if(ver!==requestVersion)return;
       page=target;rows=Array.isArray(d.rows)?d.rows:[];
-      total=Number(d.total||0);totalCost=Number(d.totalCost||0);warnings=Array.isArray(d?.warnings)?d.warnings:[];
+      if(d.total!=null)total=Number(d.total);if(d.totalCost!=null)totalCost=Number(d.totalCost);warnings=Array.isArray(d?.warnings)?d.warnings:[];
+      hasNext=!!d.nextCursor&&target<500;if(hasNext)cursors.set(target+1,d.nextCursor);else cursors.delete(target+1);
       status((warnings.length?warnings.join(' ')+' ':'')+'Đang xem '+fmt(rows.length)+' / '+fmt(total)+' bản ghi. Dữ liệu cũ được đọc trực tiếp, không di chuyển.');
     }catch(e){
       if(ver!==requestVersion||e.name==='AbortError')return;
-      rows=[];total=0;totalCost=0;
+      rows=[];hasNext=false;
+      window.ARKUIV71?.notify?.('Không tải được giám sát hoạt động: '+(e?.message||e),'err',8000);
       status('Không tải được giám sát hoạt động: '+(e?.message||e));
     }finally{
       if(ver===requestVersion){loading=false;render();}
     }
   }
-  function apply(){try{applied=params();page=0;void load(0);}catch(e){status(e.message);}}
+  function apply(){try{applied=params();page=0;cursors=new Map([[0,null]]);hasNext=false;void load(0);}catch(e){status(e.message);}}
   for(const b of root.querySelectorAll('#av3Tabs [data-av3]'))b.addEventListener('click',()=>{if(category!==b.dataset.av3)setView(b.dataset.av3);});
   $('av3Range').addEventListener('change',()=>{
     const custom=$('av3Range').value==='custom';
@@ -171,7 +175,7 @@
   $('av3Apply').onclick=apply;
   $('av3Reload').onclick=()=>{applied=null;apply();void fetchFacets();};
   $('av3Prev').onclick=()=>{if(page>0)void load(page-1);};
-  $('av3Next').onclick=()=>{if((page+1)*Number($('av3Limit').value||30)<total)void load(page+1);};
+  $('av3Next').onclick=()=>{if(hasNext)void load(page+1);};
   $('av3Clear').onclick=()=>{
     for(const id of ['av3Actor','av3Q','av3Ip'])$(id).value='';
     for(const id of ['av3Task','av3Model','av3Kind','av3Status','av3Stream','av3Source'])$(id).value='';

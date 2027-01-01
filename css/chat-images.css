@@ -1,0 +1,14 @@
+.chat-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 16px; }
+.chat-image-card { margin: 0; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.chat-image-card img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.chat-image-card img[hidden], .chat-image-card [hidden] { display: none; }
+.chat-image-card figcaption { margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+.chat-image-card small { display: block; margin-top: 6px; font-size: 12px; opacity: .8; }
+.chat-image-inline { margin: 20px 0; }
+.chat-article-text { min-width: 0; }
+.chat-image-state { padding: 6px 0; }
+@media (max-width: 600px) { .chat-image-inline { margin: 16px 0; padding: 8px; } }
+.chat-image-options { margin-top: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.chat-image-options summary { cursor: pointer; font-weight: 600; }
+.chat-image-options label { display: block; margin-top: 12px; }
+.chat-image-options select { width: 100%; }

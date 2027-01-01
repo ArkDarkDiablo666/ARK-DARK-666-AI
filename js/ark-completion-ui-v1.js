@@ -157,7 +157,7 @@
   }catch(e){tell('Chưa tiếp tục được: '+e.message,'warn');}}
   async function approve(){if(!job)return;const evidence=$('arkClEvidence').value.trim();if(evidence.length<10){tell('Hãy ghi kết quả kiểm thử cụ thể (ít nhất 10 ký tự).','warn');return;}
     const question='Bạn xác nhận đã tự chạy kiểm thử thực tế và kiểm tra sản phẩm?';
-    const accepted=(typeof Toast!=='undefined' && typeof Toast.ask==='function') ? await Toast.ask(question,{ok:'Xác nhận'}) : confirm(question);
+    const accepted=(typeof Toast!=='undefined' && typeof Toast.ask==='function') ? await Toast.ask(question,{ok:'Xác nhận'}) : (window.ARKUIV71 ? await window.ARKUIV71.ask(question,{ok:'Xác nhận'}) : false);
     if(!accepted)return;
     try{const r=await api({action:'approve',id:job.id,confirmed:true,evidence});job=r.job;render();tell('Đã ghi nhận bằng chứng nghiệm thu của người dùng.','ok');}catch(e){tell(e.message,'err');}
   }

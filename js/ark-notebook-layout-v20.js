@@ -157,8 +157,8 @@
   }
   function validLeaf(name){return !!name && name!=='.'&&name!=='..'&&name.length<=180&&!/[\\/:*?"<>|\x00-\x1f]/.test(name)&&!/[. ]$/.test(name);}
   async function askCreate(kind, initial){
-    if(typeof window.ARKAdminAsk==='function'){
-      return window.ARKAdminAsk(kind==='file'?'Nhập tên file cần tạo:':'Nhập tên thư mục cần tạo:',
+    if((window.ARKUIV71?.ask||typeof window.ARKAdminAsk==='function')){
+      return (window.ARKUIV71?.ask||window.ARKAdminAsk)(kind==='file'?'Nhập tên file cần tạo:':'Nhập tên thư mục cần tạo:',
         {input:true,def:initial,ok:'Tạo',label:kind==='file'?'Tạo file mới':'Tạo thư mục mới'});
     }
     return new Promise(resolve=>{
@@ -186,6 +186,7 @@
     if(kind==='folder' && typeof b.mkdir!=='function' && typeof b.createFolder!=='function')return; // Preserve native folder support.
     dialogBusy=true;
     try{
+      if(kind==='file'&&typeof b.createFile98==='function'){await b.createFile98(selectedParent());refreshTree();return;}
       const nameRaw=await askCreate(kind,kind==='file'?'new-file.txt':'new-folder');
       if(nameRaw==null)return;
       const name=String(nameRaw).trim();if(!validLeaf(name))throw Error('Tên không hợp lệ. Chỉ nhập tên file/thư mục, không chứa dấu / hoặc \\.');

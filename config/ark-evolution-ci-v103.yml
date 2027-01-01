@@ -1,0 +1,43 @@
+# Review and pin action commit SHAs before copying to .github/workflows/ark-evolution-v103.yml.
+# A dedicated CI runner without production secrets. Never pull_request_target.
+name: ARK verified candidate
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify candidate SHA
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Dependencies
+        run: |
+          python -m pip install playwright beautifulsoup4
+          python -m playwright install --with-deps chromium
+          npm --prefix ark66-worker ci --ignore-scripts --no-audit --no-fund
+      - name: Build
+        run: node ark66-worker/build-all74.mjs
+      - name: Regression tests
+        run: |
+          node ark66-worker/test-all74.mjs
+          python scripts/test-ui-v101.py
+          python scripts/test-ui-v102.py
+          python scripts/test-ui-v103.py
+          python scripts/test-runner-v102.py
+          python scripts/test-code-v102.py
+          python scripts/test-platform-v103.py
+      # Add independently reviewed and pinned security scanner steps before production use.

@@ -18,21 +18,22 @@ const extensions = {
  markdown:'.md',yaml:'.yaml',xml:'.xml'
 };
 const special = {
- html:{run:'▶ Xem trước HTML',check:'Thông tin HTML',help:'HTML: xem trước trong iframe cách ly; kiểm tra chỉ mang tính thông tin.',stdin:false},
+ html:{run:'▶ Xem trước HTML',check:'Thông tin HTML',help:'HTML: bundle tài nguyên nội bộ CSS, JS/TS và xem trước trong iframe cách ly.',stdin:false},
  json:{run:'▶ Kiểm tra JSON',check:'Kiểm tra JSON',help:'JSON: phân tích cú pháp, không thực thi chương trình.',stdin:false},
  css:{run:'▶ Thông tin CSS',check:'Thông tin CSS',help:'CSS: thao tác hiện tại chỉ hiển thị thông tin; chưa có trình kiểm tra CSS.',stdin:false},
  markdown:{run:'▶ Thông tin Markdown',check:'Thông tin Markdown',help:'Markdown: chưa có trình xem trước hoặc kiểm tra độc lập trong Notebook.',stdin:false},
  yaml:{run:'▶ Thông tin YAML',check:'Thông tin YAML',help:'YAML: chưa tích hợp parser/linter trong Notebook.',stdin:false},
- xml:{run:'▶ Thông tin XML',check:'Thông tin XML',help:'XML: chưa tích hợp parser/validator trong Notebook.',stdin:false}
+ xml:{run:'▶ Kiểm tra XML',check:'Kiểm tra XML',help:'XML: kiểm tra cú pháp bằng DOMParser, không chạy chương trình.',stdin:false}
 };
-const local = new Set(['python','javascript']);
+const local = new Set(['python','javascript','typescript','sqlite3']);
 let lastKey='';
 const setLabel = (id,label,title) => { const el=$(id); if(!el)return; if(el.textContent!==label)el.textContent=label; if(title&&el.title!==title)el.title=title; };
 function sync() {
  const root=$('arkNotebookV2'),sel=$('nbLang');if(!root||!sel||!sel.value)return;
- const lang=sel.value.toLowerCase(),name=pretty[lang]||lang.toUpperCase(),ext=extensions[lang]||'.txt';
+ const lang=sel.value.toLowerCase(),kit=window.ARKProjectRuntimeV94,name=kit?.labels(lang)||pretty[lang]||lang.toUpperCase(),ext=extensions[lang]||(lang==='csharp.net'?'.cs':Object.entries(kit?.extra||{}).find(x=>x[1]===lang)?.[0]?'.'+Object.entries(kit.extra).find(x=>x[1]===lang)[0]:'.txt');
  const cell=String($('nbDocName')?.textContent||'').startsWith('Cell ');
- const key=[lang,cell,$('nbDocName')?.textContent,root.classList.contains('ark-v14-compiler-open')].join('|');
+ const creation=$('nbNewFileLang98')?.value||'';
+ const key=[lang,creation,cell,$('nbDocName')?.textContent,root.classList.contains('ark-v14-compiler-open')].join('|');
  if(key===lastKey)return;
  lastKey=key;
  const spec=special[lang];
@@ -47,7 +48,7 @@ function sync() {
  setLabel('nbCheck',check,`Kiểm tra mục ${name} đang mở (chỉ khi runtime hỗ trợ)`);
  setLabel('nbStop',`■ Dừng ${name}`,'Dừng tác vụ đang thực thi');
  setLabel('nbRunAll','▶ Chạy mọi cell','Chạy lần lượt tất cả cell, có thể chứa nhiều ngôn ngữ');
- setLabel('nbNewFile',`+ File ${ext}`,`Tạo file mới với phần mở rộng ${ext} (có thể đổi tên theo ý muốn)`);
+ setLabel('nbNewFile','+ File',creation?'Tạo file '+(kit?.labels(creation)||pretty[creation]||creation)+'; không đổi ngôn ngữ editor':'Tạo file theo phần mở rộng, không đổi ngôn ngữ editor');
  setLabel('nbNewFolder','+ Thư mục','Tạo thư mục cho dự án, dùng chung giữa các ngôn ngữ');
  setLabel('nbAddCell',`+ Cell ${name}`,`Tạo cell mới theo ngôn ngữ ${name}`);
  setLabel('nbSave',cell?'Lưu cell':`Lưu ${ext}`,'Lưu thay đổi của dự án vào trình duyệt');
@@ -73,6 +74,8 @@ function boot(){
  const root=$('arkNotebookV2'),lang=$('nbLang');if(!root||!lang)return false;
  const header=$('nbDocName'),tree=$('nbCells');
  lang.addEventListener('change',()=>{lastKey='';queueMicrotask(sync);setTimeout(sync,50);});
+ $('nbNewFileLang98')?.addEventListener('change',()=>{lastKey='';sync();});
+ document.addEventListener('ark-nb-language-changed',()=>{lastKey='';sync();});
  $('nbProject')?.addEventListener('change',()=>{lastKey='';setTimeout(sync,0);});
  root.addEventListener('click',e=>{if(e.target.closest('#nbTree,#nbCells,#nbProject,#nbNewFile,#nbAddCell,#arkNbTreeV11'))setTimeout(()=>{lastKey='';sync();},0);});
  // Programmatic file/cell selection changes the heading without dispatching 'change'.

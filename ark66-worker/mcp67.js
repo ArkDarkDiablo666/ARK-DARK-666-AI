@@ -1,8 +1,56 @@
-import {fail,str,quota} from './core.js';
-function config(env,o){let data;try{data=JSON.parse(env.ARK67_MCP_SERVERS||'{}')}catch{fail('Cấu hình MCP JSON lỗi.',503)}const out=Object.create(null);for(const [id,x] of Object.entries(data)){if(!/^[a-zA-Z0-9_-]{1,40}$/.test(id)||!x||!Array.isArray(x.users)||!x.users.map(s=>String(s).toLowerCase()).includes(o)||!Array.isArray(x.tools))continue;let u;try{u=new URL(x.url)}catch{continue}if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||!u.hostname.includes('.')||/^(?:\d|\[)|\.(?:local|internal|localhost|lan|test|invalid)$/i.test(u.hostname))continue;out[id]={...x,url:u.href,tools:x.tools.filter(t=>typeof t==='string'&&/^[\w.-]{1,100}$/.test(t))}}return out}
-export const mcpCatalog=(env,o)=>Object.entries(config(env,o)).map(([id,x])=>({id,tools:x.tools}));
-async function readLimited(r,id){if(!r.body)return '';const rd=r.body.getReader();let size=0,s='';const d=new TextDecoder(),sse=(r.headers.get('content-type')||'').includes('text/event-stream');try{for(;;){const x=await rd.read();if(x.done)break;size+=x.value.length;if(size>96000)fail('MCP response quá lớn.',413);s+=d.decode(x.value,{stream:true});if(sse){const blocks=s.split(/\r?\n\r?\n/);for(const block of blocks.slice(0,-1)){const data=block.split(/\r?\n/).filter(t=>t.startsWith('data:')).map(t=>t.slice(5).trim()).join('\n');try{const msg=JSON.parse(data);if(msg.id===id&&msg.jsonrpc==='2.0')return JSON.stringify(msg)}catch{}}}}return s+d.decode()}finally{await rd.cancel().catch(()=>{})}}
-// Legacy 2025-11-25 Streamable HTTP. No arbitrary URLs, redirects, server-initiated sampling or elicitation.
-export async function mcp67(env,o,b){if(b.confirm!==true)fail('Cần xác nhận gửi đối số đến MCP.');if(!['list','call'].includes(b.op))fail('MCP operation không hợp lệ.');const c=config(env,o)[b.server];if(!c)fail('MCP server chưa được cấp quyền.',403);if(b.op!=='list'&&!c.tools.includes(b.tool))fail('Tool chưa được cấp quyền.',403);const args=b.arguments||{};if(typeof args!=='object'||Array.isArray(args)||JSON.stringify(args).length>8000)fail('Đối số MCP không hợp lệ.');await quota(env,o,'mcp67',20);let seq=0,session='',version='2025-11-25';const token=typeof c.secret==='string'&&/^ARK67_MCP_TOKEN_[A-Z0-9_]+$/.test(c.secret)?env[c.secret]:'';if(c.secret&&!token)fail('Thiếu secret MCP.',503);
- async function send(method,params,notify=false){const id=++seq;const headers={'content-type':'application/json',accept:'application/json, text/event-stream','MCP-Protocol-Version':version,...(session?{'Mcp-Session-Id':session}:{}),...(token?{authorization:'Bearer '+token}:{})};const r=await fetch(c.url,{method:'POST',headers,redirect:'manual',signal:AbortSignal.timeout(25000),body:JSON.stringify({jsonrpc:'2.0',...(notify?{}:{id}),method,params})});if(!r.ok)fail('MCP HTTP '+r.status,502);const sid=r.headers.get('Mcp-Session-Id');if(sid)session=sid;if(notify){await r.body?.cancel();return {}}const raw=await readLimited(r,id);let msgs=[];try{msgs=[JSON.parse(raw)]}catch{for(const line of raw.split(/\r?\n\r?\n/)){const s=line.split(/\r?\n/).filter(x=>x.startsWith('data:')).map(x=>x.slice(5).trim()).join('\n');try{msgs.push(JSON.parse(s))}catch{}}}const m=msgs.find(x=>x?.id===id&&x.jsonrpc==='2.0');if(!m||m.error)fail('MCP không trả kết quả hợp lệ hoặc yêu cầu tương tác chưa hỗ trợ.',502);return m.result}
- try{const init=await send('initialize',{protocolVersion:version,capabilities:{},clientInfo:{name:'ARK AI',version:'67'}});if(!['2025-11-25','2025-06-18','2025-03-26'].includes(init?.protocolVersion))fail('Phiên bản MCP server chưa hỗ trợ.',502);version=init.protocolVersion;await send('notifications/initialized',{},true);const found=await send('tools/list',{});const tools=(Array.isArray(found?.tools)?found.tools:[]).filter(x=>c.tools.includes(x.name));if(b.op==='list')return {tools:tools.map(x=>({name:x.name,description:String(x.description||'').slice(0,600),inputSchema:x.inputSchema})),nextCursor:found?.nextCursor||null};if(!tools.some(x=>x.name===b.tool))fail('Tool không có trong trang danh sách đầu tiên.',404);const result=await send('tools/call',{name:b.tool,arguments:args});if(result?.isError)fail('MCP tool báo lỗi; không tự chạy lại.',502);return {result};}finally{if(session){try{const r=await fetch(c.url,{method:'DELETE',headers:{'Mcp-Session-Id':session,'MCP-Protocol-Version':version,...(token?{authorization:'Bearer '+token}:{})},redirect:'manual',signal:AbortSignal.timeout(3000)});await r.body?.cancel()}catch{}}}}
+import { fail, quota } from './core.js';
+import { runMcp74 } from './mcp-client74.js';
+import { observeOperation74 } from '../lib/observability74.js';
+
+const GITHUB_URL = 'https://api.githubcopilot.com/mcp/';
+const GITHUB_TOOLS = ['get_me', 'search_repositories', 'get_file_contents', 'list_commits', 'issue_read', 'pull_request_read'];
+const GITHUB_TOOLSETS = ['context', 'repos', 'issues', 'pull_requests', 'users'];
+const validTool = value => typeof value === 'string' && /^[\w.-]{1,100}$/.test(value);
+
+function config(env, owner) {
+  let data;
+  try { data = JSON.parse(env.ARK67_MCP_SERVERS || '{}'); }
+  catch { fail('Cấu hình ARK67_MCP_SERVERS không phải JSON hợp lệ.', 503); }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) fail('Cấu hình MCP phải là một đối tượng JSON.', 503);
+  const out = Object.create(null);
+  for (const [id, item] of Object.entries(data).slice(0, 32)) {
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(id) || !item || !Array.isArray(item.users) || !item.users.some(value => typeof value === 'string' && value.toLowerCase() === owner)) continue;
+    const github = item.preset === 'github';
+    if (!github && !Array.isArray(item.tools)) continue;
+    let url;
+    try { url = new URL(item.url || (github ? GITHUB_URL : '')); } catch { continue; }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.search || url.hash || !url.hostname.includes('.') || /^(?:\d|\[)|\.(?:local|internal|localhost|lan|test|invalid)$/i.test(url.hostname)) continue;
+    // Preset GitHub không được mang PAT sang endpoint tự chọn.
+    if (github && url.href !== GITHUB_URL) continue;
+    const secret = item.secret || (github ? 'ARK67_MCP_TOKEN_GITHUB' : '');
+    if (secret && (typeof secret !== 'string' || !/^ARK67_MCP_TOKEN_[A-Z0-9_]+$/.test(secret))) continue;
+    out[id] = {
+      url: url.href, preset: github ? 'github' : '', secret,
+      tools: [...new Set((Array.isArray(item.tools) ? item.tools : GITHUB_TOOLS).filter(validTool))].slice(0, 100),
+      readOnly: github ? item.readOnly !== false : item.readOnly === true,
+      toolsets: github ? (Array.isArray(item.toolsets) ? item.toolsets.filter(value => typeof value === 'string' && /^[a-z][a-z_]{0,39}$/.test(value)).slice(0, 16) : GITHUB_TOOLSETS) : []
+    };
+  }
+  return out;
+}
+
+export const mcpCatalog = (env, owner) => Object.entries(config(env, owner)).map(([id, item]) => ({
+  id, tools: item.tools, preset: item.preset || 'custom', readOnly: item.readOnly,
+  configured: !item.secret || !!env[item.secret], liveVerified: false, adapter: 'mcp-sdk-2.6.0',
+  message: item.secret && !env[item.secret] ? 'Chưa cấu hình token MCP.' : 'Đã cấp quyền cấu hình; chưa kiểm tra kết nối thực tế.'
+}));
+
+export async function mcp67(env, owner, body) {
+  if (body.confirm !== true) fail('Cần xác nhận gửi đối số đến MCP.');
+  if (!['list', 'call'].includes(body.op)) fail('Thao tác MCP không hợp lệ.');
+  const server = config(env, owner)[body.server];
+  if (!server) fail('MCP server chưa được cấp quyền cho tài khoản này.', 403);
+  if (body.op === 'call' && !server.tools.includes(body.tool)) fail('Tool chưa được cấp quyền.', 403);
+  const args = body.arguments == null ? {} : body.arguments;
+  if (typeof args !== 'object' || Array.isArray(args) || ![Object.prototype, null].includes(Object.getPrototypeOf(args)) || new TextEncoder().encode(JSON.stringify(args)).length > 8000) fail('Đối số MCP không hợp lệ hoặc vượt 8 KB.');
+  const token = server.secret ? env[server.secret] : '';
+  if (server.secret && !token) fail('Chưa cấu hình secret cho MCP server này.', 503);
+  if (token && (typeof token !== 'string' || token.length > 8000 || /[\r\n]/.test(token))) fail('Secret MCP không hợp lệ.', 503);
+  await quota(env, owner, 'mcp67', 20);
+  return observeOperation74(env, { type: 'tool', name: 'mcp.' + body.op, task: 'mcp', server: String(body.server), tool: body.op === 'call' ? body.tool : 'list' }, () => runMcp74(server, { ...body, arguments: args }, token));
+}

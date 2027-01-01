@@ -19,7 +19,7 @@
     /\.(?:js|mjs|cjs|jsx|ts|tsx|html|css|json|sql|py|md|ya?ml)$/i;
 
   const OMIT =
-    /(^|\/)(?:node_modules|\.git|\.wrangler|\.next|dist|build|coverage|venv|__pycache__|ark_backup_v\d+|__backup__|\.env(?:\..*)?|\.dev\.vars|secrets?|credentials?|id_rsa|\.npmrc|\.pypirc)(?:\/|$)/i;
+    /(^|\/)(?:node_modules|\.git|\.wrangler|\.next|dist|build|coverage|venv|__pycache__|\.ark74-dist|\.ark74-build|\.ark74-tools|vendor|ark_backup_v\d+|__backup__|\.env(?:\..*)?|\.dev\.vars|secrets?|credentials?|id_rsa|\.npmrc|\.pypirc)(?:\/|$)/i;
 
   const PRIVATE =
     /-----BEGIN (?:RSA |EC |DSA |ENCRYPTED |OPENSSH )?PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk-proj-|sk_live_)[A-Za-z0-9_-]{12,}/;
@@ -180,7 +180,7 @@
       "srAll",
       "srNone",
       "srReview",
-      "srFixAll"
+      "srFixAll", "ark86EvolutionRun", "ark86EvolutionReset"
     ]) {
       const node = $(id);
 
@@ -350,6 +350,7 @@
       );
 
       state.files = files;
+      evolution86 = null; evolutionScan86 = null; renderEvolution86();
       state.reviews.clear();
       state.patches.clear();
 
@@ -789,9 +790,7 @@
 
     if(tasks.length>75 && already===0) {
       const text=`Có ${tasks.length} đoạn code cần AI review; fallback có thể phát sinh nhiều lượt API và token. Tiếp tục?`;
-      const ask=window.ARKAdminAsk;
-      if(typeof ask==='function') { if (!await ask(text,{})) return; }
-      else if (!confirm(text)) return;
+      if (!await askAction(text,{})) return;
     }
     state.stop=false;
     busy(true);
@@ -1391,11 +1390,144 @@
     }
   }
 
+  // ARK Evolution V86: bounded review and proposed changes, never writes local
+  // source or deploys from a browser. Keep the existing Self-Review API and UI.
+  let evolution86 = null, evolutionScan86 = null, evolutionLock86 = false;
+  const cleanText86 = text => String(text).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
+  const candidatePath86 = path => /^(?:index\.html|admin\.html|css\/[\w.-]+\.css|js\/(?:chat-[\w.-]+|ark-user-suite-v80|ark-user-tabs-v83|ark-admin-user-suite-v1)\.js|lib\/gen\/(?:chat|code|image|video|common|agent-v80|agent-v86)\.js)$/.test(path) && validPath(path);
+  async function digest86(text){const bytes=new TextEncoder().encode(cleanText86(text));return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  function showEvolution86(text, kind){const out=$('ark86EvolutionStatus');if(out)out.textContent=text;if(kind)notice(text,kind);}
+  function renderEvolution86(){
+    const out=$('ark86EvolutionResults'), saveButton=$('ark86EvolutionExport');
+    if(!out||!saveButton)return;
+    out.replaceChildren();saveButton.disabled=!evolution86?.files?.length||state.busy;
+    if(!evolution86)return;
+    const result=evolution86;
+    out.append(el('p',`Đã kiểm tra ${result.reviewed} đoạn lượt này; tiến độ ${result.covered}/${result.total} đoạn đã chọn; ${result.attempts} lượt API, ${result.files.length} file có đề xuất. ${result.stopped?'Đã dừng. ':''}Mọi phát hiện và bản vá vẫn cần kiểm thử thực thi.`, 'msg'));
+    for(const row of result.findings){
+      const entry=el('details');entry.append(el('summary',`${row.path} · ${row.status} · ${row.title}`));
+      entry.append(el('p',row.reason||'', 'msg'));
+      if(row.evidence){const pre=el('pre',row.evidence);pre.style.whiteSpace='pre-wrap';entry.append(pre);}
+      if(row.edits)for(const change of row.edits){const pre=el('pre',`--- CŨ ---\n${change.old}\n+++ MỚI +++\n${change.new}`);pre.style.whiteSpace='pre-wrap';pre.style.maxHeight='260px';pre.style.overflow='auto';entry.append(pre);}
+      out.append(entry);
+    }
+  }
+  async function loadEvolutionMetrics86(){
+    const button=$('ark86EvolutionMetrics');if(!button||button.disabled)return;button.disabled=true;
+    startJob('ark86-quality','Đang đọc số liệu chất lượng từ D1…');
+    try{
+      const response=await fetch('/api/admin/evolution-v86',{credentials:'same-origin',cache:'no-store'});
+      const data=await response.json();if(!response.ok)throw Error(data.error||`HTTP ${response.status}`);
+      const box=$('ark86EvolutionMetricRows');box.replaceChildren();box.append(el('p',data.scope,'msg'));
+      if(!data.items?.length)box.append(el('p','Chưa có số liệu usage trong hai giai đoạn.','msg'));
+      for(const item of (data.items||[]).slice(0,12)){
+        const current=item.recent,previous=item.previous;
+        const describe=p=>p?`${p.requests} lượt · ${p.failed} lỗi (${p.failure_rate??'—'}%) · ${p.mean_ms} ms · ${p.tokens} token`:'Chưa có dữ liệu';
+        box.append(el('p',`${item.task} | 7 ngày gần đây: ${describe(current)} | 7 ngày trước: ${describe(previous)}`,'msg'));
+      }
+      endJob('ark86-quality','Đã đọc số liệu đã ghi; không gọi model.','ok');
+    }catch(e){$('ark86EvolutionMetricRows').textContent='Không đọc được số liệu.';endJob('ark86-quality',String(e.message||e),'err');}
+    finally{button.disabled=false;}
+  }
+  async function runEvolution86(){
+    if(state.busy||srLaunchLock||evolutionLock86)return;
+    if(!window.ARKSRGuardV4?.applyEdits)return notice('Thiếu bộ xác minh bản vá hiện có.','err');
+    evolutionLock86=true;
+    try{
+      const wanted=selected(), files=state.files.filter(f=>wanted.has(f.path));
+      if(!files.length)return notice('Hãy nạp mã nguồn và chọn file cần cải tiến.','warn');
+      const focus=String($('srFocus').value||'').trim().slice(0,400);
+      const priority=String($('ark86EvolutionPriority').value||'all');
+      const filters={chat:/chat|memory|deliverable-intent|index\.html/i,agent:/agent|context|models|verify/i,ui:/\.css$|\.html$|ark-user|ark-admin/i,files:/artifact|data|export|image|library/i};
+      const relevant=files.filter(f=>priority==='all'||filters[priority]?.test(f.path));
+      if(!relevant.length)return notice('Không có file được chọn phù hợp nhóm ưu tiên.','warn');
+      const all=relevant.flatMap(f=>chunks(f).map(part=>({f,part})));
+      // Prioritize deterministic Test Lab failure paths, then paths/lines in stable order.
+      const failPaths=new Set((state.testReport?.results||[]).filter(x=>x.status==='fail').flatMap(x=>x.paths||[]));
+      all.sort((a,b)=>Number(failPaths.has(b.f.path))-Number(failPaths.has(a.f.path))||a.f.path.localeCompare(b.f.path)||a.part.startLine-b.part.startLine);
+      const sameScan=evolutionScan86&&evolutionScan86.focus===focus&&evolutionScan86.priority===priority&&evolutionScan86.files.length===relevant.length&&relevant.every((f,i)=>f===evolutionScan86.files[i]);
+      const scan=sameScan?evolutionScan86:{focus,priority,files:relevant,done:new Set()};
+      const tasks=all.filter(x=>!scan.done.has(srCheckKey(x.part))).slice(0,6);
+      if(!tasks.length)return notice(all.length?'Đã review hết source đã chọn trong vòng này. Xuất đề xuất nếu có, rồi chọn Vòng mới khi cần.':'Không có đoạn hợp lệ.','info');
+      if(!await askAction(`Cho phép gửi tối đa ${tasks.length} đoạn source đã chọn và tối đa 4 đề xuất sửa đến gateway AI hiện tại? Có thể phát sinh phí và fallback nội bộ. Chỉ tạo bản đề xuất, không sửa hoặc deploy tự động. Kết quả lượt trước sẽ được thay thế; hãy tải xuống trước nếu cần.`,{ok:'Bắt đầu',label:'Xác nhận tự cải tiến'}))return notice('Đã hủy tự cải tiến.','info');
+      if(state.busy||srLaunchLock||files.some(f=>!state.files.includes(f)))return notice('Nguồn hoặc tác vụ đã thay đổi. Hãy bắt đầu lại.','warn');
+      busy(true);state.stop=false;evolutionScan86=scan;const result={reviewed:0,covered:scan.done.size,total:all.length,attempts:0,files:[],findings:[],stopped:false};evolution86=result;
+      startJob('ark86-evolution','Đang phân tích các đoạn mã được chọn…');
+      const seen=new Set(), findings=[];
+      try{
+        for(const {f,part} of tasks){
+          if(state.stop)break;
+          showEvolution86(`Review ${f.path}:${part.startLine} · ${result.reviewed}/${tasks.length}`);
+          try{
+            result.attempts++;
+            const data=await request({action:'review',file:part,focus:(focus+'\nChỉ nhận lỗi có bằng chứng nguyên văn; giữ cấu trúc, giao diện, phân quyền, không tạo backup.').slice(0,500)});
+            if(!Array.isArray(data?.issues))throw Error('API không trả danh sách phát hiện.');
+            result.reviewed++;scan.done.add(srCheckKey(part));result.covered=scan.done.size;
+            for(const x of data.issues.slice(0,5)){
+              if(!x||typeof x.evidence!=='string'||!x.evidence.trim()||!part.content.includes(x.evidence))continue;
+              const key=f.path+'\0'+x.evidence;if(seen.has(key))continue;seen.add(key);
+              findings.push({f,issue:x});
+            }
+          }catch(e){result.findings.push({path:f.path,status:'API lỗi',title:'Review chưa hoàn tất',reason:String(e.message||e).slice(0,250)});if(e.auth){state.stop=true;break;}}
+        }
+        const severity={critical:4,high:3,medium:2,low:1};findings.sort((a,b)=>(severity[b.issue.severity]||0)-(severity[a.issue.severity]||0));
+        const candidates=new Map();let budget=4;
+        for(const {f,issue} of findings){
+          const row={path:f.path,title:String(issue.title||'Phát hiện AI').slice(0,180),severity:String(issue.severity||''),status:'Cần duyệt',reason:'Chưa có kiểm thử thực thi.',evidence:String(issue.evidence).slice(0,240)};
+          result.findings.push(row);
+          if(state.stop||budget<=0){row.reason='Đã hết ngân sách lượt này hoặc đã dừng.';continue;}
+          if(!candidatePath86(f.path)||window.ARKSRGuardV4.needsManual?.(f.path,issue)){row.reason='File hoặc phát hiện ngoài phạm vi tự tạo bản vá; dùng Self-Review thủ công.';continue;}
+          const previous=candidates.get(f.path), code=previous?.content||f.content;
+          if(code.indexOf(issue.evidence)<0||code.indexOf(issue.evidence)!==code.lastIndexOf(issue.evidence)){row.reason='Bằng chứng không còn khớp duy nhất.';continue;}
+          const part=contextOf(code,issue.evidence,f.path);if(!part){row.reason='Thiếu ngữ cảnh sửa.';continue;}
+          budget--;result.attempts++;
+          showEvolution86(`Đề xuất sửa ${f.path} · còn ${budget} lượt patch`);
+          try{
+            const answer=await request({action:'patch',file:part,issue});
+            if(!Array.isArray(answer?.edits)||answer.edits.length<1||answer.edits.length>3)throw Error('Bản vá không đúng hợp đồng.');
+            const draft=window.ARKSRGuardV4.applyEdits(code,answer.edits,issue,f.path);
+            if(draft===code||draft.length>MAX_FILE||PRIVATE.test(draft))throw Error('Bản sửa không hợp lệ hoặc có dấu hiệu bí mật.');
+            candidates.set(f.path,{path:f.path,original:f.content,content:draft});
+            row.status='Có bản vá';row.reason='Đã đối chiếu đoạn gốc; chưa chạy code. '+String(answer.explanation||'').slice(0,200);row.edits=answer.edits.map(e=>({old:e.old,new:e.new}));
+          }catch(e){row.reason=String(e.message||e).slice(0,250);if(e.auth)state.stop=true;}
+        }
+        result.files=[...candidates.values()];result.stopped=state.stop;
+        showEvolution86(`Lượt này đã xem ${result.reviewed} đoạn, tiến độ ${result.covered}/${all.length}; ${result.files.length} file có đề xuất, ${result.findings.filter(x=>x.status!=='Có bản vá').length} mục còn cần kiểm tra. Chưa áp dụng.`);
+        endJob('ark86-evolution',$('ark86EvolutionStatus').textContent,result.stopped||result.covered<all.length||!result.files.length?'warn':'ok');
+      }catch(e){endJob('ark86-evolution',String(e.message||e),'err');}
+      finally{busy(false);renderEvolution86();}
+    }finally{evolutionLock86=false;}
+  }
+  async function exportEvolution86(){
+    const result=evolution86;if(!result?.files?.length||state.busy||evolutionLock86)return;
+    evolutionLock86=true;const button=$('ark86EvolutionExport');button.disabled=true;
+    try{
+      const files=[];
+      for(const item of result.files){
+        if(!candidatePath86(item.path)||!state.files.some(f=>f.path===item.path&&f.content===item.original))throw Error('Nguồn đã thay đổi; cần review lại.');
+        files.push({path:item.path,original_sha256:await digest86(item.original),patched_sha256:await digest86(item.content),content:cleanText86(item.content)});
+      }
+      const plan={schema:'ark-evolution-v86',createdAt:new Date().toISOString(),reviewed:result.reviewed,total:result.total,verification:'proposed_not_executed',files};
+      const bytes=new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(bytes);
+      const a=document.createElement('a');a.href=url;a.download='ARK_EVOLUTION_PLAN_V86.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      notice('Đã xuất đề xuất. Dùng scripts/ark-evolution-v86.py --check để xem diff và mã phê duyệt.','ok');
+    }catch(e){notice(String(e.message||e),'err');}finally{button.disabled=false;evolutionLock86=false;}
+  }
+
   async function activate(call) {
     state.call = call;
 
     if (state.started) return;
     state.started = true;
+    $("ark86EvolutionMetrics")?.addEventListener("click",loadEvolutionMetrics86);
+    $("ark86EvolutionRun")?.addEventListener("click",runEvolution86);
+    $("ark86EvolutionExport")?.addEventListener("click",exportEvolution86);
+    $("ark86EvolutionReset")?.addEventListener("click",async()=>{
+      if(state.busy||evolutionLock86)return;
+      if(!await askAction("Bắt đầu vòng review mới? Tiến độ và đề xuất chưa xuất của vòng này sẽ được xóa.",{ok:"Vòng mới",label:"Xác nhận"}))return;
+      if(state.busy||evolutionLock86)return;
+      evolutionScan86=null;evolution86=null;renderEvolution86();showEvolution86("Đã đặt lại vòng review.","info");
+    });
 
     $("srFolder").addEventListener(
       "change",
@@ -1484,6 +1616,7 @@
 
         try { await srCheckpoint(undefined,true); } catch(e) { console.warn(e); }
         state.files = [];
+        evolution86=null;evolutionScan86=null;renderEvolution86();
         state.reviews.clear();
         state.patches.clear();
         state.testReport = null;

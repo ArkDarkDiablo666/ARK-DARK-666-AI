@@ -1,1 +1,1 @@
-export {Doc,Text,UndoManager,applyUpdate,encodeStateVector,encodeStateAsUpdate,mergeUpdates} from 'yjs';
+export {Doc,Text,UndoManager,applyUpdate,encodeStateVector,encodeStateAsUpdate,mergeUpdates,createRelativePositionFromTypeIndex,createAbsolutePositionFromRelativePosition} from 'yjs';

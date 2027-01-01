@@ -1,0 +1,16 @@
+/* Scoped to the existing Admin Settings card. */
+#ark88Settings{min-width:0;overflow-wrap:anywhere}
+#ark88Settings .ark88-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+#ark88Settings .fld{min-width:0;margin:0;display:grid;gap:6px}
+#ark88Settings :is(input:not([type=checkbox]),select){width:100%;min-width:0;min-height:38px;box-sizing:border-box}
+#ark88Settings .ark88-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+#ark88Settings button{min-height:38px;box-sizing:border-box}
+#ark88Settings .ark88-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;text-align:center;white-space:normal;max-width:100%;}
+@media(max-width:640px){#ark88Settings .ark88-actions>button{flex:1 1 100%;width:100%;}}
+#ark88Settings .ark88-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:10px;align-items:start;margin-top:12px}
+#ark88Settings .ark88-model-card{min-width:0;max-width:100%;padding:12px;border:1px solid var(--line,#353538);border-radius:10px}
+#ark88Settings summary{cursor:pointer;font-weight:600;min-height:28px;overflow-wrap:anywhere}
+#ark88Settings .ark88-model-list{max-height:220px;overflow:auto;margin:8px 0;padding:8px;border:1px solid var(--line,#353538);border-radius:8px}
+#ark88Settings .ark88-check{display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-size:12px;min-width:0}
+#ark88Settings .ark88-check input{width:16px!important;height:16px!important;min-width:16px!important;flex:0 0 16px!important;padding:0;margin:2px 0 0;accent-color:var(--accent,#e11d36)}
+#ark88Settings [hidden]{display:none!important}

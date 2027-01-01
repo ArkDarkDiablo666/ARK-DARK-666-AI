@@ -1,0 +1,35 @@
+# REVIEW and pin action SHAs before copying to .github/workflows/ark-evolution.yml.
+# No deploy, no secrets, never use pull_request_target with candidate code.
+name: ARK Evolution verification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          python -m pip install playwright beautifulsoup4
+          python -m playwright install --with-deps chromium
+          npm --prefix ark66-worker ci --ignore-scripts --no-audit --no-fund
+      - name: Build and test
+        run: |
+          node ark66-worker/build-all74.mjs
+          node ark66-worker/test-all74.mjs
+          python scripts/test-ui-v101.py
+          python scripts/test-ui-v102.py
+          python scripts/test-runner-v102.py
+          python scripts/test-code-v102.py
+      - name: Record exact candidate
+        run: git rev-parse HEAD

@@ -119,7 +119,7 @@
     const message=`Tạo gói sửa ${count} phát hiện (${NAME[level]}). AI có thể gọi API nhiều lần và tốn token. `+
       (partial?'Review chưa hoàn thành: các lỗi chưa được tìm thấy sẽ KHÔNG nằm trong gói. ':'')+
       'Bản vá SQL cần kiểm tra thủ công, không triển khai tự động. Tiếp tục?';
-    const confirmed=typeof window.ARKAdminAsk==='function'?await window.ARKAdminAsk(message,{ok:'Tạo gói'}):confirm(message);
+    const confirmed=typeof window.ARKAdminAsk==='function'?await window.ARKAdminAsk(message,{ok:'Tạo gói'}):(window.ARKUIV71 ? await window.ARKUIV71.ask(message,{ok:'Tạo gói'}) : false);
     if(!confirmed)return;
     active=true;refresh();
     const toast=createProgressToast(`Đang chuẩn bị ${NAME[level]}: 0/${count} phát hiện…`);

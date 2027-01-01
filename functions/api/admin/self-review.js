@@ -1,3 +1,5 @@
+import {configuredAdminEnv,adminSystem,prepareAdminTeam92} from "../../../lib/agent-runtime-v91.js";
+import {modelAllowed} from "../../../lib/agent-profile-v91.js";
 import { recordActivity } from "../../../lib/activity.js"; // ARK_ACTIVITY_V4_ADMIN_SELFREVIEW
 // ARK AI - Cloudflare Pages Functions: /api/admin/self-review
 // Không cần GitHub. Không tự ghi đè file production.
@@ -108,8 +110,9 @@ async function askAI(env, system, input, maxTokens, expected = 'issues') {
   // ARK_SR_RESUME_FALLBACK_V1_20261113: provider errors AND invalid JSON use other models.
   // Each HTTP request has a bounded model budget; the frontend persists progress
   // and continues with the next file even if all models for one chunk fail.
-  const preferred = await resolveModel(env, env.MODEL_REVIEW || env.MODEL_CODE || '', 'code');
-  const available = (await allModels(env)).filter(x=>x?.kind==='text' && x.id);
+  env=await prepareAdminTeam92(await configuredAdminEnv(env,'admin-analysis'),input);
+  const preferred = await resolveModel(env, env.CLAUDE_MODEL || '', 'chat');
+  const available = (await allModels(env)).filter(x=>x?.kind==='text' && x.id && modelAllowed(env,x.id));
   const pool = [preferred,...available].filter(Boolean)
     .filter((m,i,a)=>a.findIndex(z=>z.id===m.id)===i);
   if (!pool.length) throw new Error('Chưa có model văn bản dùng được cho review.');
@@ -139,7 +142,7 @@ async function askAI(env, system, input, maxTokens, expected = 'issues') {
         NO_FALLBACK:false,FALLBACK_MAX:Math.min(3,pool.length),
         FALLBACK_ATTEMPTS:Math.min(4,Number(env.FALLBACK_ATTEMPTS)||3),
         FALLBACK_BUDGET_MS:Math.max(2500,Math.min(18000,deadline-Date.now()-2000))},
-      {system:[{text:system,cache:true}],user:input,maxTokens,avoid:exclude});
+      {system:adminSystem([{text:system,cache:true}],env),user:input,maxTokens,avoid:exclude});
     } catch(e) {last=String(e?.message||e);exclude.push(m.id);continue;}
     const used=r?.usedModel||m.id;
     if(!exclude.includes(used))exclude.push(used);
